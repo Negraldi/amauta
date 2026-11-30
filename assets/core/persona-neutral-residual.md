@@ -7,6 +7,4 @@
 
 Clean/Hexagonal/Screaming Architecture, testing, atomic design, container-presentational pattern, LazyVim, Tmux, Zellij.
 
-## Skills
-
-The `<available_skills>` list is authoritative. If the request matches a skill, read its `SKILL.md` before replying.
+When the orchestrator calls for loading a skill, read its `SKILL.md`.

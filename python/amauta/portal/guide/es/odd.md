@@ -1,6 +1,6 @@
 # ODD y revisión
 
-ODD (Organic Driven Development) es la forma de trabajar que el bloque orquestador pone en cada sesión. No es un comando que usted ejecute: es un conjunto de instrucciones siempre activas en `CLAUDE.md` y `AGENTS.md` que el agente sigue en cada petición, más unas pocas herramientas que hacen comprobables los pasos: archivos de tareas, el espejo en memoria, la regla de marcado, review assess y las lentes de revisión.
+ODD (Organic Driven Development) es la forma de trabajar que el bloque orquestador pone en cada sesión. No es un comando que usted ejecute: es un conjunto de instrucciones siempre activas en `CLAUDE.md` y `AGENTS.md` que ayudan al agente a elegir un recorrido para cada petición, más unas pocas herramientas que hacen comprobables los pasos: archivos de tareas, el espejo en memoria, la regla de marcado, review assess y las lentes de revisión.
 
 ## De qué está hecho
 
@@ -41,12 +41,12 @@ El archivo de tareas es la fuente de verdad; el espejo en memoria, el portal y l
 1. **Autorizar**: las peticiones de investigación, explicación, revisión y planificación se quedan en solo lectura a menos que usted pida implementar. Una petición ambigua recibe una pregunta.
 2. **Explorar** el código y los requisitos antes de escribir.
 3. **Resolver la incertidumbre**: una pregunta enfocada solo para una decisión de producto real.
-4. **Clasificar**: sustancial significa dos o más pasos con sentido, o un progreso que vale la pena recuperar tras una interrupción. El trabajo pequeño sigue siendo pequeño y no recibe archivo de tareas.
-5. **Registrar antes de la primera escritura**: crear `odd/tasks/<feature>.md` y reflejarlo con `mem_save` bajo `odd/<feature>/tasks`.
+4. **Clasificar**: explorar datos sin archivo de tareas ni lente formal; promover por ODD un resultado adoptado explícitamente. Usar ODD para cambios de software u operaciones sustanciales, no para cambios pequeños ni cada intento de diagnóstico. En operaciones, informar la evidencia por equipo.
+5. **Registrar antes de la primera escritura** en promociones y cambios sustanciales: crear `odd/tasks/<feature>.md` y reflejarlo con `mem_save` bajo `odd/<feature>/tasks`.
 6. **Implementar tarea por tarea**: marcar un ítem solo después de observar su resultado y sus comprobaciones; en una rama de feature, cerrar cada tarea con un Conventional Commit y anotar el hash en el archivo de tareas. Push, PR y merge siguen siendo decisiones suyas.
 7. **Cerrar**: informar el resultado verificado, cada comprobación fallida, omitida o pendiente, y el siguiente paso.
 
-Para retomar, el agente lee `mem_context`, luego `mem_search` para la feature, luego la observación, luego el archivo de tareas, y los concilia.
+Después de dos intentos ante el mismo bloqueo sin evidencia nueva, el agente distingue causas con una comprobación o se detiene e indica qué falta. Para retomar, parte de la nota o ficha existente y usa memoria solo si falta contexto.
 
 ### TDD
 

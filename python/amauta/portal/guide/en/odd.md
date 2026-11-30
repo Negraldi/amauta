@@ -1,6 +1,6 @@
 # ODD and review
 
-ODD (Organic Driven Development) is the way of working the orchestrator block puts into every session. It is not a command you run: it is a set of always-on instructions in `CLAUDE.md` and `AGENTS.md` that the agent follows for every request, plus a few tools that make the steps checkable: task files, the memory mirror, the check-off rule, review assess and the review lenses.
+ODD (Organic Driven Development) is the way of working the orchestrator block puts into every session. It is not a command you run: it is a set of always-on instructions in `CLAUDE.md` and `AGENTS.md` that help the agent choose a route for each request, plus a few tools that make the steps checkable: task files, the memory mirror, the check-off rule, review assess and the review lenses.
 
 ## What it is made of
 
@@ -41,12 +41,12 @@ The task file is the source of truth; the memory mirror, the portal and the MCP 
 1. **Authorize**: investigation, explanation, review and planning requests stay read-only unless you ask to implement. An ambiguous request gets one question.
 2. **Explore** the code and requirements before writing.
 3. **Resolve uncertainty**: one focused question only for a real product decision.
-4. **Classify**: substantial means two or more meaningful steps, or progress worth recovering after an interruption. Small work stays small and gets no task file.
-5. **Track before the first write**: create `odd/tasks/<feature>.md` and mirror it with `mem_save` under `odd/<feature>/tasks`.
+4. **Classify**: explore data without a task file or formal lens; promote an explicitly adopted result through ODD. Use ODD for substantial software or operational changes, not for small changes or each diagnostic attempt. For operations report evidence per target.
+5. **Track before the first write** for promotions and substantial changes: create `odd/tasks/<feature>.md` and mirror it with `mem_save` under `odd/<feature>/tasks`.
 6. **Implement task by task**: check an item off only after its outcome and checks were observed; on a feature branch, close each task with a Conventional Commit and record the hash in the task file. Push, PR and merge stay your decisions.
 7. **Close**: report the verified outcome, every failed, skipped or pending check, and the next step.
 
-To resume, the agent reads `mem_context`, then `mem_search` for the feature, then the observation, then the task file, and reconciles them.
+After two attempts at the same blocker without new evidence, the agent distinguishes causes with one check or stops with what is missing. To resume, it starts with the existing note or task file and uses memory only for missing context.
 
 ### TDD
 

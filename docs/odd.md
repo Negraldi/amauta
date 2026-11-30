@@ -4,6 +4,19 @@ Organic Driven Development (the always-on orchestrator block) tracks substantial
 mirrored in memory under `odd/<feature>/tasks`. The portal (`#/feature`) and the MCP tool `odd_tasks_status` read
 these files; `test/odd-format.test.js` pins the format and checks that both readers count the same items.
 
+## Pick the route first
+
+- **Explore:** a data question, plot, or trial needs the right scope, privacy checks, assumptions and observed results,
+  not a task file or formal lens. Keep durable decisions or reusable findings in existing project notes when permitted.
+- **Promote:** an explicit decision to adopt, publish or run a result recurrently starts ODD. Confirm the criteria and
+  verify independently before changing the project's active version. Actual publication still needs authorization.
+- **Develop:** work inline for small changes; track substantial changes and test them according to project policy.
+- **Operate:** start from the runbook and local evidence. Verify each authorized target separately, never repeat a
+  change on a verified target, and state the rollback option before changing a remote service.
+
+After two attempts at the same blocker without new evidence, use at most one check that distinguishes causes or
+stop with the missing proof and the next useful action. On resume, read the existing project note or task first.
+
 ## Required sections
 
 | Section | Content |
@@ -53,5 +66,6 @@ files of the repository have errors the checks engine sees (the same findings as
   the precision shown (exit 1 otherwise); binary files are listed as not checked. The Stop check also validates the
   Mermaid fences and looks for secrets in changed deliverables.
 - `amauta review pack --feature F --kind analytical|communication` writes the pack a fresh lens reads: `taripaq` for
-  the analysis (one round plus a delta re-check), `haravec` for a deliverable (up to two rounds, a new reviewer each).
+  promoted analysis (after independent verification, one round plus a delta re-check), `haravec` for a requested
+  communication deliverable (up to two rounds, a new reviewer each).
   The lenses run even with code review off; `Lenses: off` in the task file turns them off for that feature.
