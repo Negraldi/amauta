@@ -138,6 +138,19 @@ test('F3: reopening the palette after closing it starts empty', async () => {
   assert.doesNotMatch(results.textContent, /Widgets/);
 });
 
+test('closing the palette invalidates an in-flight failure before it can paint the hidden dialog', async () => {
+  let reject;
+  const { c, input, results, error, type } = await palette(() => new Promise((_, fail) => { reject = fail; }));
+  run(c, 'openPalette()');
+  type('Guide'); await tick(200);
+  run(c, 'closePalette(true)');
+  reject(new Error('offline')); await tick();
+  assert.equal(input.value, '');
+  assert.equal(error.textContent, '');
+  assert.match(results.textContent, /Type to search/);
+  assert.doesNotMatch(results.textContent, /Guide/);
+});
+
 test('F3: the placeholder is short in both languages and the long list lives in the hint', async () => {
   const d = await readDicts();
   for (const lang of ['en', 'es']) assert.ok(d[lang]['palette.placeholder'].length <= 24, d[lang]['palette.placeholder']);

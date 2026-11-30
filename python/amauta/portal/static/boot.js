@@ -16,6 +16,8 @@ function openPalette() {
 function closePalette(back) {
   const dlg = $("palette");
   if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
+  const input = $("palette-input");
+  if (input.value) { input.value = ""; resetSearch(); }
   if (back && $("search-open").focus) $("search-open").focus();
 }
 function selectResult(index) {
