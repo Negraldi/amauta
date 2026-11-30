@@ -121,6 +121,10 @@ async function settingsPost(action, body) {
   catch (err) { return { ok: false, status: 0, data: { error: netError(err) } }; }
 }
 
+function restoreResult(out, result, button) {
+  setDisabled(button, true);
+  return () => { out.replaceChildren(result); setDisabled(button, false); button.focus(); };
+}
 async function preferencesTab() {
   let info = await api("settings");
   let draft = null, checking = false;
@@ -211,30 +215,31 @@ async function preferencesTab() {
     if (!res.ok) return fail(res, () => runPreview(false));
     const d = res.data;
     const undo = d.undo_available ? h("button", { type: "button" }, t("set.undo")) : null;
-    if (undo) undo.addEventListener("click", () => { setDisabled(undo, true); runUndoPreview(); });
-    out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.applied")),
+    const result = h("section", { class: "panel", role: "status" }, h("h2", null, t("set.applied")),
       writtenNote(d), backupNote(d), ...codexDone(d.codex),
       d.skipped.length ? h("p", { class: "muted" }, tn("set.keptEdited", d.skipped.length, { n: fmt(d.skipped.length) })) : null,
       d.impeccable && d.impeccable.engine === "failed" ? h("p", { class: "warn" }, "▲ " + t("set.engineFailed", { detail: d.impeccable.detail || t("set.npmFailed") })) : null,
-      h("div", { class: "actions" }, undo)));
-    await reload();
+      h("div", { class: "actions" }, undo));
+    if (undo) undo.addEventListener("click", () => runUndoPreview(restoreResult(out, result, undo)));
+    out.replaceChildren(result); await reload();
   }
-  async function runUndoPreview() {
+  async function runUndoPreview(restore) {
     busy("set.checkingUndo");
     const res = await settingsPost("undo/preview", {});
-    if (!res.ok) return fail(res, () => runUndoPreview());
+    if (!res.ok) return fail(res, () => runUndoPreview(restore));
     const plan = res.data, confirmBox = h("div", null);
     const revert = h("button", { type: "button", class: "primary" }, t("set.revert"));
-    revert.addEventListener("click", () => confirmSetting(confirmBox, revert, "set.undoConfirm", "set.undoYes", () => runUndo(plan)));
+    const commit = () => runUndo(plan, restore);
+    revert.addEventListener("click", () => confirmSetting(confirmBox, revert, "set.undoConfirm", "set.undoYes", commit));
     const cancel = h("button", { type: "button" }, t("set.discard"));
-    cancel.addEventListener("click", () => out.replaceChildren());
+    cancel.addEventListener("click", restore);
     const valid = tn("set.undoValid", minutesOf(plan), { n: fmt(minutesOf(plan)) });
     showPlanPanel(out, "set.undoPreviewTitle", plan, valid, [revert, cancel], confirmBox);
   }
-  async function runUndo(plan) {
+  async function runUndo(plan, restore) {
     busy("set.undoing");
     const res = await settingsPost("undo", { apply_token: plan.apply_token, confirm: true });
-    if (!res.ok) return fail(res, () => runUndoPreview());
+    if (!res.ok) return fail(res, () => runUndoPreview(restore));
     const d = res.data;
     out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.undone")), writtenNote(d),
       backupNote(d), ...codexDone(d.codex), h("p", { class: "muted" }, t("set.undoneNote"))));

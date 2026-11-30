@@ -156,6 +156,23 @@ test('Undo previews what reverting changes, asks for confirmation, then posts th
   assert.doesNotMatch(view(env).textContent, /Restored \d+ file/);
 });
 
+test('discarding an Undo preview restores the applied result and focus to Undo', async () => {
+  const { env, posts } = await boot();
+  choose(env, 'set-persona', 'neutral');
+  button(env, 'Preview changes').click(); await tick();
+  button(env, 'Apply changes').click();
+  button(env, 'Yes, apply now').click(); await tick();
+  button(env, 'Undo this change').click(); await tick();
+  button(env, 'Discard preview').click();
+  assert.match(view(env).textContent, /Applied\./);
+  const undo = button(env, 'Undo this change');
+  assert.equal(undo.focused, true);
+  assert.equal(undo.attrs.disabled, undefined);
+  assert.equal(posts.filter((p) => p.path === 'undo').length, 0);
+  undo.click(); await tick();
+  assert.equal(posts.filter((p) => p.path === 'undo-preview').length, 2);
+});
+
 test('editing after preview removes the old plan and invalidates even an open confirmation', async () => {
   const { env, posts } = await boot();
   choose(env, 'set-telemetry', 'off');

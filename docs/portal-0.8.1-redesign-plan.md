@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `be124f7`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `a66cd32`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -86,6 +86,7 @@ architecture, layout and interaction patterns across the full portal. A new them
 | Round 2 confirmation, `a64ec45`, after the provider recovered | 31/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
 | Round 3 confirmation, `df5c860`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 4 / 4 / 4 |
 | Round 4 confirmation, `be124f7`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 3.5 / 5 / 4 |
+| Round 5 confirmation, `a66cd32`, independent samples | 31/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
 
 Round 2 confirmed both Today panels in the first viewport at 390, 1024 and 1440 px using a synthetic fixture. The
 technical reviewer found no page overflow in its sample and one Impeccable advisory on a transient popover shadow,
@@ -106,4 +107,10 @@ confirmation's disabled focus target. An expanded detail sample revealed silentl
 buried feature tasks. Median cold English Today time was 256 ms at `v0.8.0` vs. 278 ms at `be124f7` (five matched runs
 per version, process spawn to H1); navigation-to-H1 was 88 vs. 111 ms. Mobile Guide loaded ~980 KB of Mermaid before
 showing the outline, with a 445 ms main-thread task. Neither measurement is field or cross-platform evidence.
+
+Round 5 independently verified covered drawer stops were removed, confirmation focus and cancellation work, the session
+model cap is explicit, and both Memory return links preserve the store. Phone Guide initial transfer dropped from
+1.186 MB to 0.207 MB. In a separate seven-triplet test the Today paired median differences vs. 0.8.0 were +7 ms
+(process-to-H1) and +3 ms (navigation-to-H1), within the 10% gate on that isolated fixture. Dense task links,
+Undo-preview discard, expensive desktop diagrams and phone Guide focus remained open at the pinned commit.
 The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.
