@@ -203,3 +203,17 @@ class BindTest(unittest.TestCase):
                 self.assertEqual(srv.server_name, "127.0.0.1")
             finally:
                 srv.server_close()
+
+
+class StaticCompressionTest(ServerBase):
+    """0.8.1: static files go out gzip-compressed when the browser asks for it (mermaid.min.js is about 3.5 MB)."""
+
+    def test_gzip_when_accepted_and_plain_otherwise(self):
+        import gzip
+        raw = (server.STATIC / "mermaid.min.js").read_bytes()
+        status, headers, body = self.request("GET", "/static/mermaid.min.js", headers={"Accept-Encoding": "gzip, deflate"})
+        self.assertEqual((status, headers.get("content-encoding"), headers.get("vary")), (200, "gzip", "Accept-Encoding"))
+        self.assertLess(len(body), len(raw) // 3)
+        self.assertEqual(gzip.decompress(body), raw)
+        status, headers, body = self.request("GET", "/static/mermaid.min.js")
+        self.assertEqual((status, headers.get("content-encoding"), body), (200, None, raw))

@@ -1,6 +1,8 @@
 """HTTP layer: loopback only, strict headers, token + origin checks on the single write endpoint."""
 from __future__ import annotations
 
+import gzip
+import hashlib
 import hmac
 import json
 import re
@@ -19,6 +21,18 @@ from .api import Portal
 
 LOOPBACK = "127.0.0.1"  # fixed on purpose: there is no way to bind another interface
 STATIC = Path(__file__).resolve().parent / "static"
+GZIP_MIN = 1024  # bytes: smaller files go out as they are
+_GZ_CACHE: dict = {}
+
+
+def _gzipped(name, body):
+    """The gzip of one static file, cached by name and content hash (a changed file is compressed again)."""
+    key = (name, hashlib.sha256(body).hexdigest())
+    if key not in _GZ_CACHE:
+        if len(_GZ_CACHE) > 64:
+            _GZ_CACHE.clear()
+        _GZ_CACHE[key] = gzip.compress(body, compresslevel=6, mtime=0)
+    return _GZ_CACHE[key]
 JS, WOFF2 = "text/javascript; charset=utf-8", "font/woff2"
 STATIC_FILES = {"app.js": JS, "errors.js": JS, "fit.js": JS, "diagram-layout.js": JS, "paging.js": JS, "labels.js": JS, "page-activity.js": JS, "page-memory.js": JS, "page-harness.js": JS, "page-wiki.js": JS, "page-projects.js": JS, "page-siblings.js": JS, "page-settings.js": JS, "page-themes.js": JS, "page-security.js": JS, "page-pipelines.js": JS, "page-pipeline-run.js": JS, "page-guide.js": JS, "page-home.js": JS, "boot.js": JS, "theme.js": JS, "i18n.js": JS, "markdown.js": JS, "wikiroute.js": JS, "mermaid.min.js": JS, "style.css": "text/css; charset=utf-8",
                 "style-pages.css": "text/css; charset=utf-8",
@@ -136,6 +150,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _static(self, name):
+        """A whitelisted static file, gzip-compressed when the browser accepts it (compressed once per file version)."""
+        body = (STATIC / name).read_bytes()
+        if "gzip" not in (self.headers.get("Accept-Encoding") or "") or len(body) < GZIP_MIN:
+            return self._send(200, body, STATIC_FILES[name])
+        return self._send(200, _gzipped(name, body), STATIC_FILES[name], extra={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+
     def _json(self, status, data, extra=None):
         self._send(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8", extra=extra)
 
@@ -162,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path.startswith("/static/"):
             name = url.path[len("/static/"):]
             if name in STATIC_FILES:  # exact whitelist: no path is ever joined from the request
-                return self._send(200, (STATIC / name).read_bytes(), STATIC_FILES[name])
+                return self._static(name)
             return self._json(404, {"error": "not found"})
         m = _ARCHIFY_PATH.match(url.path)
         if m:  # only pages this process rendered itself, looked up by hash: no input ever reaches the renderer from here
