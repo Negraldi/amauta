@@ -82,7 +82,9 @@ function sessionModelList(usage) {
   if (!usage?.items.length) return null;
   return h("details", { class: "page-section" }, h("summary", null, t("model.sessionList", { n: fmt(usage.total) })),
     pagedList(usage.items, 12, (row) => h("li", null, h("span", { class: "tok" }, modelName(row.name)), " · ",
-      tn("model.messages", row.messages, { n: fmt(row.messages) })), null, usage.total));
+      tn("model.messages", row.messages, { n: fmt(row.messages) })), null, usage.total, {
+      focusAdded: true, limitNote: h("p", { class: "muted" }, t("model.listLimit", { n: fmt(usage.items.length) })),
+    }));
 }
 function modelPanel(models) {
   return [modelBars(models), h("p", { class: "muted" }, t("usage.shareNote"))];

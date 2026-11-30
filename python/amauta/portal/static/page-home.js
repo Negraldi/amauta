@@ -130,9 +130,9 @@ function attentionPanel(f, pipes, comps) {
   return h("section", { class: "focus-panel focus-attention", "aria-labelledby": "focus-attention" },
     h("h2", { id: "focus-attention" }, t("focus.attention")), items.length ? list(items.slice(0, first)) : clear, extra);
 }
-function resumeItem(r) {
-  const n = r.next;
-  const next = n ? h("p", { class: "focus-next" }, t("focus.next"), " ", focusTaskLink(n),
+function resumeItem(r, many) {
+  const n = r.next, label = many ? t("focus.nextProject", { project: r.project }) : t("focus.next");
+  const next = n ? h("p", { class: "focus-next" }, label, " ", focusTaskLink(n, many ? `${label} ${n.title}` : null),
     h("span", { class: "muted" }, ` · ${t("focus.progress", { done: fmt(n.done), total: fmt(n.total) })}`)) : null;
   const sess = r.session ? h("p", { class: "muted" }, t("focus.lastSession"), " ", link("session", r.session.id, r.session.title)) : null;
   return h("li", { class: "focus-project" }, next, h("p", { class: "focus-name" }, link("project", r.project, r.project),
@@ -142,7 +142,8 @@ function resumePanel(f) {
   const more = f.resume_total - f.resume.length;
   return h("section", { class: "focus-panel focus-resume", "aria-labelledby": "focus-resume" },
     h("h2", { id: "focus-resume" }, t("focus.resume")),
-    f.resume.length ? h("ol", { class: "focus-list" }, f.resume.map(resumeItem)) : h("p", { class: "muted" }, t("focus.resumeEmpty")),
+    f.resume.length ? h("ol", { class: "focus-list" }, f.resume.map((r) => resumeItem(r, f.resume_total > 1)))
+      : h("p", { class: "muted" }, t("focus.resumeEmpty")),
     more > 0 ? h("p", null, link("project", "", tn("focus.allProjects", more, { n: fmt(more) }))) : null);
 }
 const NO_FOCUS = { resume: [], resume_total: 0, blocked: [], blocked_total: 0 }; // an older server sends none

@@ -35,17 +35,22 @@ test('in Spanish the session details are in Spanish and every count is grouped',
 });
 
 test('the model list is expandable before Tools and can show identities beyond the old cap', async () => {
-  const model_usage = { total: 15, items: Array.from({ length: 15 }, (_, i) => ({ name: `model-${i + 1}`, messages: 1 })) };
+  const model_usage = { total: 26, items: Array.from({ length: 25 }, (_, i) => ({ name: `model-${i + 1}`, messages: 1 })) };
   const env = await boot('en-US', { ...PAGE, model_usage });
   const rows = tree(env.document.getElementById('view'));
-  const details = rows.find((e) => e.tagName === 'details' && e.textContent.includes('Models (15)'));
+  const details = rows.find((e) => e.tagName === 'details' && e.textContent.includes('Models (26)'));
   assert.ok(details);
   assert.ok(rows.indexOf(details) < rows.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Tools'));
   assert.equal(details.attrs.open, undefined);
-  assert.match(details.textContent, /Showing 12 of 15/);
+  assert.match(details.textContent, /Showing 12 of 26/);
   assert.doesNotMatch(details.textContent, /model-15/);
-  tree(details).find((e) => e.tagName === 'button').click();
+  const more = () => tree(details).find((e) => e.tagName === 'button');
+  more().click();
   assert.match(details.textContent, /model-15 · 1 message/);
+  assert.equal(tree(details).find((e) => e.tagName === 'li' && /^model-13\b/.test(e.textContent)).focused, true);
+  assert.notEqual(more().focused, true, 'the trailing pager must not override focus on the new batch');
+  more().click();
+  assert.match(details.textContent, /Only the first 25 models are listed/);
 });
 
 test('the breadcrumb ends with the short id the session tables show', async () => {

@@ -26,9 +26,9 @@ function refList(refs, total) {
   return pagedList(refs, REF_ROWS, row, { class: "refs" }, total);
 }
 function railBlock(title, body) { return body ? h("section", { class: "rail-block" }, h("h2", null, title), body) : null; }
-
-function focusTaskLink(task) {
-  return h("a", { href: R.routeHash({ kind: "feature", id: task.feature, query: { task: task.task } }) }, task.title);
+function focusTaskLink(task, label) {
+  const href = R.routeHash({ kind: "feature", id: task.feature, query: { task: task.task } });
+  return h("a", { href, "aria-label": label }, task.title);
 }
 const taskTarget = (index, enabled) => enabled ? { id: `feature-task-${index}`, tabindex: -1 } : null;
 function sectionBlock(s) {

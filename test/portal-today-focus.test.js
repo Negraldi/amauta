@@ -60,6 +60,17 @@ test('Resume work names the project, its next open task with progress and its ne
   assert.ok(links.some((h) => h.startsWith('#/session/')));
 });
 
+test('when projects share a task title, each resume action names its project inline', async () => {
+  const first = FOCUS.resume[0];
+  const other = { ...first, project: 'beacon', next: { ...first.next, feature: 'beacon/feat' } };
+  const env = await boot('#/', { '/api/wiki/home': home({ ...FOCUS, resume: [first, other], resume_total: 2 }) });
+  const actions = tree(panel(env, 'resume')).filter((e) => e.className === 'focus-next');
+  assert.deepEqual(hrefs(actions[1]), ['#/feature/beacon%2Ffeat?task=2']);
+  assert.match(actions[1].textContent, /^beacon: T2 Open thing/);
+  assert.equal(tree(actions[1]).find((e) => e.tagName === 'a').attrs['aria-label'], 'beacon: T2 Open thing');
+  assert.match(actions[0].textContent, /^repo: T2 Open thing/);
+});
+
 test('a feature task deep link has a focusable row and a jump to the complete task list', async () => {
   const env = await boot('#/feature/repo%2Ffeat?task=2', { '/api/wiki/page': {
     kind: 'feature', id: 'repo/feat', title: 'Feature', meta: [], links: [], backlinks: [], progress: { done: 1, total: 2 },
