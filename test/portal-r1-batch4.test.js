@@ -15,6 +15,11 @@ test('hub pages link to the Guide page that explains them', async () => {
   }
 });
 
+test('a missing memory offers an explicit recovery link to the memory list', async () => {
+  const env = await boot('#/memory/missing');
+  assert.ok(tree(view(env)).some((e) => e.tagName === 'a' && e.attrs.href === '#/memory' && e.textContent === 'Back to Memory'));
+});
+
 test('an unknown address offers search next to the way back to Today', async () => {
   const env = await boot('#/nonexistent/zz');
   const search = tree(view(env)).find((e) => e.tagName === 'button' && /Search the wiki/.test(e.textContent));

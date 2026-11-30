@@ -37,6 +37,12 @@ test('changing the phone sort select restores focus to the replacement select', 
   assert.notEqual(select(), before);
   assert.equal(select().value, 'count');
   assert.equal(select().focused, true);
+  const direction = () => tree(view(env)).find((e) => e.tagName === 'button' && e.className === 'sort-direction');
+  assert.match(direction().textContent, /Descending/);
+  direction().click();
+  await tick();
+  assert.match(direction().textContent, /Ascending/);
+  assert.equal(direction().focused, true);
 });
 
 test('the memory list is not inside a live region; the palette results announce their state', () => {

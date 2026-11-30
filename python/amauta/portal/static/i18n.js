@@ -18,10 +18,20 @@
     for (const k of Object.keys(FILES)) if (d && d[k]) Object.assign(dict[k], d[k]);
     templates = null;
   }
-  async function load(fetchFn) {
-    const get = async (f) => { const r = await fetchFn(`/static/i18n/${f}`); return r.ok ? r.json() : {}; };
-    const parts = await Promise.all(Object.values(FILES).map((f) => get(f).catch(() => ({}))));
-    install(Object.fromEntries(Object.keys(FILES).map((k, i) => [k, parts[i]])));
+  const pending = new Map();
+  async function fetchCatalog(fetchFn, key) {
+    try {
+      const r = await fetchFn(`/static/i18n/${FILES[key]}`);
+      if (r.ok) install({ [key]: await r.json() });
+    } catch (_) { /* keep the English/key fallback */ }
+    finally { pending.delete(key); }
+  }
+  async function load(fetchFn, chosen = "en") {
+    await Promise.all((chosen === "es" ? ["en", "es", "srv"] : ["en"]).map((key) => {
+      if (Object.keys(dict[key]).length) return;
+      if (!pending.has(key)) pending.set(key, Promise.resolve().then(() => fetchCatalog(fetchFn, key)));
+      return pending.get(key);
+    }));
   }
   const LANGS = ["en", "es"];
   const KEY = "amauta-lang";

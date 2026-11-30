@@ -230,8 +230,9 @@ function closeDisplay() { const p = $("prefs"); if (typeof p.hidePopover === "fu
 window.addEventListener("hashchange", () => { closePalette(); closeDisplay(); readRoute(); render(); });
 readRoute();
 // The dictionaries load first (plan N11b); a failed load still starts the page, in English keys at worst.
-I.load(fetch).catch(() => {}).then(() => {
-  applyLanguage(I.loadLang(I.storage()) || I.detect(I.browserLanguage())); // a stored choice wins over the browser language
+const initialLanguage = I.loadLang(I.storage()) || I.detect(I.browserLanguage());
+I.load(fetch, initialLanguage).then(() => {
+  applyLanguage(initialLanguage); // a stored choice wins over the browser language
   applyTheme();
   paintPicker();
   if (!onAppearance(state.route)) loadThemes(); // the editor page loads them itself

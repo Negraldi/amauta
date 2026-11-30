@@ -43,18 +43,24 @@ stackMedia?.addEventListener("change", () => {
   for (const th of document.querySelectorAll("table.stack th[data-key]")) th.tabIndex = sortTabIndex();
 });
 
-// Phones sort with one labelled select (the header row is hidden there; style.css): the same columns and the same state.
+// The phone layout keeps the same sortable columns and both directions as the visible desktop headers.
 function sortSelect(id, columns, s) {
-  const name = (c) => (typeof c.label === "string" ? c.label : c.key);
-  const options = columns.map((c) => h("option", { value: c.key }, name(c)));
-  const sel = h("select", { class: "sort-by", "aria-label": t("table.sortBy") }, options);
+  const label = t(id === "projects" ? "table.sortProjects" : id === "pfolders" ? "table.sortFolders" : "table.sortBy");
+  const options = columns.map((c) => h("option", { value: c.key }, typeof c.label === "string" ? c.label : c.key));
+  const sel = h("select", { class: "sort-by", "aria-label": label }, options);
+  const update = (key, dir, control) => {
+    state.sort[id] = { key, dir };
+    state.refocus = { id, key: control };
+    render();
+  };
   sel.value = s.key;
   refocusSorted(id, null, sel);
   sel.addEventListener("change", () => {
     const c = columns.find((x) => x.key === sel.value) || columns[0];
-    state.sort[id] = { key: c.key, dir: c.num ? -1 : 1 };
-    state.refocus = { id, key: null };
-    render();
+    update(c.key, c.num ? -1 : 1, null);
   });
-  return h("label", { class: "sort-by-row" }, h("span", null, t("table.sortBy")), sel);
+  const direction = h("button", { type: "button", class: "sort-direction", onclick: () => update(s.key, -s.dir, false) },
+    t("table.sortOrder", { order: t(s.dir > 0 ? "table.ascending" : "table.descending") }));
+  refocusSorted(id, false, direction);
+  return h("div", { class: "sort-by-row" }, h("label", null, h("span", null, label), sel), direction);
 }

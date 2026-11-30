@@ -388,8 +388,11 @@ function applyLanguage(lang) {
   paintProjectSelect();
   if (!$("palette-input").value) $("palette-results").replaceChildren(h("p", { class: "muted" }, t("palette.hint")));
 }
-function setLanguage(lang) {
-  I.saveLang(I.storage(), I.setLang(lang));
-  applyLanguage(lang);
-  render(); // the current route is built again in the new language; no reload, no navigation
+let languageSeq = 0;
+async function setLanguage(lang) {
+  const id = ++languageSeq;
+  await I.load(fetch, lang);
+  if (id !== languageSeq) return;
+  applyLanguage(lang); I.saveLang(I.storage(), I.lang());
+  render(); // rebuild in the chosen language without navigating
 }

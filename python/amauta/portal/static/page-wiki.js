@@ -152,7 +152,10 @@ async function fetchWikiPage(kind, id, source) {
 }
 function noPage(kind, id) {
   const title = `notfound.${kind}` in I.dict.en ? t(`notfound.${kind}`) : t("page.none", { kind: kindLabel(kind).toLowerCase() });
-  return [teach(title, t("page.nothingStored", { id }), HINTS.includes(kind) ? t(`hint.${kind}`) : "")];
+  const hint = HINTS.includes(kind) ? t(`hint.${kind}`) : "";
+  if (kind === "memory") return [pageHead(title, t("page.nothingStored", { id })), h("p", null, hint),
+    h("p", null, link("memory", "", t("common.backMemory")))];
+  return [teach(title, t("page.nothingStored", { id }), hint)];
 }
 // "a|b|c" may break after each bar (an argument hint), never one character per line.
 const breakAfterBars = (v) => String(v).split(/(?<=\|)/).flatMap((part, i) => (i ? [h("wbr"), part] : [part]));

@@ -22,6 +22,26 @@ const EN = I.dict.en, ES = I.dict.es, SRV = I.dict.srv;
 
 test.afterEach(() => I.setLang('en'));
 
+test('English startup only loads English; Spanish catalogs load once on request', async () => {
+  const runtime = {};
+  vm.runInNewContext(await read('i18n.js'), runtime);
+  const calls = [];
+  const files = await readDicts();
+  const fetch = async (url) => {
+    const file = url.split('/').at(-1);
+    calls.push(file);
+    const key = Object.keys(runtime.AmautaI18n.FILES).find((k) => runtime.AmautaI18n.FILES[k] === file);
+    return { ok: true, json: async () => files[key] };
+  };
+  const i = runtime.AmautaI18n;
+  await i.load(fetch, 'en');
+  assert.deepEqual(calls, ['en.json']);
+  await Promise.all([i.load(fetch, 'es'), i.load(fetch, 'es')]);
+  assert.deepEqual(calls, ['en.json', 'es.json', 'srv-es.json']);
+  i.setLang('es');
+  assert.equal(i.t('home.title'), 'Hoy');
+});
+
 // ---- the dictionaries stay in step -----------------------------------------------------------------------------------
 test('every en key exists in es and vice versa', () => {
   const missingInEs = Object.keys(EN).filter((k) => !(k in ES));
