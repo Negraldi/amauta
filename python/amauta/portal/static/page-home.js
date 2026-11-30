@@ -133,7 +133,11 @@ function attentionPanel(f, pipes, comps) {
 }
 function resumeItem(r, many) {
   const n = r.next, label = many ? t("focus.nextProject", { project: r.project }) : t("focus.next");
-  const next = n ? h("p", { class: "focus-next" }, label, " ", focusTaskLink(n, many ? `${label} ${n.title}` : null),
+  const target = n ? focusTaskLink(n, many ? `${label} ${n.title}` : null) : null;
+  target?.addEventListener("focus", () => {
+    if (target.getBoundingClientRect?.().bottom > globalThis.innerHeight) target.scrollIntoView({ block: "nearest" });
+  });
+  const next = target ? h("p", { class: "focus-next" }, label, " ", target,
     h("span", { class: "muted" }, ` · ${t("focus.progress", { done: fmt(n.done), total: fmt(n.total) })}`)) : null;
   const sess = r.session ? h("p", { class: "muted" }, t("focus.lastSession"), " ", link("session", r.session.id, r.session.title)) : null;
   return h("li", { class: "focus-project" }, next, h("p", { class: "focus-name" }, link("project", r.project, r.project),

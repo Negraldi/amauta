@@ -69,7 +69,13 @@ test('when projects share a task title, each resume action names its project inl
   const actions = tree(panel(env, 'resume')).filter((e) => e.className === 'focus-next');
   assert.deepEqual(hrefs(actions[1]), ['#/feature/beacon%2Ffeat?task=2']);
   assert.match(actions[1].textContent, /^beacon: T2 Open thing/);
-  assert.equal(tree(actions[1]).find((e) => e.tagName === 'a').attrs['aria-label'], 'beacon: T2 Open thing');
+  const second = tree(actions[1]).find((e) => e.tagName === 'a');
+  assert.equal(second.attrs['aria-label'], 'beacon: T2 Open thing');
+  env.__ctx.innerHeight = 500;
+  second.getBoundingClientRect = () => ({ top: 464, bottom: 535 });
+  second.scrollIntoView = (options) => { second.scrollBlock = options.block; };
+  for (const focused of second.listeners.focus ?? []) focused();
+  assert.equal(second.scrollBlock, 'nearest', 'a partially shown task scrolls fully into view on focus');
   assert.match(actions[0].textContent, /^repo: T2 Open thing/);
 });
 
