@@ -653,6 +653,7 @@
  "pipe.checking": "Checking...",
  "pipe.checkOk": "Nothing would stop a run.",
  "pipe.firstError": "First error",
+ "pipe.failedStepOutput": "Failed step output",
  "pipe.showLines": "Show lines of",
  "pipe.allSteps": "All steps",
  "pipe.follow": "Follow output",

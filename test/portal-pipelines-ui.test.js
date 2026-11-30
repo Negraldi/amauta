@@ -34,7 +34,7 @@ const EVENTS = [
   { kind: 'step-end', step: 1, id: 'report', name: 'Report', status: 'failed', seconds: 0.4 }, { kind: 'run-end', status: 'failed', seconds: 1.6 },
 ];
 
-async function boot(setup = () => {}, list = LIST) {
+async function boot(setup = () => {}, list = LIST, events = EVENTS) {
   const copied = [];
   const posts = [];
   const polls = [];
@@ -56,8 +56,8 @@ async function boot(setup = () => {}, list = LIST) {
       polls.push(after);
       polled.push(run);
       if (run === 'weekly-0.jsonl') return { events: after ? [] : [{ kind: 'line', step: 0, name: 'Extract', text: 'zero' }], next: 1, done: false };
-      const upto = after === 0 ? 3 : EVENTS.length; // the run arrives in two polls
-      return { events: EVENTS.slice(after, upto), next: upto, done: upto === EVENTS.length }; // `next`: an offset
+      const upto = after === 0 ? 3 : events.length; // the run arrives in two polls
+      return { events: events.slice(after, upto), next: upto, done: upto === events.length }; // `next`: an offset
     },
   });
   env.location.hash = '#/pipelines';
@@ -221,6 +221,24 @@ test('the console marks error lines, jumps to the first one and filters by step'
   filter.value = '0';
   filter.listeners.change[0]({ target: filter });
   assert.deepEqual(lines.filter((e) => !e.hidden).map((e) => e.attrs['data-step']), ['0']);
+});
+
+test('a recorded failure can reveal its step output without guessing that ordinary text is an error', async () => {
+  const events = EVENTS.map((e) => e.text?.startsWith('Traceback') ? { ...e, text: 'Expected 8 rows; found 7' } : e);
+  const { view, posts } = await boot(undefined, LIST, events);
+  const mark = tree(view).find((e) => e.tagName === 'button' && e.attrs.title?.includes('failed'));
+  mark.click(); await tick(1800);
+  const filter = tree(view).find((e) => e.tagName === 'select' && e.attrs['aria-label'] === 'Show lines of');
+  filter.value = '0'; filter.listeners.change[0]({ target: filter });
+  const remedy = tree(view).find((e) => e.tagName === 'span' && e.textContent.includes('Expected 8 rows'));
+  assert.equal(remedy.hidden, true);
+  const jump = buttons(view, 'Failed step output')[0];
+  assert.equal(jump.attrs.disabled, undefined);
+  jump.click();
+  assert.equal(remedy.hidden, false);
+  assert.equal(remedy.focused, true);
+  assert.equal(remedy.attrs['data-level'], 'info');
+  assert.equal(posts.length, 0);
 });
 
 test('check reports what would stop a run, without running it', async () => {

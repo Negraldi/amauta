@@ -51,32 +51,45 @@ function consoleTools(out, lines, stepNames) {
     setTimeout(() => { copy.textContent = t("pipe.copy"); }, 1500);
   });
   const clear = h("button", { type: "button" }, t("pipe.clear"));
-  clear.addEventListener("click", () => { out.replaceChildren(); lines.length = 0; });
   const first = h("button", { type: "button", disabled: true }, t("pipe.firstError"));
-  first.addEventListener("click", () => {
-    const e = lines.find((l) => l.getAttribute("data-level") === "error");
-    if (!e) return;
-    e.setAttribute("tabindex", "-1");
-    e.focus();
-    if (e.scrollIntoView) e.scrollIntoView({ block: "center" });
-  });
   const options = [h("option", { value: "" }, t("pipe.allSteps")), ...stepNames.map((n, i) => h("option", { value: String(i) }, n))];
   const filter = h("select", { "aria-label": t("pipe.showLines") }, options);
-  filter.addEventListener("change", (ev) => {
-    const v = ev.target.value;
-    for (const l of lines) l.hidden = Boolean(v) && l.getAttribute("data-step") !== v;
-  });
+  const applyFilter = () => {
+    for (const l of lines) l.hidden = Boolean(filter.value) && l.getAttribute("data-step") !== filter.value;
+  };
+  filter.addEventListener("change", applyFilter);
+  const diagnostic = consoleDiagnostic(first, filter, applyFilter);
+  const reset = () => { out.replaceChildren(); lines.length = 0; diagnostic("clear"); };
+  clear.addEventListener("click", reset);
   const follow = h("input", { type: "checkbox" });
   follow.checked = true; // the browser keeps it in step with the box; `add` reads it
   const tools = h("div", { class: "actions" }, filter, first, h("label", null, follow, " ", t("pipe.follow")), copy, clear);
-  return { tools, first, filter, follow };
+  return { tools, diagnostic, reset, filter, follow };
+}
+
+// A recorded failing step is useful even when its output has no error keyword.
+function consoleDiagnostic(button, filter, applyFilter) {
+  let error = null, fallback = null;
+  button.addEventListener("click", () => {
+    const line = error || fallback;
+    if (!line) return;
+    if (line.hidden) { filter.value = line.getAttribute("data-step"); applyFilter(); }
+    line.setAttribute("tabindex", "-1"); line.focus(); line.scrollIntoView?.({ block: "center" });
+  });
+  return (kind, line) => {
+    if (kind === "clear") error = fallback = null;
+    else if (kind === "error") error ||= line;
+    else fallback ||= line;
+    button.textContent = t(error || !fallback ? "pipe.firstError" : "pipe.failedStepOutput");
+    setDisabled(button, !(error || fallback));
+  };
 }
 
 // The console of one card. `add(e)` appends a line event; `reset()` empties it for another run.
 function pipeConsole(stepNames) {
   const out = h("pre", { class: "console", role: "log", "aria-label": t("pipe.console") });
   const lines = [];
-  const { tools, first, filter, follow } = consoleTools(out, lines, stepNames);
+  const { tools, diagnostic, reset, filter, follow } = consoleTools(out, lines, stepNames);
   const box = h("div", { class: "pipe-console", hidden: true }, tools, out);
   const add = (e) => {
     const level = (LINE_LEVEL.find(([, re]) => re.test(e.text)) || ["info"])[0];
@@ -85,17 +98,11 @@ function pipeConsole(stepNames) {
     span.hidden = Boolean(filter.value) && filter.value !== String(e.step);
     lines.push(span);
     out.append(span);
-    if (level === "error") { first.removeAttribute("disabled"); first.disabled = false; }
+    if (level === "error") diagnostic("error", span);
     if (follow.checked) out.scrollTop = out.scrollHeight;
   };
-  const reset = () => {
-    out.replaceChildren();
-    lines.length = 0;
-    first.setAttribute("disabled", "");
-    first.disabled = true;
-    box.hidden = false;
-  };
-  return { box, add, reset };
+  const failedStep = (step) => diagnostic("step", lines.findLast((line) => line.getAttribute("data-step") === String(step)));
+  return { box, add, failedStep, reset: () => { reset(); box.hidden = false; } };
 }
 
 // The end of a run: a notice on the page, the tab title marked while the page is hidden, a desktop notice if allowed.
@@ -160,6 +167,7 @@ function followRun(pr, p, run, parts, live = true) {
       if (e.kind === "line") con.add(e);
       const li = itemFor(e);
       if (e.kind === "step-start" && li) li.setStatus("running");
+      if (e.kind === "step-end" && ["failed", "timeout"].includes(e.status)) con.failedStep(e.step);
       if (e.kind === "step-end" && li) {
         li.setStatus(e.status);
         li.setSeconds(e.status === "skipped" ? null : e.seconds);
