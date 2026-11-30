@@ -165,8 +165,8 @@ function lastDetails(p) {
   const r = p.history && p.history[0];
   if (!r) return [];
   const bad = r.steps.find((s) => s.status === "failed" || s.status === "timeout");
-  const failure = bad && r.failure ? h("p", { class: "warn" }, `▲ ${t("pipe.latestRun")} · `,
-    t("pipe.failedAt", { step: bad.name, text: r.failure })) : null;
+  const failure = bad ? h("p", { class: "warn" }, `▲ ${t("pipe.latestRun")} · `, t("pipe.failedAt", { step: bad.name }),
+    r.failure ? h("span", { class: "muted" }, ` · ${t("pipe.lastStepOutput", { text: r.failure })}`) : null) : null;
   const size = (b) => (b >= 1048576 ? `${R.fmtDecimal(b / 1048576, 1)} MB` : b >= 1024 ? `${R.fmtDecimal(b / 1024, 1)} KB` : `${fmt(b)} B`);
   const outputs = r.outputs && r.outputs.length ? h("p", { class: "muted" }, `${t("pipe.outputs")} `,
     r.outputs.flatMap((o, i) => [i ? ", " : "", h("code", null, o.path), ` (${size(o.bytes)}, ${R.fmtDateTime(o.modified)})`])) : null;

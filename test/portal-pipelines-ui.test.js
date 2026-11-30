@@ -183,7 +183,7 @@ test('history marks, the first failure, step types and durations, outputs and th
   assert.match(marks[1].attrs['aria-label'], /failed/, 'newest on the right');
   assert.match(marks[1].textContent, /failed.*2026-11-08/, 'status and date are visible without a tooltip');
   assert.equal(marks[1].attrs['aria-pressed'], 'false');
-  assert.match(weekly.textContent, /Latest run.*connection lost/);
+  assert.match(weekly.textContent, /Latest run.*Failed step:.*Last output: connection lost/);
   assert.match(weekly.textContent, /Python/);
   assert.match(weekly.textContent, /1\.2 s/);
   const flow = tree(weekly).filter((e) => e.tagName === 'li' && e.attrs['data-status']);

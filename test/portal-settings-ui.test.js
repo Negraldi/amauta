@@ -246,8 +246,10 @@ test('Cancel on the confirmation sends nothing', async () => {
   assert.equal(button(env, 'Apply changes').focused, true, 'cancel returns focus to the initiating action');
 });
 
-test('Preview repair posts repair:true with no value changes', async () => {
+test('Preview repair posts repair:true with no value changes and discloses pending preferences', async () => {
   const { env, posts } = await boot();
+  const repair = tree(view(env)).find((e) => e.className === 'repair');
+  assert.match(repair.textContent, /preview also includes any unsaved preference changes/);
   button(env, 'Preview repair').click(); await tick();
   assert.deepEqual(posts[0].body, { repair: true });
   assert.ok(button(env, 'Preview repair').listeners.focus?.length, 'post-Undo Tab needs room for the repair ring');
