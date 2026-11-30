@@ -30,6 +30,13 @@ large files) live in `tabular-data`; this skill is about meaning and evidence.
 
 ## Workflow
 
+Exploration does not require a formal contract, ODD task or an acceptance checklist. Restate the area, population,
+layer or version if it matters. State the grain, assumptions and relevant join rules briefly before transforming;
+use a suitable sample and report what was checked, the source and the limits. Keep privacy and the hard rules above.
+Use existing project notes for durable decisions or reusable findings when writes are authorized.
+
+For an explicitly promoted result or a maintained workflow, use the full path:
+
 1. Frame: question, decision it serves, audience, deliverable, acceptance criteria with stable IDs, definition owners.
    Use [analytical review](references/analytical-review.md).
 2. Define: metrics and cohorts per [metrics and cohorts](references/metrics-and-cohorts.md); transformations per
@@ -43,6 +50,6 @@ large files) live in `tabular-data`; this skill is about meaning and evidence.
 
 ## Output Contract
 
-Return the contract (schema, grain, keys, rules), the checks that ran with their results, the reconciliation, the
-provenance record and the open questions. Separate facts with a source from assumptions. A static review supports a
-static finding only; say which behavior was not executed.
+For exploration, return the finding, scope, observed checks and limits. For promotion, also return the contract
+(schema, grain, keys, rules), reconciliation, provenance and open questions. Separate sourced facts from assumptions.
+A static review supports a static finding only; say which behavior was not executed.
