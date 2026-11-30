@@ -5,6 +5,7 @@ import os from 'node:os';
 import net from 'node:net';
 import path from 'node:path';
 import { runLaunch, findBrowser, readRunFile } from '../src/portal/launch.js';
+import { buildPortalSpawn } from '../src/portal/cli.js';
 import { tempDirSync } from './helpers/tmp.js';
 
 const sink = () => { let s = ''; return { write: (x) => { s += x; }, get text() { return s; } }; };
@@ -20,10 +21,10 @@ function world({ browsers = ['/fake/google-chrome'], ignoreTerm = false, serverS
     spawnServer: (command, args, opts) => {
       const pid = w.nextPid++;
       w.spawned.push({ command, args, opts, pid });
-      if (w.failServer) return { pid: undefined, onError: (cb) => cb(new Error('spawn python3 ENOENT')) };
+      if (w.failServer) return { pid: undefined, error: () => new Error('spawn python3 ENOENT') };
       w.alive.add(pid);
       w.ports.set(Number(args[args.indexOf('--port') + 1]), { pid, readyAt: w.clock + serverStartsAfter });
-      return { pid, onError: () => {} };
+      return { pid, error: () => null, didBind: () => w.clock >= serverStartsAfter };
     },
     probe: async (port) => { const s = w.ports.get(port); return !!s && w.alive.has(s.pid) && w.clock >= s.readyAt; },
     isAlive: (pid) => w.alive.has(pid),
@@ -190,13 +191,43 @@ test('rejects a bad port and unknown options', async () => {
   assert.match(b.io.stderr.text, /--host/);
 });
 
+test('port zero remains available for direct serving but is refused by launch before spawning', async () => {
+  const w = world();
+  const { state, args, io } = setup(['--port=0']);
+  assert.ok(buildPortalSpawn(args, {}).args.includes('0'));
+  assert.equal(await runLaunch(args, io, w.deps), 1);
+  assert.match(io.stderr.text, /omit --port/);
+  assert.equal(w.spawned.length, 0);
+  assert.equal(readRunFile(state), null);
+});
+
+test('a bind collision fails without adopting an existing portal on the same port', async () => {
+  const w = world();
+  const { state, args, io } = setup();
+  const exit = () => { w.alive.delete(5000); w.onExit?.(1); };
+  w.deps.spawnServer = () => {
+    w.alive.add(5000);
+    return { pid: 5000, error: () => null, onExit: (cb) => { w.onExit = cb; }, didBind: () => false };
+  };
+  w.deps.probe = async () => true;
+  w.deps.sleep = async () => { w.clock += 10; exit(); };
+  assert.equal(await runLaunch(args, io, w.deps), 1);
+  assert.equal(w.browsed.length, 0);
+  assert.equal(w.alive.has(5000), false);
+  assert.equal(readRunFile(state), null);
+  assert.ok(w.clock < w.deps.startTimeoutMs);
+  assert.match(io.stderr.text, /43210.*portal\.log/);
+});
+
 test('real processes: fake python3 server and fake browser, server gone after the window closes', async () => {
   const bin = tmp();
   const node = process.execPath;
   fs.writeFileSync(path.join(bin, 'python3'), `#!${node}
 const http = require('node:http');
 const port = Number(process.argv[process.argv.indexOf('--port') + 1]);
-http.createServer((q, r) => r.end('<meta name="portal-token" content="t">')).listen(port, '127.0.0.1');
+http.createServer((q, r) => r.end('<meta name="portal-token" content="t">')).listen(port, '127.0.0.1', () => {
+  console.log('amauta portal: http://127.0.0.1:' + port + '/  (Ctrl+C to stop)');
+});
 process.on('SIGTERM', () => process.exit(0));
 `, { mode: 0o755 });
   fs.writeFileSync(path.join(bin, 'fakebrowser'), `#!${node}

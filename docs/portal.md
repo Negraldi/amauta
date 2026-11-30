@@ -162,8 +162,9 @@ iframe from its own route (`/archify/<hash>.html`) under a separate CSP. Without
 
 ### Launcher
 
-`amauta portal launch` picks a free port on 127.0.0.1, starts the portal detached (log in `<state>/portal/portal.log`, run file
-`<state>/portal/run.json`) and opens Google Chrome/Chromium (`AMAUTA_BROWSER` overrides) as an `--app=` window with its own profile
+`amauta portal launch` picks a port on 127.0.0.1 unless you specify a nonzero `--port`. Direct `amauta portal --port 0`
+can still let the OS assign the port. Launch starts a detached server (log in `<state>/portal/portal.log`), waits for its own
+bind and HTTP response, then records `<state>/portal/run.json` and opens Google Chrome/Chromium (`AMAUTA_BROWSER` overrides) as an `--app=` window with its own profile
 (`<state>/portal/browser-profile`). When the window closes the server gets SIGTERM (SIGKILL after 5 s) unless another launcher is still
 attached; a second launch reuses the running server; without a Chromium-family browser it falls back to `xdg-open`. On Windows
 it opens Edge or Chrome from their install folders, else `explorer.exe`. The page sends a

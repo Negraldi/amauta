@@ -61,6 +61,36 @@ function defaultWhich(env) {
   };
 }
 
+function didBind(logFile, offset, port) {
+  const fd = fs.openSync(logFile, 'r');
+  try {
+    const buf = Buffer.alloc(4096);
+    const count = fs.readSync(fd, buf, 0, buf.length, offset);
+    return buf.toString('utf8', 0, count).split('\n').some((line) => line.trimEnd() ===
+      `amauta portal: http://${LOOPBACK}:${port}/  (Ctrl+C to stop)`);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function spawnServer(command, args, { env, logFile }) {
+  const fd = fs.openSync(logFile, 'a');
+  try {
+    const offset = fs.fstatSync(fd).size;
+    let error = null;
+    const child = nodeSpawn(command, args, { env, detached: true, stdio: ['ignore', fd, fd] });
+    child.on('error', (err) => { error = err; });
+    child.unref();
+    return {
+      pid: child.pid, error: () => error,
+      onExit: (cb) => child.once('exit', cb),
+      didBind: (port) => didBind(logFile, offset, port),
+    };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function defaultDeps(env) {
   return {
     pid: process.pid,
@@ -71,16 +101,7 @@ function defaultDeps(env) {
       srv.once('error', reject);
       srv.listen(0, LOOPBACK, () => { const { port } = srv.address(); srv.close(() => resolve(port)); });
     }),
-    spawnServer: (command, args, { env: childEnv, logFile }) => {
-      const fd = fs.openSync(logFile, 'a');
-      let failure = null;
-      const listeners = [];
-      const child = nodeSpawn(command, args, { env: childEnv, detached: true, stdio: ['ignore', fd, fd] });
-      child.once('error', (err) => { failure = err; listeners.forEach((cb) => cb(err)); });
-      child.unref();
-      fs.closeSync(fd);
-      return { pid: child.pid, onError: (cb) => { if (failure) cb(failure); else listeners.push(cb); } };
-    },
+    spawnServer,
     // Only a real portal page counts as "the server answers": a foreign process on the port must not be adopted.
     probe: (port) => new Promise((resolve) => {
       const req = http.get({ host: LOOPBACK, port, path: '/', headers: { Host: `${LOOPBACK}:${port}` }, timeout: 1000 }, (res) => {
@@ -124,8 +145,9 @@ async function withLock(stateDir, deps, fn) {
   try { return await fn(); } finally { fs.rmSync(lock, { recursive: true, force: true }); }
 }
 
-async function waitUntil(deps, pred, timeoutMs) {
+async function waitUntil(deps, pred, timeoutMs, aborted = () => false) {
   for (let waited = 0; waited <= timeoutMs; waited += deps.pollMs) {
+    if (aborted()) return false;
     if (await pred()) return true;
     await deps.sleep(deps.pollMs);
   }
@@ -138,6 +160,32 @@ async function stopServer(pid, deps) {
   deps.kill(pid, 'SIGKILL');
 }
 
+async function startServer(args, values, env, stateDir, deps, io) {
+  const port = values.port !== undefined ? Number(values.port) : await deps.findFreePort();
+  const forwarded = [...args.filter((a, i) => !(a === '--port' || args[i - 1] === '--port' || a.startsWith('--port='))), '--port', String(port)];
+  if (!args.some((a) => a === '--idle-exit' || a.startsWith('--idle-exit='))) forwarded.push('--idle-exit', DEFAULT_IDLE_EXIT);
+  const built = buildPortalSpawn(forwarded, env);
+  const logFile = path.join(stateDir, 'portal', 'portal.log');
+  const child = deps.spawnServer(built.command, built.args, { env: built.env, detached: true, logFile });
+  let exited = false;
+  child.onExit?.(() => { exited = true; });
+  const failed = () => exited || child.error() || !deps.isAlive(child.pid);
+  const ready = () => child.didBind(port) && deps.probe(port);
+  const up = child.pid !== undefined && await waitUntil(deps, ready, deps.startTimeoutMs, failed);
+  if (!up) {
+    const err = child.error();
+    if (child.pid !== undefined && deps.isAlive(child.pid)) await stopServer(child.pid, deps);
+    const reason = err || child.pid === undefined
+      ? `cannot start ${built.command}: ${err?.message ?? 'spawn failed'}`
+      : `the portal did not start on ${LOOPBACK}:${port}; the port may be in use`;
+    io.stderr.write(`amauta portal launch: ${reason} (see ${logFile})\n`);
+    return null;
+  }
+  const run = { pid: child.pid, port, url: `http://${LOOPBACK}:${port}/`, started: new Date().toISOString(), launchers: [deps.pid] };
+  writeRunFile(stateDir, run);
+  return run;
+}
+
 export async function runLaunch(args, io, overrides = {}, env = process.env) {
   const deps = { ...defaultDeps(env), ...overrides };
   let values;
@@ -145,6 +193,7 @@ export async function runLaunch(args, io, overrides = {}, env = process.env) {
   try {
     values = parseArgs({ args, options: OPTIONS, allowPositionals: false, strict: true }).values;
     buildPortalSpawn(args, env); // validates port, idle-exit and the rest with the exact rules of `amauta portal`
+    if (Number(values.port) === 0) throw new Error('portal launch cannot use --port 0; omit --port for automatic selection');
     targets = resolveTargets({ claudeHome: values['claude-home'], stateDir: values['state-dir'] }, env);
   } catch (err) {
     io.stderr.write(`amauta: ${err.message}\n`);
@@ -164,34 +213,13 @@ export async function runLaunch(args, io, overrides = {}, env = process.env) {
     const run = readRunFile(stateDir);
     if (run && deps.isAlive(run.pid) && (await deps.probe(run.port))) {
       writeRunFile(stateDir, { ...run, launchers: [...new Set([...run.launchers.filter((p) => deps.isAlive(p)), me])] });
-      return { run, started: false };
+      return run;
     }
     if (run) removeRunFile(stateDir); // stale: never signal a pid we cannot prove is ours
-    const port = values.port !== undefined ? Number(values.port) : await deps.findFreePort();
-    const forwarded = [...args.filter((a, i) => !(a === '--port' || args[i - 1] === '--port' || a.startsWith('--port='))), '--port', String(port)];
-    if (!args.some((a) => a === '--idle-exit' || a.startsWith('--idle-exit='))) forwarded.push('--idle-exit', DEFAULT_IDLE_EXIT);
-    const built = buildPortalSpawn(forwarded, env);
-    fs.mkdirSync(path.join(stateDir, 'portal'), { recursive: true });
-    const child = deps.spawnServer(built.command, built.args, { env: built.env, detached: true, logFile: path.join(stateDir, 'portal', 'portal.log') });
-    let failure = null;
-    child.onError((err) => { failure = err; });
-    if (child.pid === undefined || failure) {
-      io.stderr.write(`amauta portal launch: cannot start ${built.command}: ${failure?.message ?? 'spawn failed'}\n`);
-      return null;
-    }
-    const url = `http://${LOOPBACK}:${port}/`;
-    writeRunFile(stateDir, { pid: child.pid, port, url, started: new Date().toISOString(), launchers: [me] });
-    const up = await waitUntil(deps, async () => !failure && deps.isAlive(child.pid) && (await deps.probe(port)), deps.startTimeoutMs);
-    if (!up) {
-      io.stderr.write(`amauta portal launch: the portal did not start (see ${path.join(stateDir, 'portal', 'portal.log')})\n`);
-      await stopServer(child.pid, deps);
-      removeRunFile(stateDir);
-      return null;
-    }
-    return { run: { pid: child.pid, port, url }, started: true };
+    return startServer(args, values, env, stateDir, deps, io);
   });
   if (!attached) return 1;
-  const { run } = attached;
+  const run = attached;
 
   // The last launcher to close its window stops the server.
   const release = () => withLock(stateDir, deps, async () => {
