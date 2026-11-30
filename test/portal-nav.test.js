@@ -116,6 +116,17 @@ async function boot(hash, over = {}, extra = {}) {
 const view = (env) => env.document.getElementById('view');
 const crumbNav = (env) => view(env).children.find((e) => e.tagName === 'nav' && e.getAttribute('aria-label') === 'Breadcrumb');
 
+test('Skip focuses the main region without replacing the active hash', async () => {
+  const hash = '#/tool?seg=mcp';
+  const { env } = await boot(hash);
+  view(env).focused = false;
+  let prevented = false;
+  env.document.getElementById('skip').listeners.click?.[0]({ preventDefault: () => { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(view(env).focused, true);
+  assert.equal(env.location.hash, hash);
+});
+
 test('the sidebar renders the groups from R.NAV, Guide and Settings in a separate foot, and marks the hub', async () => {
   const { env } = await boot('#/session/abc');
   const nav = env.document.getElementById('nav');

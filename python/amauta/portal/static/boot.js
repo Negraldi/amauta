@@ -286,6 +286,11 @@ function jumpToTask(route) {
 }
 // A route change closes the search palette and the Display popover (its Edit themes link navigates).
 function closeDisplay() { const p = $("prefs"); if (typeof p.hidePopover === "function" && p.matches(":popover-open")) p.hidePopover(); }
+$("skip").addEventListener("click", (event) => {
+  event.preventDefault(); // #view is a document target, not a portal route.
+  $("view").focus({ preventScroll: true });
+  window.scrollTo?.(0, 0);
+});
 window.addEventListener("hashchange", () => { closePalette(); closeDisplay(); readRoute(); render(); });
 readRoute();
 // The dictionaries load first (plan N11b); a failed load still starts the page, in English keys at worst.
