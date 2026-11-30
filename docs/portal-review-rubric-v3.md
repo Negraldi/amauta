@@ -69,6 +69,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - In 19 paired technical fixtures, the two foreign Archify retarget cases **0/2 → 2/2** clean; ordinary personal links were not synced by Settings. Standalone CLI sync held **2/2**. Whole-engine removal disclosure **0/2 → 2/2**; changes to the engine root's presence rejected without observed writes **0/4 → 4/4**; stale registered targets **2/2** both pins. A new child within a declared recursive deletion is within scope. Reinstall with offline npm did not restore an arbitrary deleted child. A separate synthetic SessionStart still synced personal links, outside Settings scope.
 - Full suite: 1,360 Node passed; 1,109 Python run, two skipped. No new whole-portal ratings, live npm, native runtime, AT or hosted CI claims.
 
+## Cycle 36 outcome (`7b10e45` vs `7603339`)
+
+- Repair titles identify their own context **0/8 → 8/8**, with complete paint in the paired matrix. Engine-deletion/irrecoverability warning visible **0/8 → 8/8** at both preview and confirmation; safe and adjacent button hits/paint held **24/24**. Generic confirmation copy required vertical scroll in two native base cases and three candidate cases. Offline stub only; no claim about actual npm behavior.
+- Candidate-only compact anchor: **5 Pass / 1 Partial**; Usage Clear preserved date and recalculated results, but focused `MAIN` in **3/3**. This is not a matched cycle-30 rerun. Private Firefox/Orca queued search failures once in **8/8** both pins across English and Spanish. Settings reason and remedy queued twice in **6/6** per pin; the real stale-plan reason remained English in **3/3** Spanish cases each. Positive result-count speech was variable; other AT were unrun.
+- Full suite on candidate: 1,361 Node passed; 1,109 Python run, two skipped, one Spanish terminology failure. No new global ratings or platform promotion.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
