@@ -15,6 +15,13 @@ function picker(index, page) {
   return h("div", { class: "guide-pick" }, h("label", { for: "guide-pick" }, t("guide.pick")), select,
     h("span", { class: "muted" }, t("guide.position", { n: at + 1, total: index.pages.length })));
 }
+// The Guide page that explains a hub, linked from its head (0.8.1: help where the question arises).
+const GUIDE_FOR = { project: "odd", pipelines: "pipelines", memory: "kernel", memfile: "kernel", lint: "kernel", node: "kernel",
+  usage: "portal", session: "portal", tool: "portal", mcp: "portal", component: "install", settings: "install" };
+function addGuideLink(page, kind) {
+  const head = page.find((n) => n && /\bpage-head\b/.test(String(n.className || "")));
+  if (head && GUIDE_FOR[kind]) head.append(h("a", { class: "guide-link", href: `#/guide/${GUIDE_FOR[kind]}` }, t("guide.about")));
+}
 // The overview opens with the contents: every other page as a link, scannable without opening the selector (0.8.1).
 function contents(index) {
   const items = index.pages.filter((p) => p.slug !== "overview").map((p) => h("li", null, h("a", { href: `#/guide/${p.slug}` }, p.title)));

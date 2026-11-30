@@ -18,6 +18,8 @@ function skeleton() {
 function teach(title, ...paras) {
   return h("div", { class: "teach" }, h("h1", null, title), ...paras.map((p) => h("p", null, p)), h("p", null, link("home", "", t("common.backHome"))));
 }
+// An address that is no page: search the wiki from here as well as going back to Today (0.8.1).
+const searchOffer = () => h("p", null, h("button", { type: "button", onclick: () => openPalette() }, t("chrome.searchWiki")));
 const REF_ROWS = 20; // a rail list opens on 20 rows; `total` (from the server) is the real number when it sent fewer
 function refList(refs, total) {
   const row = (r) => h("li", null, link(r.kind, r.id, r.title, null, r.source), h("span", { class: "muted" }, ` ${kindLabel(r.kind)}`));

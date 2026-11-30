@@ -1040,5 +1040,7 @@
  "home.asOf": "Latest activity {at}; Refresh imports newer activity.",
  "table.sortBy": "Sort by",
  "chrome.closeMenu": "Close menu",
- "guide.toc": "Contents"
+ "guide.toc": "Contents",
+ "guide.about": "How this page works (Guide)",
+ "chrome.searchWiki": "Search the wiki"
 }

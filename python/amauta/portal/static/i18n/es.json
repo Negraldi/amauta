@@ -1040,5 +1040,7 @@
  "home.asOf": "Última actividad: {at}; Actualizar importa la actividad más reciente.",
  "table.sortBy": "Ordenar por",
  "chrome.closeMenu": "Cerrar menú",
- "guide.toc": "Contenido"
+ "guide.toc": "Contenido",
+ "guide.about": "Cómo funciona esta página (Guía)",
+ "chrome.searchWiki": "Buscar en la wiki"
 }

@@ -230,7 +230,7 @@ const VIEWS = () => ({ home: viewHome, project: viewProjects, usage: viewOvervie
   lint: viewLint, security: viewSecurity, pipelines: viewPipelines, guide: viewGuide });
 async function renderRoute(route) {
   const { kind, id } = route;
-  if (kind === "unknown") return [teach(t("route.notPage"), t("route.noMatch", { id }))];
+  if (kind === "unknown") return [teach(t("route.notPage"), t("route.noMatch", { id })), searchOffer()];
   if (id && kind === "project") return viewProjectHub(route); // one project = one place, its views in ?tab=
   if (id && WIKI_KINDS.includes(kind)) return viewWikiPage(kind, id, route.source);
   const out = await VIEWS()[kind](route); // a view that needs the item (the guide's page) or its ?seg= reads it from the route
@@ -238,6 +238,7 @@ async function renderRoute(route) {
   const lead = PAGE_LEADS[kind] ? t(PAGE_LEADS[kind]) : null; // the Activity filter bar itself says the range, project and runtime
   const head = pageHead(t(PAGE_TITLES[kind] ?? `nav.${kind}`), lead);
   const page = out.some(hasTitle) ? out : [head, ...out];
+  if (!route.id) addGuideLink(page, kind); // help where the question arises (page-guide.js)
   if (!tabs) return page;
   // One page-head pattern: title (with its lead), then the tabs, then the content.
   const at = page.findIndex((n) => /\bpage-head\b/.test(String((n && n.className) || "")));

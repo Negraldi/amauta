@@ -288,6 +288,7 @@ input[type="checkbox"] { inline-size: 1.5rem; block-size: 1.5rem; margin: 0; fle
 .page-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s4); row-gap: var(--s2); margin-bottom: var(--s5); }
 #view .page-head > .lead { flex: 0 0 100%; max-width: none; padding-right: max(0px, calc(100% - 72ch)); }
 #view .page-head > h1, #view .page-head > .lead { margin-block: 0; } /* title and lead one step apart; the head spaces itself */
+.page-head > .guide-link { flex-basis: 100%; inline-size: fit-content; font-size: 0.875rem; }
 .axis { stroke: var(--line); }
 .f-input { fill: var(--c-input); } .f-output { fill: var(--c-output); } .f-cache_read { fill: var(--c-cache-read); } .f-cache_write { fill: var(--c-cache-write); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-bottom: var(--s2); font-size: 0.8125rem; }
