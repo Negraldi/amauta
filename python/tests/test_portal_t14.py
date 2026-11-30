@@ -33,6 +33,8 @@ class MainModelTest(MixedModelBase):
         page = self.page("session", "s20")
         self.assertEqual(page["models_omitted"], 2)
         self.assertEqual(len(self.meta(page)["Models"].split(", ")), 10)
+        self.assertEqual(page["model_usage"]["total"], 12)
+        self.assertEqual(page["model_usage"]["items"][-1], {"name": "model-11", "messages": 1})
 
     def test_a_label_without_a_prompt_names_the_main_model(self):
         self.mixed_session()

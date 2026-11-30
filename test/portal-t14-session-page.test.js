@@ -13,8 +13,8 @@ const PAGE = { kind: 'session', id: SID, title: 'amauta · claude-opus-5-5, 1252
     { label: 'Messages', value: '12528', fmt: 'number' }, { label: 'Models', value: 'claude-opus-5-5 (1777), claude-sonnet-5-5 (101)' }],
   sections: [{ heading: 'Tools', items: [{ label: 'Bash', value: '1446 calls', kind: 'tool', id: 'Bash' }] }] };
 
-async function boot(lang) {
-  const env = makeEnv({ '/api/wiki/page': PAGE });
+async function boot(lang, data = PAGE) {
+  const env = makeEnv({ '/api/wiki/page': data });
   env.location.hash = '#/session/b9600f26';
   await runPortal(env, { DOMParser: class {}, queueMicrotask, navigator: { language: lang } });
   await tick();
@@ -32,6 +32,20 @@ test('in Spanish the session details are in Spanish and every count is grouped',
   assert.ok(ordered.findIndex((e) => e.tagName === 'dt' && e.textContent === 'Inicio') <
     ordered.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Herramientas'));
   assert.match(tree(v).find((e) => e.tagName === 'h1').textContent, /12\.528/);
+});
+
+test('the model list is expandable before Tools and can show identities beyond the old cap', async () => {
+  const model_usage = { total: 15, items: Array.from({ length: 15 }, (_, i) => ({ name: `model-${i + 1}`, messages: 1 })) };
+  const env = await boot('en-US', { ...PAGE, model_usage });
+  const rows = tree(env.document.getElementById('view'));
+  const details = rows.find((e) => e.tagName === 'details' && e.textContent.includes('Models (15)'));
+  assert.ok(details);
+  assert.ok(rows.indexOf(details) < rows.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Tools'));
+  assert.equal(details.attrs.open, undefined);
+  assert.match(details.textContent, /Showing 12 of 15/);
+  assert.doesNotMatch(details.textContent, /model-15/);
+  tree(details).find((e) => e.tagName === 'button').click();
+  assert.match(details.textContent, /model-15 · 1 message/);
 });
 
 test('the breadcrumb ends with the short id the session tables show', async () => {

@@ -77,6 +77,13 @@ function modelBars(models) {
     ...KINDS.map(([k, l]) => ({ key: k, label: t(l), num: true })), { key: "share", label: t("col.share"), num: true, render: (v) => pct(v) },
   ], models.map((m) => ({ ...m, share: KINDS.reduce((s, [k]) => s + (m[k] || 0), 0) / total })));
 }
+// Retain a compact session summary; readers can expand and scan its individual model/message counts.
+function sessionModelList(usage) {
+  if (!usage?.items.length) return null;
+  return h("details", { class: "page-section" }, h("summary", null, t("model.sessionList", { n: fmt(usage.total) })),
+    pagedList(usage.items, 12, (row) => h("li", null, h("span", { class: "tok" }, modelName(row.name)), " · ",
+      tn("model.messages", row.messages, { n: fmt(row.messages) })), null, usage.total));
+}
 function modelPanel(models) {
   return [modelBars(models), h("p", { class: "muted" }, t("usage.shareNote"))];
 }

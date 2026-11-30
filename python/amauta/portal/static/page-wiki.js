@@ -218,13 +218,13 @@ async function viewWikiPage(kind, id, source) {
   const lead = (m) => pg.kind === "session" && Object.hasOwn(SESSION_SUMMARY, m.label);
   return [h("div", { class: pg.kind === "node" ? "page page-wide" : "page" },
     h("article", { class: "doc" }, h1, secondary, progressBlock(pg), summaryBlock(pg.summary),
-      railBlock(t("page.sessionSummary"), pg.kind === "session" ? metaList(pg, lead) : null),
+      railBlock(t("page.sessionSummary"), pg.kind === "session" ? metaList(pg, lead) : null), sessionModelList(pg.model_usage),
       commandBlock(pg),
       pg.refresh ? refreshControl(pg.refresh.server) : null,
       pg.body_md ? h("div", { class: "prose" }, bodyNodes(pg)) : null,
       ...sections.map(sectionBlock), explainBlock(pg), ...pageExtras(pg)),
     h("aside", { class: "rail", "aria-label": t("page.details") },
-      railBlock(t("page.detailsTitle"), metaList(pg, (m) => keep(m) && !lead(m))),
+      railBlock(t("page.detailsTitle"), metaList(pg, (m) => keep(m) && !lead(m) && !(pg.model_usage && m.label === "Models"))),
       railBlock(t("page.links"), refs(pg.links)), railBlock(t("page.linkedFrom"), refs(pg.backlinks, pg.backlinks_more))))];
 }
 
