@@ -9,7 +9,9 @@ import {
   statOrNull, toJson
 } from './files.js';
 import { resolvePython } from './python.js';
-import { applyPlan, planInstructionBlocks, planManagedFiles, planOwnedHooks, planSkillLinks, realWrites, touchesDisk } from './steps.js';
+import {
+  applyPlan, planInstructionBlocks, planManagedFiles, planOwnedHooks, planSkillLinks, realWrites, skillPathChanges, touchesDisk,
+} from './steps.js';
 import { createBackup, pruneEmptyDirs, restoreBackup } from '../core/backup.js';
 import { resolveCodexTargets, resolveTargets } from './paths.js';
 import { loadManifest, readAssetBuffer, readAssetText, repoRoot } from './assets.js';
@@ -329,9 +331,8 @@ async function plan(opts) {
 export async function install(opts = {}) {
   const p = await plan(opts);
   const { t, prev, writes, removes, skipped, legacy, impeccable, manifest, stateChanges, linkPlan, managedNames } = p;
-  const report = { files: writes.map((w) => w.rel), removed: removes.map((r) => r.rel), skipped, legacy, state_changes: stateChanges };
-  const wanted = manifest.impeccable?.engine.version;
-  const touches = touchesDisk(p) || p.rddChanged;
+  const report = { ...skillPathChanges(writes, removes, linkPlan), skipped, legacy, state_changes: stateChanges };
+  const wanted = manifest.impeccable?.engine.version, touches = touchesDisk(p) || p.rddChanged;
   if (opts.dryRun) {
     const dry = { dryRun: true, changed: touches, ...report, backup: null };
     if (impeccable) dry.impeccable = { engine: (await engineVersion(t.stateDir)) === wanted ? 'present' : 'would-install', version: wanted };
@@ -359,7 +360,6 @@ export async function install(opts = {}) {
   }
   return result;
 }
-
 const BACKUP_ID = /^\d{8}T\d{6}Z(-\d{3})?$/;
 
 /** Restore one installer backup by id (its directory name under <stateDir>/backups); the id is matched strictly, never joined as a path. */

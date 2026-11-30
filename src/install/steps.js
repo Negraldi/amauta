@@ -97,6 +97,15 @@ export async function realWrites(writes) {
   return out;
 }
 
+/** Report relative managed file names and the actual destinations of managed links (or fallback copies). */
+export function skillPathChanges(writes, removes, { link, unlink }) {
+  const skillPath = ({ dest, replace }) => `${dest} (${replace ? 'replace managed link or copy' : 'managed link or copy'})`;
+  return {
+    files: [...writes.map((w) => w.rel), ...link.map(skillPath)],
+    removed: [...removes.map((r) => r.rel), ...unlink.map(skillPath)],
+  };
+}
+
 /** True when a plan changes any file or link. */
 export const touchesDisk = ({ writes, removes, linkPlan }) =>
   writes.length > 0 || removes.length > 0 || linkPlan.link.length > 0 || linkPlan.unlink.length > 0;

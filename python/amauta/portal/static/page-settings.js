@@ -34,7 +34,8 @@ async function postJson(path, body) {
 
 function planBlock(res) {
   const p = res.plan || {}, files = p.files || [], removed = p.removed || [], skipped = p.skipped || [];
-  const list = (title, items) => items.length ? h("details", null, h("summary", null, `${title} (${fmt(items.length)})`), h("ul", { class: "plain-list" }, items.slice(0, 40).map((f) => h("li", null, h("code", null, f))), items.length > 40 ? h("li", { class: "muted" }, t("plan.more", { n: fmt(items.length - 40) })) : null)) : null;
+  const list = (title, items) => items.length ? h("details", null, h("summary", null, `${title} (${fmt(items.length)})`),
+    h("ul", { class: "plain-list" }, items.map((f) => h("li", null, h("code", null, f))))) : null;
   return h("div", { class: "plan" },
     res.changes.length ? h("ul", { class: "plain-list" }, res.changes.map((c) => h("li", null, `${settingLabel(c.key)}: ${valueLabel(c.from)} → ${valueLabel(c.to)}`)))
       : h("p", null, res.repair ? t("plan.noChangesRepair") : t("plan.noChanges")),
@@ -49,7 +50,7 @@ function codexPlan(c, list) {
   const files = c.files || [], removed = c.removed || [], skipped = c.skipped || [];
   const counts = { written: fmt(files.length), removed: fmt(removed.length), kept: fmt(skipped.length) };
   return h("div", null, h("p", null, t("plan.codexCounts", counts)),
-    list(t("plan.codexFiles"), files));
+    list(t("plan.codexFiles"), files), list(t("plan.codexRemoved"), removed), list(t("plan.codexKept"), skipped));
 }
 // What an apply or undo did on the Codex side, when Codex was a target.
 const codexDone = (c) => c ? [

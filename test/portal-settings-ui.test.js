@@ -127,7 +127,8 @@ test('Apply needs a second, explicit confirmation, then posts the one-time token
   button(env, 'Apply changes').click();
   await tick();
   assert.equal(posts.filter((p) => p.path === 'apply').length, 0, 'the first click only asks');
-  assert.match(view(env).textContent, /A backup is made first/);
+  assert.match(view(env).textContent, /Apply makes a backup/);
+  assert.match(view(env).textContent, /Repairs to missing files or links stay in place/);
   assert.equal(button(env, 'Go back').focused, true, 'focus moves to the safe choice in the confirmation');
   button(env, 'Yes, apply now').click();
   await tick();

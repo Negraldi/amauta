@@ -16,7 +16,9 @@ import {
   ensureTimeouts, needsWrite, readJsonObject, readOrNull, readStateObject, safeManagedPath, sha256, statOrNull,
   toJson, isObject
 } from './files.js';
-import { applyPlan, planInstructionBlocks, planManagedFiles, planOwnedHooks, planSkillLinks, realWrites, touchesDisk } from './steps.js';
+import {
+  applyPlan, planInstructionBlocks, planManagedFiles, planOwnedHooks, planSkillLinks, realWrites, skillPathChanges, touchesDisk,
+} from './steps.js';
 import {
   applyLinks, isOurSkillDir, isSkillKey, namesOf, planManagedLinks, readJsonFile, removeLinks, removePersonalLinks, renderSkillSet,
   storeDirOf, storePathOf, syncPersonalSkills
@@ -245,7 +247,6 @@ async function plan(opts) {
   };
 }
 
-/** Personal skill links in both directions between the Claude and Codex skills dirs. */
 async function personalSkills(opts, t, managedNames, dryRun = false) {
   const cs = resolveClaudeSource(opts);
   const sides = [{ dir: path.join(cs.claudeHome, 'skills'), create: (await statOrNull(cs.claudeHome)) !== null }, { dir: t.codexSkillsDir }];
@@ -255,10 +256,8 @@ async function personalSkills(opts, t, managedNames, dryRun = false) {
 export async function installCodex(opts = {}) {
   const p = await plan(opts);
   const { t, prev, writes, removes, skipped, legacy, mirror, linkPlan, managedNames, impeccable, manifest } = p;
-  const files = writes.map((w) => w.rel);
-  const removed = removes.map((r) => r.rel);
-  const touches = touchesDisk(p);
-  const engine = manifest.impeccable?.engine.version;
+  const { files, removed } = skillPathChanges(writes, removes, linkPlan);
+  const touches = touchesDisk(p), engine = manifest.impeccable?.engine.version;
   if (opts.dryRun) {
     const personal = await personalSkills(opts, t, managedNames, true);
     const pending = personal.linked.length + personal.copied.length + personal.removed.length > 0;

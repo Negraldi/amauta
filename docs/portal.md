@@ -136,10 +136,11 @@ change reaches Claude Code only). The skills directory recorded for this Codex i
 Changing that recorded directory is a CLI install operation, not a preference change. Without a recorded target or an explicit override,
 a sandboxed portal keeps its default Codex paths inside the sandbox.
 
-1. **Preview** runs `amauta install --dry-run --json` and shows the files that would be written, removed or kept (edited files are kept).
+1. **Preview** runs `amauta install --dry-run --json` and shows the files and managed skill paths that would be written, removed or kept.
+   A managed skill path can be a link or a fallback copy, depending on the filesystem.
 2. **Apply** needs the one-time token from that preview (valid 5 minutes, bound to the chosen options, installation state files and
    resolved targets, one apply at a time) plus an explicit confirmation. The installer backs up first and reports the backup id.
-3. **Undo** previews and re-runs the same install with the settings that were in place before the newest portal change (its own token, lock and fresh backup); it never restores file snapshots, so edits made since to `~/.claude.json`, `settings.json` or `CLAUDE.md` survive, and it is refused when the settings changed since. Undo covers Codex when a Codex home exists at undo time (the Codex backup id is logged as `codex_backup`); if the Codex home is gone by then, only Claude Code is undone. `amauta restore --backup <id>` stays a CLI-only expert tool.
+3. **Undo** previews and re-runs the same install with the settings that were in place before the newest portal change (its own token, lock and fresh backup); it never restores file snapshots or removes repaired files or links still required by the previous preferences, so edits made since to `~/.claude.json`, `settings.json` or `CLAUDE.md` survive, and it is refused when the settings changed since. Undo covers Codex when a Codex home exists at undo time (the Codex backup id is logged as `codex_backup`); if the Codex home is gone by then, only Claude Code is undone. `amauta restore --backup <id>` stays a CLI-only expert tool.
 
 Guards: POST only, JSON only (4 KB cap), per-process token header, `Host` and `Origin` checks, closed schema (unknown keys and values are
 rejected), options reach the installer as argv entries (no shell). Limit: undoing a change that turned `impeccable` off does not bring its

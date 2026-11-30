@@ -107,7 +107,7 @@
    "long": 5
   },
   "python/amauta/portal/static/page-settings.js": {
-   "long": 13,
+   "long": 12,
    "fn": 127
   },
   "python/amauta/portal/static/page-themes.js": {
@@ -238,7 +238,7 @@
    "noHeader": true
   },
   "src/install/codex.js": {
-   "lines": 452,
+   "lines": 451,
    "long": 23,
    "fn": 93,
    "noHeader": true

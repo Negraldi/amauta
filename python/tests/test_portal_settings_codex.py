@@ -120,6 +120,11 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
             subprocess.run(cmd, env=sandbox, check=True, capture_output=True)
             agents_before = (codex / "AGENTS.md").read_bytes()
             skills_before = sorted(x.name for x in skills.iterdir())
+            missing = skills / skills_before[0]
+            if missing.is_symlink():
+                missing.unlink()
+            else:
+                shutil.rmtree(missing)
             with mock.patch.dict(os.environ, sandbox, clear=True):
                 srv = server.make_server(Config(state_dir=state, claude_home=home), port=0)
                 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -129,14 +134,20 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                     st, prev, _ = http_call(port, "POST", "/api/settings/preview", hdr, json.dumps({"persona": "neutral"}))
                     self.assertEqual(st, 200, prev)
                     self.assertIn("AGENTS.md", prev["plan"]["codex"]["files"])
+                    repair = f"{missing} (managed link or copy)"
+                    self.assertIn(repair, prev["plan"]["codex"]["files"])
+                    self.assertFalse(missing.exists(), "preview must not repair the link")
                     self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes(), "dry run wrote nothing")
                     st, res, _ = http_call(port, "POST", "/api/settings/apply", hdr, json.dumps({"apply_token": prev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, res)
                     self.assertNotEqual(agents_before, (codex / "AGENTS.md").read_bytes())
+                    self.assertIn(repair, res["codex"]["files"])
+                    self.assertTrue(missing.is_dir())
                     self.assertFalse(fallback.exists(), "Apply must not create a second skill target")
                     self.assertTrue((state / "backups" / res["codex"]["backup"]).is_dir())
                     st, uprev, _ = http_call(port, "POST", "/api/settings/undo/preview", hdr, "{}")
                     self.assertEqual(st, 200, uprev)
+                    self.assertNotIn(repair, uprev["plan"]["codex"]["files"])
                     st, undone, _ = http_call(port, "POST", "/api/settings/undo", hdr, json.dumps({"apply_token": uprev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, undone)
                     self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes())
