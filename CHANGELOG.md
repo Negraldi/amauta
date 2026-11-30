@@ -39,6 +39,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- Choose exploration, promotion, development, or operations per request. Keep exploration lightweight, verify promoted
+  results independently, and stop repeating a blocked action that yields no new evidence.
+- Working-tree review reports how many untracked files it excluded without opening or listing those files.
 - Portal names and wording: the home page is Today / Hoy everywhere (nav group, item, title, error action) and the
   harness overview is titled Harness overview; a graph copied into memory is Loaded / Not loaded yet (Cargado / Aún sin
   cargar) instead of Mirrored / Sin reflejar; the Projects lead names the usual origin once; Today's session rows say
@@ -62,6 +65,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Shell syntax findings keep their line numbers in localized environments.
+- Pipelines reject declared paths and working folders resolving outside the project, close captured output, and do not
+  spawn a selected step if cancellation is already pending.
+- SessionStart refreshes an untouched personal fallback skill copy when its source changes; locally edited peers are kept.
+- The local portal launcher rejects explicit port zero, verifies its own server has bound, and reports a bind failure
+  with the port and log path without leaving a run record.
 - Portal cross-page agreement (T14): a session's start time, model and project read the same on every page. Today labels
   a row's time "last active" and gives an earlier start in full; a session's model is the one with the most messages
   ("claude-opus-5-5 +1"); one project rule decides membership, the name, last activity, the Usage > Project filter,
