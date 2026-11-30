@@ -27,6 +27,12 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Compared with `b3f0d9e`, explicit Repair draft disclosure **0/12 → 12/12** and labeled latest-run failed step versus last output **0/6 → 6/6**. Declared Repair payload matched **36/36** and History diagnosis held **18/18** on each pin, without pre-confirmation or replay writes. Separate in-form drift exposed a shared defect: editing after Repair preview did not invalidate the old, previously accurate plan.
 - Vs v0.8.0, Today fixed over 12 alternating pairs was **+11.8%** process / **+16.0%** navigation; dense was **+4.5% / +8.2%**. Fixed exceeds the existing process threshold in the combined sample, so the gate is not established. Trace found synchronous layout under route focus after insertion, present on the v4 bridge too; wall time is not equivalent to layout CPU. Guide still transferred **979,846 B** on opt-in under 4× renderer throttle; no threshold adopted. Full suite: 1,363 Node passed; 1,109 Python run, two skipped. No new global ratings or platform promotion.
 
+## Cycle 42 outcome (`cdb1bbe`)
+
+- Repair draft invalidation **0/36 → 36/36**, including **12/12** held real responses; old-confirmation submit blocked in the independent probes. New preview scope matched **300/300** paths, with no writes in **522** pre-confirmation checkpoints per pin. The stale-state and no-edit anchors held **18/18** each.
+- Vs v0.8.0, six quiet alternating pairs per shape measured Today fixed **+8.45%** process / **+18.42%** navigation and dense **+5.40% / +7.52%**. This process block passed but does not erase cycle 41's fixed miss. In two disposable prototypes, removing immediate route focus moved the same layout into the first-frame overflow check, without consistent benefit at the usable marker. Do not adopt either. The trusted-key probe reproduced a separate Skip link hash collision on unmodified and prototype builds.
+- Full suite: 1,365 Node passed; 1,109 Python run, two skipped. No new global or platform ratings.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
