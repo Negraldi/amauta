@@ -444,7 +444,7 @@ test('home: recent activity grouped by day is the main column; spending sits in 
   assert.match(rail.textContent, /7 days/);
   assert.match(rail.textContent, /30 days/);
   assert.match(rail.textContent, /75\.0%/);
-  assert.match(tree(v).find((e) => cls(e) === 'lead').textContent, /^amauta 0\.1\.0 is installed; 0 components, nothing needs attention\.$/); // T8 m: one status line
+  assert.match(tree(v).find((e) => cls(e) === 'lead').textContent, /^amauta 0\.1\.0 is installed; 0 components\.$/); // T8 m: one status line (0.8.1: attention is its own panel)
   assert.doesNotMatch(rail.textContent, /Harness health/);
   assert.ok(!tree(rail).some((e) => e.tagName === 'h2' && /^\d{4}-/.test(e.textContent)), 'activity is not in the rail');
   assert.equal(env.document.getElementById('filters').hidden, true);

@@ -121,6 +121,8 @@ kbd { font: 0.75rem var(--mono); border: 1px solid var(--line); border-radius: 4
 }
 /* "Data as of": under Refresh, right-aligned; its own row on phones. */
 .data-at { margin: 0 0 0 auto; font-size: 0.8125rem; }
+/* Today: "Data as of" sits under the lead, where the eye already is. */
+.page-head > .data-at { flex-basis: 100%; margin: 0; }
 #view { overflow-wrap: break-word; padding: var(--s5) var(--s5) var(--s7); outline: none; }
 
 /* ---- controls: one shape everywhere (6px radius, 1px line border); accent fill only for a confirm step ---- */

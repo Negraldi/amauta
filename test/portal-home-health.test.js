@@ -16,22 +16,27 @@ async function lead(disabled) {
   env.location.hash = '#/';
   await runPortal(env, { DOMParser: class {}, queueMicrotask });
   await tick();
+  lastEnv = env;
   return tree(env.document.getElementById('view')).find((e) => /\blead\b/.test(e.className || ''));
 }
 
-test('a healthy harness reads as plain text with a link on the component count', async () => {
+let lastEnv;
+test('a healthy harness reads as plain text with a link on the component count; Needs attention judges, not the lead (0.8.1)', async () => {
   const p = await lead(false);
-  assert.equal(p.textContent, 'amauta 0.1.0 is installed; 2 components, nothing needs attention.');
+  assert.equal(p.textContent, 'amauta 0.1.0 is installed; 2 components.');
   const links = tree(p).filter((e) => e.tagName === 'a');
   assert.deepEqual(links.map((a) => [a.textContent, a.attrs.href]), [['2 components', '#/harness']]);
   assert.doesNotMatch(p.className, /warn/);
 });
 
-test('a harness that needs attention keeps the warning tone and mark', async () => {
+test('a harness that needs attention keeps the warning tone and mark, and Needs attention lists it (0.8.1)', async () => {
   const p = await lead(true);
   assert.match(p.className, /warn/);
   assert.match(p.textContent, /^▲ /);
-  assert.match(p.textContent, /1 needs attention/);
+  assert.doesNotMatch(p.textContent, /needs attention/);
+  const view = lastEnv.document.getElementById('view');
+  const panel = tree(view).find((e) => /\bfocus-attention\b/.test(e.className || ''));
+  assert.match(panel.textContent, /1 needs attention \(plugin disabled\)/);
 });
 
 test('a feed row says each fact once: no empty "what" leaves a stray comma (T11 f)', async () => {

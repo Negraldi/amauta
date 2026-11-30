@@ -214,11 +214,12 @@ function healthSentence(hs, comps, skills) {
   return p.parts ? `${p.head}; ${p.parts}, ${p.attention}.` : `${p.head}.`;
 }
 // Home: plain text with an ordinary link on the component count; the warning tone and mark only when something needs it.
+// What needs attention is listed once, in Today's Needs attention panel (0.8.1), so the lead does not judge it.
 function healthLine(hs, comps, skills) {
   const p = healthParts(hs, comps, skills);
   if (!p.parts) return h("p", { class: "lead" }, `${p.head}.`);
   const mark = p.off ? "▲ " : "";
-  return h("p", { class: p.off ? "lead warn" : "lead" }, `${mark}${p.head}; `, link("harness", "", p.parts), `, ${p.attention}.`);
+  return h("p", { class: p.off ? "lead warn" : "lead" }, `${mark}${p.head}; `, link("harness", "", p.parts), ".");
 }
 
 function installFacts(hs) {

@@ -199,7 +199,7 @@ test('m: Home opens with one status sentence linked to the harness overview', as
   const h1 = tree(view(env)).find((e) => e.tagName === 'h1');
   const head = tree(view(env)).find((e) => cls(e) === 'page-head'); // T8 final polish: the status sentence leads the page head
   const status = head.children[head.children.indexOf(h1) + 1];
-  assert.match(status.textContent, /amauta 0\.3\.0 is installed; 1 component, 1 needs attention/);
+  assert.match(status.textContent, /amauta 0\.3\.0 is installed; 1 component\./); // 0.8.1: the Needs attention panel lists the disabled plugin
   assert.ok(tree(status).some((e) => e.tagName === 'a' && e.getAttribute('href') === '#/harness'));
 });
 
