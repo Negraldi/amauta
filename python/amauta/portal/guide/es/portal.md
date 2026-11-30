@@ -37,7 +37,7 @@ La barra lateral se agrupa por tarea. Una página con varias vistas las muestra 
 
 | Grupo | Página | Pestañas y rutas |
 | --- | --- | --- |
-| Hoy | Hoy | `#/` la frase de salud del harness, actividad reciente por día; un panel lateral con pipelines, gasto e impacto de skills |
+| Hoy | Hoy | `#/` los datos de la instalación, luego Requiere atención y Retomar trabajo, y la actividad reciente por día junto a un panel lateral con pipelines, gasto e impacto de skills |
 | Trabajo | Proyectos | `#/project` una tabla de proyectos y las tarjetas de hermanos; un proyecto es `#/project/<nombre>` con pestañas Resumen, Funcionalidades, Grafo, Pipelines, Sesiones, Memorias (`?tab=`) |
 | Trabajo | Pipelines | `#/pipelines` |
 | Conocimiento | Memoria | `#/memory`, Archivos de memoria `#/memfile`, Calidad `#/lint` |

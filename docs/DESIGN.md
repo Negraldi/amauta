@@ -92,7 +92,7 @@ English and Spanish apply to the portal chrome only (navigation, headings, label
 - One crumb rule: group (none for the foot pages Guide and Settings), hub, then for an item the list that shows it and the
   item's own page title (never its id: a memory reads by its title, not "709"). A crumb never names the open tab of the
   page you are on (Settings, Memory, Activity and a project's tabs alike): the tab bar under the lead does. A group named
-  like its only page is said once ("Today").
+  like its only page is said once ("Activity"); Today, the top, has no breadcrumb.
 - Tabs or a segmented control: Tabs are views of one page, kept in the URL (`?tab=`), underlined, one tab bar per page,
   right under the lead; at phone width the bar wraps onto a second row rather than hiding tabs behind a sideways scroll. A segmented control is a filter of the same list (memory source, tool kind, catalog kind,
   pipeline category): one bordered group with the selected segment tinted, the same look whether its segments are links
@@ -103,10 +103,20 @@ English and Spanish apply to the portal chrome only (navigation, headings, label
 - Text pages: reading column (max 68ch) plus a right rail (18rem) for metadata, links, backlinks and revisions on
   wide screens; the rail moves below the content under 72rem.
 - Data pages: full content width, dense tables, sticky header row.
-- Today (the home page, one name in the nav group, nav item and title): the harness health sentence leads as plain text
-  with a link on the component count (warning tone only when something needs attention), recent activity is the main column (the five most recent days, then Show more),
-  pipelines, spending and skill impact sit in the rail; under 72rem the rail comes before the feed (it is first in the DOM).
+- Today (the home page, one name in the nav group, nav item and title; no breadcrumb): the lead states the install facts
+  as plain text with a link on the component count (warning tone only when a component is disabled). Right under it, the
+  focus: **Needs attention** (failed or abandoned pipeline runs, missed schedules, blocked ODD tasks, a runtime missing its
+  instruction blocks, disabled components; each with a link to act on it, or one all-clear line naming what was checked)
+  and **Resume work** (up to three projects, newest session activity first, each with its next open ODD task, its
+  progress and its newest session). Two columns ruled by a 2px ink line from 52rem up, stacked below. Then recent
+  activity (the five most recent days, then Show more) and, beside it from 72rem up (under it in one column), the rail
+  with pipelines, spending and skill impact; the feed comes first in the DOM, so tab order follows reading order.
   No hero-metric tiles.
+- Activity (one nav entry; tabs Usage, Sessions, Tools and skills): an empty range says so once, names the range and
+  offers the wider ones (Last 90 days, All time); the all-time telemetry line closes the Usage page, never under the
+  scoped figures.
+- Tables on phones (under 35rem): every data table built by `table()` shows each row as label and value pairs (cells
+  carry `data-label`; explicit table roles keep the semantics); the header row stays as wrapping sort controls.
 - Spacing scale (rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3. Vary it for rhythm; sections separated by space and a hairline,
   not by boxes. Cards only where an item is a real object (a search result group, a settings option).
 - Z-index scale: dropdown 10, sticky 20, overlay 30, dialog 40, toast 50, tooltip 60.

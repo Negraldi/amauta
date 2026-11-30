@@ -37,7 +37,7 @@ The sidebar is grouped by job. A page with several views shows them as tabs, and
 
 | Group | Page | Tabs and routes |
 | --- | --- | --- |
-| Today | Today | `#/` the harness health sentence, recent activity by day; a rail with pipelines, spending and skill impact |
+| Today | Today | `#/` the install facts, then Needs attention and Resume work, then recent activity by day beside a rail with pipelines, spending and skill impact |
 | Work | Projects | `#/project` a table of projects and the sibling cards; one project is `#/project/<name>` with tabs Overview, Features, Graph, Pipelines, Sessions, Memories (`?tab=`) |
 | Work | Pipelines | `#/pipelines` |
 | Knowledge | Memory | `#/memory`, Memory files `#/memfile`, Quality `#/lint` |

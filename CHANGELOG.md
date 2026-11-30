@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Portal Today: **Needs attention** (failed or abandoned pipeline runs, missed schedules, blocked ODD tasks, a runtime
+  missing its instruction blocks, disabled components) and **Resume work** (projects with their next open ODD task and
+  newest session) share the first viewport on every width.
+
+### Changed
+
+- Portal Activity is one navigation entry with Usage, Sessions and Tools and skills as tabs; an empty range says so once
+  and offers Last 90 days and All time. Every list page opens with a lead; Today has no breadcrumb and reads feed first.
+- On phones, data tables show each row as labelled values instead of hiding columns behind a sideways scroll.
+- Static portal files are gzip-compressed when the browser accepts it.
+
+### Fixed
+
+- The portal no longer answers "not found" for an extra (such as pipelines) while another request is still loading it.
+- An install without the pipelines extra is no longer reported as a pipelines failure on Today.
+
 ## [0.8.0] - 2026-11-30
 
 ### Added

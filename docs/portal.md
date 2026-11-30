@@ -36,13 +36,13 @@ A session's project is named by one rule on every page (Today, Usage > Sessions,
 
 | Group | Page | Hash | Tabs and query | What it shows |
 |---|---|---|---|---|
-| Today | Today | `#/` | | One harness health sentence, recent activity by day (five days, then Show more); rail with pipelines, spending and skill impact (above the feed under 72rem) |
+| Today | Today | `#/` | | The install facts, then Needs attention (failed runs, missed schedules, blocked ODD tasks, missing instruction blocks, disabled components) and Resume work (up to three projects with their next open task and newest session), then recent activity by day (five days, then Show more) beside a rail with pipelines, spending and skill impact (under the feed below 72rem); `GET /api/wiki/home` adds `focus` (`wikifocus.py`) |
 | Work | Projects | `#/project` | | Table of projects (Found by: how each was found, ODD progress, graph status, last activity), active folders that are not projects, and the sibling cards |
 | Work | Project hub | `#/project/<name>` | `?tab=` `overview` (default, not written), `features`, `graph`, `pipelines`, `sessions`, `memories` | One project in one place; graph sync and connect; features (`#/feature/<project>/<name>`) and graph nodes crumb through the hub |
 | Work | Pipelines | `#/pipelines` | | Every project's pipelines, runs and schedules |
 | Knowledge | Memory | `#/memory[/id-or-topic_key]` | `?source=engram` for the Engram store; tabs Memory `#/memory`, Memory files `#/memfile[/id]`, Quality `#/lint` | Memory text, derived links, backlinks, same-topic rows, related graph nodes; Claude file memories (read-only); review candidates |
 | Knowledge | Graph | `#/node[/repo::id]` | | One cross-repo explorer: repo picker, search, neighbours and diagram. The node list opens most connected first (Links column) with dependency, vendored and minified files hidden behind a labelled toggle (generic folder names such as node_modules, vendor, third-party, Pods; `*.min.js`/`*-min.css` names; plus what the repository declares: `.gitattributes` linguist-vendored lines, last match wins, and existing folders its NOTICE names) (`GET /api/graph/nodes?order=links|name&vendored=1`, which also returns `matched` and `hidden` so a line under the list says "Showing 50 of 1,234 nodes; 312 vendored, minified or dependency nodes hidden."); kinds read as words (Code, Document, Concept; an unknown kind shows as sent) |
-| Activity | Usage | `#/usage` | filters | One summary sentence, token chart (cache behind a checkbox), model split, cost estimate |
+| Activity | Activity (tab Usage) | `#/usage` | filters | One summary sentence (an empty range: one sentence and wider ranges), token chart (cache behind a checkbox), model split, cost estimate |
 | Activity | Sessions | `#/session[/id]` | filters | Sessions; one session's skills, tools, subagents, tokens and memories |
 | Activity | Tools and skills | `#/tool` | `?seg=` `tools` (default), `skills`, `mcp`, `mcptools`, `subagents`; filters | One table per segment; items open `#/tool\|skill\|mcp/<name>` pages (usage over time, sessions, tokens, impact; skills render `SKILL.md`) |
 | Harness wiki | Overview (titled Harness overview) | `#/harness` | | Health sentence, install facts, hooks table, architecture diagram shown at natural size in a sideways scroller that opens centred on its middle (labels stay legible; Fit to width is the optional overview) |
@@ -212,6 +212,7 @@ button; Go back returns focus to that button, a removal moves it to Undo, and Un
 
 ### Security
 
+Static files go out gzip-compressed when the browser accepts it (`Content-Encoding: gzip`, compressed once per file version).
 The server checks the `Host` header against DNS rebinding, serves a strict CSP (scripts from this origin only, no eval, nothing loaded from or
 sent to another origin; inline styles are allowed because Mermaid writes them into its SVG) and opens every database with `mode=ro` (never
 created, never migrated). Writes are limited to a closed set of guarded POST endpoints: Refresh usage (`/api/refresh`, the usage
