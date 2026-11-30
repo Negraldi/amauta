@@ -326,15 +326,15 @@ async function plan(opts) {
 }
 
 export async function install(opts = {}, onPreview = () => {}) {
-  const p = await plan(opts);
-  const { t, prev, writes, removes, skipped, legacy, impeccable, manifest, stateChanges, linkPlan, managedNames } = p;
+  const p = await plan(opts), { t, prev, writes, removes, skipped, legacy, impeccable, manifest, stateChanges, linkPlan, managedNames } = p;
   const report = { ...skillPathChanges(writes, removes, linkPlan), skipped, legacy, state_changes: stateChanges };
   const engineDir = p.impeccableWas && !impeccable && await installedEngineDir(t.stateDir);
   if (engineDir) report.removed.push(`${engineDir} (entire engine directory)`);
   const wanted = manifest.impeccable?.engine.version, touches = touchesDisk(p) || p.rddChanged;
   if (opts.dryRun) {
     onPreview(p);
-    const dry = { dryRun: true, changed: touches, ...report, backup: null };
+    const dry = { dryRun: true, changed: touches || Boolean(engineDir), ...report, backup: null };
+    if (engineDir) dry.impeccable = { engine: 'would-remove' };
     if (impeccable) dry.impeccable = { engine: (await engineVersion(t.stateDir)) === wanted ? 'present' : 'would-install', version: wanted };
     return dry;
   }

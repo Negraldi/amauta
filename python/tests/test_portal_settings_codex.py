@@ -130,6 +130,7 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
             engine_removal = f"{engine} (entire engine directory)"
             preview = install("--without-impeccable", "--dry-run")
             self.assertIn(engine_removal, preview["removed"])
+            self.assertEqual(preview["impeccable"]["engine"], "would-remove")
             self.assertTrue(witness.is_file())
             self.assertIn(engine_removal, install("--without-impeccable")["removed"])
             self.assertFalse(engine.exists())

@@ -32,6 +32,8 @@ async function postJson(path, body) {
   return { ok: r.ok, status: r.status, data };
 }
 
+const engineRemoval = (plan) => plan?.impeccable?.engine === "would-remove" ? t("plan.engineRemoval") : "";
+
 function planBlock(res) {
   const p = res.plan || {}, files = p.files || [], removed = p.removed || [], skipped = p.skipped || [];
   const list = (title, items) => items.length ? h("details", null, protectFocus(h("summary", null, `${title} (${fmt(items.length)})`)),
@@ -41,7 +43,8 @@ function planBlock(res) {
       : h("p", null, res.repair ? t("plan.noChangesRepair") : t("plan.noChanges")),
     h("p", null, t("plan.counts", { written: fmt(files.length), removed: fmt(removed.length), kept: fmt(skipped.length) })),
     p.changed === false && (!p.codex || p.codex.changed === false) ? h("p", { class: "muted" }, t("plan.inPlace")) : null,
-    p.impeccable && p.impeccable.engine === "would-install" ? h("p", null, t("plan.npm")) : null,
+    p.impeccable?.engine === "would-install" ? h("p", null, t("plan.npm")) : null,
+    engineRemoval(p) ? h("p", null, engineRemoval(p)) : null,
     list(t("plan.filesWritten"), files), list(t("plan.filesRemoved"), removed), list(t("plan.kept"), skipped), codexPlan(p.codex, list));
 }
 // The Codex part of a plan (T10): its own counts and files, or one plain sentence when no Codex home was found.
@@ -94,9 +97,10 @@ function askConfirm(text, yes, onYes, onNo) {
     const panel = h("div", { class: "confirm", role: "group", "aria-label": text }, h("p", null, text), h("div", { class: "actions" }, no, ok));
     return { panel, back: no };
 }
-function confirmSetting(box, trigger, text, yes, commit) {
+function confirmSetting(box, trigger, text, yes, commit, plan) {
   setDisabled(trigger, true);
-  const { panel, back } = askConfirm(t(text), t(yes), commit, () => {
+  const prompt = [t(text), engineRemoval(plan?.plan)].filter(Boolean).join(" ");
+  const { panel, back } = askConfirm(prompt, t(yes), commit, () => {
     box.replaceChildren(); setDisabled(trigger, false); trigger.focus();
   });
   box.replaceChildren(panel);
@@ -204,12 +208,12 @@ async function preferencesTab() {
     const apply = h("button", { type: "button", class: "primary" }, t("set.apply"));
     apply.addEventListener("click", () => {
       const commit = () => { if (repair || preview.current(id)) { preview.clear(); runApply(plan, repair); } };
-      confirmSetting(confirmBox, apply, "set.applyConfirm", "set.applyYes", commit);
+      confirmSetting(confirmBox, apply, "set.applyConfirm", "set.applyYes", commit, plan);
     });
     const cancel = h("button", { type: "button" }, t("set.discard"));
     cancel.addEventListener("click", () => discardPreview(repair));
     const valid = tn("set.validFor", minutesOf(plan), { n: fmt(minutesOf(plan)) });
-    showPlanPanel(out, "set.previewTitle", plan, valid, [apply, cancel], confirmBox, t("plan.scope"));
+    showPlanPanel(out, repair ? "set.repairPreviewTitle" : "set.previewTitle", plan, valid, [apply, cancel], confirmBox, t("plan.scope"));
   }
   // Discard drops the draft: the form goes back to the saved values and focus returns to the first control that had been changed.
   function discardPreview(repair) {
@@ -238,7 +242,7 @@ async function preferencesTab() {
     const plan = res.data, confirmBox = h("div", null);
     const revert = h("button", { type: "button", class: "primary" }, t("set.revert"));
     const commit = () => runUndo(plan, restore);
-    revert.addEventListener("click", () => confirmSetting(confirmBox, revert, "set.undoConfirm", "set.undoYes", commit));
+    revert.addEventListener("click", () => confirmSetting(confirmBox, revert, "set.undoConfirm", "set.undoYes", commit, plan));
     const cancel = h("button", { type: "button" }, t("set.discard"));
     cancel.addEventListener("click", restore);
     const valid = tn("set.undoValid", minutesOf(plan), { n: fmt(minutesOf(plan)) });

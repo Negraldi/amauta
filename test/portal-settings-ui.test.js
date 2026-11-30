@@ -264,6 +264,18 @@ test('a Codex-only repair still shows changes, and a stale confirmation retries 
   button(env, 'Yes, apply now').click(); await tick();
   button(env, 'Preview again').click(); await tick();
   assert.deepEqual(requests, [true, true]);
+  assert.ok(tree(view(env)).some((e) => e.textContent === 'Repair preview' && e.focused));
+});
+
+test('engine removal warns before confirmation that Undo cannot restore added files', async () => {
+  const plan = { ...PLAN, plan: { ...PLAN.plan, impeccable: { engine: 'would-remove' } } };
+  const { env } = await boot({ '/api/settings/preview': async () => plan });
+  choose(env, 'set-persona', 'neutral');
+  button(env, 'Preview changes').click(); await tick();
+  assert.match(view(env).textContent, /Reinstalling the engine will not recover files you added/);
+  button(env, 'Apply changes').click(); await tick();
+  const confirmation = tree(view(env)).find((el) => el.attrs.role === 'group' && el.className === 'confirm');
+  assert.match(confirmation.textContent, /Reinstalling the engine will not recover files you added/);
 });
 
 test('without an install the page says so, and no DOM node gets raw HTML', async () => {

@@ -122,6 +122,7 @@ function printInstallSummary(r, io, subject) {
 }
 
 function printEngine(eng, io) {
+  if (eng?.engine === 'would-remove') return; // the recursive deletion is already in the dry-run removal list
   if (eng?.engine === 'failed') {
     io.stderr.write(`amauta: impeccable engine not installed: ${eng.detail}\n  the skill itself is installed (its bundled detector needs no npm); rerun \`amauta install\` to retry the engine\n`);
   } else if (eng) io.stdout.write(`amauta: impeccable engine ${eng.version} ${eng.engine === 'would-install' ? 'would be installed with npm' : eng.engine}\n`);
