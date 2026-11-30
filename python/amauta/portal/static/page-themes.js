@@ -174,7 +174,7 @@ async function viewThemes() {
       h("div", { class: "field" }, h("label", { for: "theme-base" }, t("theme.base")), base, h("span", { class: "muted" }, t("theme.emptyUsesBase"))),
       ...TH.TOKENS.map(tokenRow), warnBox,
       h("div", { class: "actions" }, btn(t("theme.save"), save, "primary"), btn(t("theme.export"), exportTheme),
-        d.isNew ? null : btn(t("theme.delete"), () => confirmBox.replaceChildren(askConfirm(t("theme.deleteConfirm", { name: d.name }), t("theme.deleteYes"), remove))),
+        d.isNew ? null : btn(t("theme.delete"), () => confirmBox.replaceChildren(askConfirm(t("theme.deleteConfirm", { name: d.name }), t("theme.deleteYes"), remove).panel)),
         btn(t("theme.close"), () => { state.themeDraft = null; paintForm(); })),
       confirmBox));
     for (const tok of TH.TOKENS) paintRow(tok);

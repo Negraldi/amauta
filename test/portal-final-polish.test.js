@@ -192,10 +192,10 @@ test('8: opening the phone menu moves focus to the first nav link and makes the 
   const first = tree(byId(env, 'nav')).find((e) => e.tagName === 'a');
   assert.equal(first.focused, true);
   for (const id of ['view', 'search-open', 'topbar-end', 'filters']) assert.equal(byId(env, id).getAttribute('inert'), '', id);
-  assert.equal(toggle.getAttribute('inert'), undefined);
+  assert.equal(toggle.getAttribute('inert'), '', 'the drawer covers the opener while open');
   assert.match(html, /<div class="topbar-end" id="topbar-end">/);
   for (const fn of env.docListeners.keydown) fn({ key: 'Escape', target: {}, preventDefault() {} });
-  for (const id of ['view', 'search-open', 'topbar-end', 'filters']) assert.equal(byId(env, id).getAttribute('inert'), undefined, id);
+  for (const id of ['view', 'search-open', 'topbar-end', 'filters', 'nav-toggle']) assert.equal(byId(env, id).getAttribute('inert'), undefined, id);
 });
 
 // ---- 10: unknown ?tab= ------------------------------------------------------------------------------------------------------

@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInContext } from 'node:vm';
 import { boot, tick, tree, view } from './helpers/t15w3.js';
 
 const css = readFileSync(new URL('../python/amauta/portal/static/style.css', import.meta.url), 'utf8');
@@ -17,6 +18,22 @@ test('the Guide overview lists every page as links (contents you can scan)', asy
   assert.ok(nodes.findIndex((e) => e.tagName === 'h1') < nodes.indexOf(toc), 'the title precedes Contents');
   assert.equal(tree(toc).find((e) => e.tagName === 'ol').attrs.start, '2');
   assert.deepEqual(tree(toc).filter((e) => e.tagName === 'a').map((a) => a.attrs.href), ['#/guide/odd', '#/guide/portal']);
+});
+
+test('a phone Guide exposes a readable outline before requesting the Mermaid engine', async () => {
+  const markdown = '# The portal\n\n```mermaid\nflowchart LR\n A[Collect activity] --> B[Read the ledger]\n```';
+  const env = await boot('#/guide/portal', {
+    '/api/guide': INDEX, '/api/guide/page': { slug: 'portal', title: 'The portal', markdown },
+  }, { matchMedia: (query) => ({ matches: query === '(width < 35rem)', addEventListener() {} }) });
+  const root = view(env);
+  assert.match(root.textContent, /Collect activity/);
+  assert.match(root.textContent, /Read the ledger/);
+  const button = tree(root).find((e) => e.tagName === 'button' && e.textContent === 'Show the diagram');
+  assert.ok(button);
+  assert.equal(runInContext('mermaidReady === null', env.__ctx), true);
+  env.document.head = env.document.createElement('head');
+  button.click();
+  assert.equal(tree(env.document.head).filter((e) => e.src === '/static/mermaid.min.js').length, 1);
 });
 
 test('the phone menu has a Close button inside it that returns focus to Menu', async () => {

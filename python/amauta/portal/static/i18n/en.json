@@ -328,7 +328,7 @@
  "set.codexWritten": "Codex: files written: {files}. Removed: {removed}.",
  "set.changed": "changed, was {from}",
  "set.checking": "Checking what would change. Nothing is written yet.",
- "set.previewDiscarded": "Preview discarded because preferences changed. Preview again before applying.",
+ "set.previewDiscarded": "Preview discarded because preferences changed. Nothing was applied.",
  "set.checkingUndo": "Checking what undoing would change.",
  "set.discard": "Discard preview",
  "set.engineFailed": "The impeccable engine was not installed: {detail}. Run Reinstall / repair to retry.",

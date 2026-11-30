@@ -328,7 +328,7 @@
  "set.codexWritten": "Codex: archivos escritos: {files}. Eliminados: {removed}.",
  "set.changed": "cambiado, era {from}",
  "set.checking": "Comprobando qué cambiaría. Todavía no se escribe nada.",
- "set.previewDiscarded": "Se descartó la vista previa porque cambiaron las preferencias. Genere otra antes de aplicar.",
+ "set.previewDiscarded": "Se descartó la vista previa porque cambiaron las preferencias. No se aplicó ningún cambio.",
  "set.checkingUndo": "Comprobando qué cambiaría al deshacer.",
  "set.discard": "Descartar vista previa",
  "set.engineFailed": "No se instaló el motor de impeccable: {detail}. Ejecute Reinstalar / reparar para reintentar.",

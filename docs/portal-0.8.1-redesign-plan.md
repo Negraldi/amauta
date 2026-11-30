@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; independent confirmation completed on `a64ec45`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `be124f7`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -85,6 +85,7 @@ architecture, layout and interaction patterns across the full portal. A new them
 | Round 1, independent reviewers | 30/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
 | Round 2 confirmation, `a64ec45`, after the provider recovered | 31/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
 | Round 3 confirmation, `df5c860`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 4 / 4 / 4 |
+| Round 4 confirmation, `be124f7`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 3.5 / 5 / 4 |
 
 Round 2 confirmed both Today panels in the first viewport at 390, 1024 and 1440 px using a synthetic fixture. The
 technical reviewer found no page overflow in its sample and one Impeccable advisory on a transient popover shadow,
@@ -99,6 +100,10 @@ these fixes.
 Round 3 confirmed bidirectional mobile sorting and focus retention, and English startup fetched only its own catalog.
 The lower design score reflects a stale Settings preview that could still be confirmed after editing and issues in help,
 recovery and narrow-screen reading. The technical review also found a transient sidebar focus stop on resize.
-Round 4 changes address those observations; their independent confirmation is pending. The broader detail-route,
-assistive technology, native zoom, dense-data and matched performance checks remain open. The 40/40 and 5/5 targets
-are not met; do not mark this redesign release-ready as a whole.
+Round 4 confirmed stale preview invalidation with no Apply requests, retained focus on resize, and reflow at native
+200% in sampled Chrome routes. Expanded keyboard coverage revealed the open drawer's covered Menu button and the
+confirmation's disabled focus target. An expanded detail sample revealed silently clipped session models and deeply
+buried feature tasks. Median cold English Today time was 256 ms at `v0.8.0` vs. 278 ms at `be124f7` (five matched runs
+per version, process spawn to H1); navigation-to-H1 was 88 vs. 111 ms. Mobile Guide loaded ~980 KB of Mermaid before
+showing the outline, with a 445 ms main-thread task. Neither measurement is field or cross-platform evidence.
+The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.

@@ -151,7 +151,7 @@ function goShortcut(e) {
 
 // The phone menu: the Menu button toggles it; Esc and a tap on the scrim close it and give focus back to the button. While it
 // is open, focus starts on its first link and the page behind it (content, filters, the rest of the top bar) is inert.
-const BEHIND_MENU = ["view", "search-open", "topbar-end", "filters"];
+const BEHIND_MENU = ["view", "search-open", "topbar-end", "filters", "nav-toggle", "skip"];
 const firstLink = (el) => (String(el.tagName).toLowerCase() === "a" ? el
   : Array.from(el.children || []).reduce((hit, c) => hit || firstLink(c), null));
 function setNav(open, back) {

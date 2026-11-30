@@ -125,6 +125,7 @@ test('Apply needs a second, explicit confirmation, then posts the one-time token
   await tick();
   assert.equal(posts.filter((p) => p.path === 'apply').length, 0, 'the first click only asks');
   assert.match(view(env).textContent, /A backup is made first/);
+  assert.equal(button(env, 'Go back').focused, true, 'focus moves to the safe choice in the confirmation');
   button(env, 'Yes, apply now').click();
   await tick();
   const apply = posts.find((p) => p.path === 'apply');
@@ -186,7 +187,7 @@ test('Cancel on the confirmation sends nothing', async () => {
   button(env, 'Apply changes').click(); await tick();
   button(env, 'Go back').click(); await tick();
   assert.equal(posts.filter((p) => p.path === 'apply').length, 0);
-  assert.ok(button(env, 'Apply changes'));
+  assert.equal(button(env, 'Apply changes').focused, true, 'cancel returns focus to the initiating action');
 });
 
 test('Preview repair posts repair:true with no value changes', async () => {

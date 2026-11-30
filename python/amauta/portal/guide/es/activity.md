@@ -8,7 +8,7 @@ Empiece en **Sesiones**. Elija un **Período** y, si hace falta, filtre por **Pr
 
 ## Interprete los resúmenes
 
-**Resumen** muestra la actividad de la selección actual. El gasto solo aparece si hay una fuente de uso importada que lo proporciona. Si faltan datos de gasto, no significa que el trabajo haya sido gratuito.
+**Uso** muestra la actividad de la selección actual. El gasto solo aparece si hay una fuente de uso importada que lo proporciona. Si faltan datos de gasto, no significa que el trabajo haya sido gratuito.
 
 **Herramientas y skills** cuenta las llamadas registradas. Use el selector para distinguir herramientas, skills y servidores MCP. Un número alto indica frecuencia, no eficacia. Abra un elemento para ver los detalles disponibles.
 

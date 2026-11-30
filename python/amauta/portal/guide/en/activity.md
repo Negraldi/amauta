@@ -8,7 +8,7 @@ Start in **Sessions**. Set the **Time range** and, if needed, a **Project** and 
 
 ## Read the summaries
 
-**Overview** summarizes activity in the current selection. Spending appears only when an imported usage source provides it. Missing spending data does not mean the work was free.
+**Usage** summarizes activity in the current selection. Spending appears only when an imported usage source provides it. Missing spending data does not mean the work was free.
 
 **Tools and skills** counts recorded invocations. Use the view selector to distinguish tools, skills, and MCP servers. A high count tells you what ran often, not whether it was effective. Open a listed item for its available details.
 

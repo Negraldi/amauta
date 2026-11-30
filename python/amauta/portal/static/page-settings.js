@@ -83,7 +83,16 @@ function failNote(out, res, retry) {
 function askConfirm(text, yes, onYes, onNo) {
     const ok = h("button", { type: "button", class: "primary" }, yes), no = h("button", { type: "button" }, t("common.goBack"));
     ok.addEventListener("click", onYes); no.addEventListener("click", onNo);
-    return h("div", { class: "confirm", role: "group", "aria-label": t("common.confirm") }, h("p", null, text), h("div", { class: "actions" }, ok, no));
+    const panel = h("div", { class: "confirm", role: "group", "aria-label": text }, h("p", null, text), h("div", { class: "actions" }, no, ok));
+    return { panel, back: no };
+}
+function confirmSetting(box, trigger, text, yes, commit) {
+  setDisabled(trigger, true);
+  const { panel, back } = askConfirm(t(text), t(yes), commit, () => {
+    box.replaceChildren(); setDisabled(trigger, false); trigger.focus();
+  });
+  box.replaceChildren(panel);
+  back.focus();
 }
 
 
@@ -182,9 +191,8 @@ async function preferencesTab() {
     const confirmBox = h("div", null);
     const apply = h("button", { type: "button", class: "primary" }, t("set.apply"));
     apply.addEventListener("click", () => {
-      setDisabled(apply, true);
       const commit = () => { if (repair || preview.current(id)) { preview.clear(); runApply(plan); } };
-      confirmBox.replaceChildren(askConfirm(t("set.applyConfirm"), t("set.applyYes"), commit, () => { setDisabled(apply, false); confirmBox.replaceChildren(); }));
+      confirmSetting(confirmBox, apply, "set.applyConfirm", "set.applyYes", commit);
     });
     const cancel = h("button", { type: "button" }, t("set.discard"));
     cancel.addEventListener("click", () => discardPreview(repair));
@@ -217,10 +225,7 @@ async function preferencesTab() {
     if (!res.ok) return fail(res, () => runUndoPreview());
     const plan = res.data, confirmBox = h("div", null);
     const revert = h("button", { type: "button", class: "primary" }, t("set.revert"));
-    revert.addEventListener("click", () => {
-      setDisabled(revert, true);
-      confirmBox.replaceChildren(askConfirm(t("set.undoConfirm"), t("set.undoYes"), () => runUndo(plan), () => { setDisabled(revert, false); confirmBox.replaceChildren(); }));
-    });
+    revert.addEventListener("click", () => confirmSetting(confirmBox, revert, "set.undoConfirm", "set.undoYes", () => runUndo(plan)));
     const cancel = h("button", { type: "button" }, t("set.discard"));
     cancel.addEventListener("click", () => out.replaceChildren());
     const valid = tn("set.undoValid", minutesOf(plan), { n: fmt(minutesOf(plan)) });

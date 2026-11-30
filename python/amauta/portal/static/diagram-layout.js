@@ -157,7 +157,12 @@ function outlineList(src, caption) {
   return h("div", { class: "flow-list", role: "group", "aria-label": caption }, flowOutline(src).map((g) =>
     h("section", null, g.title ? h("h3", null, outlineText(g.title)) : null, edges(g.edges), h("ul", null, g.nodes.map(item)))));
 }
-// A flowchart in a narrow box that would not be legible: the outline first, the scrollable diagram on request, and back.
+function diagramText(src, caption) {
+  if (isSequence(src) && sequenceSteps(src).length) return stepList(src, caption);
+  if (/^\s*(?:flowchart|graph)\b/m.test(src) && flowOutline(src).length) return outlineList(src, caption);
+  return h("pre", { class: "code" }, h("code", null, src));
+}
+// Text first for a narrow box, the scrollable diagram on request, and back.
 function showFlow(box, entry, src, caption, source, focus) {
   const toggle = (diagram) => { entry.wantDiagram = diagram; showFlow(box, entry, src, caption, source, true); };
   const button = (key, diagram) => h("button", { type: "button", class: "link", onclick: () => toggle(diagram) }, t(key));
@@ -169,14 +174,25 @@ function showFlow(box, entry, src, caption, source, focus) {
   // The button that was clicked is replaced by the other one: focus moves to it, or the keyboard falls back to the page.
   const next = button(entry.wantDiagram ? "diagram.showList" : "diagram.showDiagram", !entry.wantDiagram);
   const toDiagram = h("p", null, next);
-  if (!entry.wantDiagram) box.replaceChildren(outlineList(src, caption), toDiagram);
+  if (!entry.wantDiagram) box.replaceChildren(diagramText(src, caption), toDiagram);
   else {
     const inner = h("div", { role: "img", "aria-label": caption });
     entry.target = inner;
     box.replaceChildren(inner, toDiagram);
   }
   if (focus && next.focus) next.focus();
-  return entry.wantDiagram ? drawMermaid(source, entry.target) : undefined;
+  if (entry.wantDiagram) {
+    entry.register?.();
+    return drawMermaid(source, entry.target);
+  }
+}
+// Guide text is useful immediately on phones; don't download or measure Mermaid unless requested.
+function textFirstDiagram(src, caption) {
+  const box = h("div", { class: "diagram scroll", "aria-label": caption });
+  const entry = { box, source: src, drawn: true, redraw() { if (entry.target) drawMermaid(src, entry.target); } };
+  entry.register = () => { diagrams = diagrams.filter((d) => d !== entry && !gone(d)).concat(entry); };
+  showFlow(box, entry, src, caption, src);
+  return box;
 }
 // Measures candidates until one fits the box, then draws the pick; a stale pick (the box changed meanwhile) draws nothing.
 async function chooseLayout(box, src, caption, entry, mine, avail) {
@@ -213,8 +229,9 @@ function watchLayouts() {
   });
 }
 // onDrawn(box), when given, runs after every layout draw (the first one and each relayout).
-function adaptiveDiagram(src, caption, onDrawn) {
+function adaptiveDiagram(src, caption, onDrawn, textFirst = false) {
   const label = caption || t("diagram.label");
+  if (textFirst && globalThis.matchMedia?.("(width < 35rem)").matches) return textFirstDiagram(src, label);
   const box = h("div", { class: "diagram scroll", role: "img", "aria-label": label }, h("p", { class: "muted" }, t("common.rendering")));
   const entry = { box, source: src, drawn: false, steps: false, target: null };
   entry.redraw = () => { if (!entry.steps) drawMermaid(entry.source, entry.target || box); };
