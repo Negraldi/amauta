@@ -200,15 +200,21 @@ const disabledCount = (comps) => (comps ? comps.groups.reduce((n, g) => n + g.it
 // "amauta 0.3.0 is installed; 42 components, 1 needs attention (plugin disabled)." from /api/harness, /api/harness/components and
 // /api/skills: the same total the Catalog shows. Skills that fail to load only drop out of the count.
 // The sentence in parts, so Home can link the component count; null parts when the catalog could not load.
+// Runtimes where amauta is installed but its instruction blocks are missing: one cause Today and the overview both count.
+function missingBlocks(comps) {
+  const rt = (comps && comps.runtimes) || {};
+  return ["claude", "codex"].filter((k) => rt[k] && rt[k].installed && (k === "claude" || rt[k].found) && !(rt[k].blocks || []).length);
+}
 function healthParts(hs, comps, skills) {
   const head = t("harness.health.installed", { version: hs.version || "-" });
   if (!comps || !Array.isArray(comps.groups)) return { head, parts: null, attention: null, off: 0 };
   const total = [...skillGroup(skills), ...comps.groups].reduce((n, g) => n + g.items.length, 0);
-  const off = disabledCount(comps);
+  const disabled = disabledCount(comps), missing = missingBlocks(comps).length, off = disabled + missing;
   // Without skills the total is partial and says so.
   const said = skills ? tn("harness.health.components", total, { n: fmt(total) }) : t("harness.health.partial", { n: fmt(total) });
-  return { head, parts: said, off,
-    attention: off ? tn("harness.health.attention", off, { n: fmt(off) }) : t("harness.health.fine") };
+  const causes = [disabled ? tn("harness.health.attention", disabled, { n: fmt(disabled) }) : null,
+    missing ? tn("harness.health.blocks", missing, { n: fmt(missing) }) : null].filter(Boolean);
+  return { head, parts: said, off, attention: causes.length ? causes.join(", ") : t("harness.health.fine") };
 }
 function healthSentence(hs, comps, skills) {
   const p = healthParts(hs, comps, skills);
@@ -287,7 +293,9 @@ function runtimesSection(rt) {
 async function viewHarness() {
   const [hs, arch, comps, skills] = await Promise.all([api("harness"), api("archify").catch((err) => ({ failed: err })),
     api("harness/components").catch(() => null), api("skills").catch(() => null)]);
-  const title = pageHead(t("nav.harnessPage"), hs.installed ? healthSentence(hs, comps, skills) : null);
+  const off = hs.installed && healthParts(hs, comps, skills).off; // one tone with Today's lead and its Needs attention panel
+  const title = h("header", { class: "page-head" }, h("h1", null, t("nav.harnessPage")), hs.installed
+    ? h("p", { class: off ? "lead warn" : "lead" }, `${off ? "▲ " : ""}${healthSentence(hs, comps, skills)}`) : null);
   const how = h("div", { class: "teach" }, h("p", null, t("harness.notInstalled")), h("p", null, codeSpans(t("harness.howInstall"))));
   if (!hs.installed) return [title, how];
   const skillsDown = comps && !skills ? errorNote(null, t("part.skills"), true) : null; // the count above is partial: say what is missing

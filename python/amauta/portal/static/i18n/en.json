@@ -1032,5 +1032,7 @@
  "lead.tool": "Which skills, tools, MCP servers and subagents the sessions used in the chosen range, and how often.",
  "lead.node": "Explore each project's code graph: find a file, function or concept and follow what it links to.",
  "palette.count.one": "{n} result",
- "palette.count.other": "{n} results"
+ "palette.count.other": "{n} results",
+ "harness.health.blocks.one": "{n} needs attention (instruction blocks missing)",
+ "harness.health.blocks.other": "{n} need attention (instruction blocks missing)"
 }

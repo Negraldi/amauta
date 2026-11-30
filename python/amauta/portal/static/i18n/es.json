@@ -1032,5 +1032,7 @@
  "lead.tool": "Qué skills, herramientas, servidores MCP y subagentes usaron las sesiones en el intervalo elegido, y con qué frecuencia.",
  "lead.node": "Explore el grafo de código de cada proyecto: busque un archivo, una función o un concepto y siga sus enlaces.",
  "palette.count.one": "{n} resultado",
- "palette.count.other": "{n} resultados"
+ "palette.count.other": "{n} resultados",
+ "harness.health.blocks.one": "{n} requiere atención (faltan bloques de instrucciones)",
+ "harness.health.blocks.other": "{n} requieren atención (faltan bloques de instrucciones)"
 }

@@ -69,7 +69,8 @@ function paintResults(found, q) {
   const box = $("palette-results");
   palette.items = R.flattenResults(groups);
   palette.nodes = [];
-  const said = palette.items.length ? tn("palette.count", palette.items.length, { n: fmt(palette.items.length) }) : t("palette.noResults", { q });
+  const n = palette.items.length;
+  const said = n ? tn("palette.count", n, { n: fmt(n) }) : t("palette.noResults", { q });
   $("palette-status").textContent = said; // the listbox itself is not a live region: its status is
   if (!palette.items.length) { box.replaceChildren(h("p", { class: "muted" }, said)); return; }
   let flat = 0;

@@ -102,13 +102,8 @@ function pipelineAlerts(d) {
 // The harness itself: a runtime where amauta is installed but its instruction blocks are missing, or disabled components.
 function harnessAlerts(comps) {
   if (!comps) return [];
-  const rt = comps.runtimes || {}, out = [];
-  for (const key of ["claude", "codex"]) {
-    const r = rt[key];
-    if (r && r.installed && (key === "claude" || r.found) && !(r.blocks || []).length) {
-      out.push(warnItem(t("focus.noBlocks", { runtime: t(RUNTIME_KEYS[key]) }), " ", link("harness", "", t("focus.openHarness"))));
-    }
-  }
+  const out = missingBlocks(comps).map((key) => warnItem(t("focus.noBlocks", { runtime: t(RUNTIME_KEYS[key]) }), " ",
+    link("harness", "", t("focus.openHarness"))));
   const off = Array.isArray(comps.groups) ? disabledCount(comps) : 0;
   if (off) out.push(warnItem(tn("harness.health.attention", off, { n: fmt(off) }), " ", link("harness", "", t("focus.openHarness"))));
   return out;

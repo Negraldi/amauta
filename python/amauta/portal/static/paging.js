@@ -1,5 +1,6 @@
 "use strict";
-// Paging helper: every list the portal cuts for length says "Showing N of M" and offers the rest (T15 rule: no silent caps).
+// Paging and table helpers: every list the portal cuts for length says "Showing N of M" and offers the rest (T15 rule: no silent caps);
+// a sorted table gives the keyboard focus back to the header that was used.
 // Shares the globals of app.js, loaded before the page scripts.
 
 // A list of `rows` that shows `page` of them, then "Showing N of M." with a Show more button until all are on the page.
@@ -26,4 +27,13 @@ function pagedList(rows, page, renderRow, extra, total) {
   });
   draw();
   return box;
+}
+
+// A sort re-renders the page; the header that was used gets the keyboard focus back once the new table is in place.
+function refocusSorted(id, head) {
+  const r = state.refocus;
+  if (!r || r.id !== id) return;
+  state.refocus = null;
+  const th = Array.from(head.children).find((x) => x.getAttribute("data-key") === r.key);
+  setTimeout(() => th && th.focus && th.focus(), 0);
 }
