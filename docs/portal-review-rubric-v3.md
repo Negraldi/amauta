@@ -75,6 +75,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - Candidate-only compact anchor: **5 Pass / 1 Partial**; Usage Clear preserved date and recalculated results, but focused `MAIN` in **3/3**. This is not a matched cycle-30 rerun. Private Firefox/Orca queued search failures once in **8/8** both pins across English and Spanish. Settings reason and remedy queued twice in **6/6** per pin; the real stale-plan reason remained English in **3/3** Spanish cases each. Positive result-count speech was variable; other AT were unrun.
 - Full suite on candidate: 1,361 Node passed; 1,109 Python run, two skipped, one Spanish terminology failure. No new global ratings or platform promotion.
 
+## Cycle 37 outcome (`6cfd31b` vs `7b10e45`)
+
+- Usage Clear directly landed on its visible intended filter with complete paint and 9/9 hits **0/50 → 50/50**, holding date/hash and data. The next reverse Tab was hidden in 4/50 candidate cells; the same staged viewport reproduces on both pins, so the new path exposes an existing filter navigation gap. Engine warning and buttons held **12/12**; complete native first-fold confirmation text stayed **1/4**.
+- **Release hold:** Firefox/Orca queued two stale reason/remedy copies on the baseline and **zero on the candidate in all 12 matched cases per pin**. Correct Spanish text and AX naming did not produce speech. Checking **12/14 → 0/14**; discard **2/2 → 0/2**. Retry stayed reachable, and search failures still queued once. Do not infer release readiness from geometry or the naming fix.
+- Full suite: 1,362 Node passed; 1,109 Python run, two skipped. No hosted platform gates or new global ratings.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
