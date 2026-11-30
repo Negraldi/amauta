@@ -99,12 +99,16 @@ def _canonical(desired: dict) -> str:
     return json.dumps(desired, sort_keys=True, separators=(",", ":"))
 
 
+def _plan_digest(view: dict) -> str:
+    return hashlib.sha256(_canonical(view).encode()).hexdigest()
+
+
 class Settings:
     def __init__(self, cfg, installer=None, clock=time.monotonic):
         self.cfg = cfg
         self._installer = installer  # argv prefix; default = node + this checkout's bin/amauta.js
         self._clock = clock
-        self._tokens: dict[str, tuple[str, str, str, float]] = {}  # token -> (kind, canonical, state hash, expiry)
+        self._tokens: dict[str, tuple[str, str, tuple[str, str], float]] = {}  # action, choices, fingerprints, expiry
         self._tokens_lock = threading.Lock()
         self._apply_lock = threading.Lock()
         self._preview_slots = threading.BoundedSemaphore(MAX_PREVIEWS)
@@ -196,27 +200,29 @@ class Settings:
     # ---- preview ---------------------------------------------------------------------------
     def _issue(self, kind: str, desired: dict, extra: str, plan: dict, state_hash: str, changes: list) -> dict:
         token = secrets.token_urlsafe(32)
+        view = _plan_view(plan)
+        fingerprint = (state_hash, _plan_digest(view))
         with self._tokens_lock:
             now = self._clock()
             for t in [t for t, e in self._tokens.items() if e[3] <= now]:
                 del self._tokens[t]
             while len(self._tokens) >= MAX_PENDING:
                 del self._tokens[min(self._tokens, key=lambda t: self._tokens[t][3])]
-            self._tokens[token] = (kind, _canonical(desired) + extra, state_hash, now + TOKEN_TTL)
+            self._tokens[token] = (kind, _canonical(desired) + extra, fingerprint, now + TOKEN_TTL)
         return {
             "changes": changes,
             "repair": desired["repair"],
-            "plan": _plan_view(plan),
+            "plan": view,
             "apply_token": token,
             "expires_in": int(TOKEN_TTL),
         }
 
-    def _dry_run(self, desired: dict) -> tuple[dict, str]:
+    def _dry_run(self, desired: dict, targets=None) -> tuple[dict, str]:
         """Dry run behind a small semaphore (429 when saturated); the state is hashed before and after and must not move."""
         if not self._preview_slots.acquire(blocking=False):
             raise SettingsError(429, "too many previews are running, wait a moment and preview again")
         try:
-            targets = self._targets()
+            targets = self._targets() if targets is None else targets
             before = self.state_hash(targets)
             plan = self._run(self._argv(desired, dry_run=True, targets=targets), PREVIEW_TIMEOUT)
             if self.state_hash() != before:
@@ -236,7 +242,7 @@ class Settings:
         return self._issue("apply", desired, "", plan, state_hash, self._diff(current, desired))
 
     # ---- apply ----------------------------------------------------------------------------
-    def _take_token(self, token, kind: str) -> tuple[dict, str, str]:
+    def _take_token(self, token, kind: str) -> tuple[dict, tuple[str, str], str]:
         if not isinstance(token, str) or not token:
             raise SettingsError(400, "apply_token is required")
         with self._tokens_lock:
@@ -248,16 +254,20 @@ class Settings:
         canonical, _, extra = entry[1].partition("\n")
         return json.loads(canonical), entry[2], extra
 
-    def _guarded_install(self, desired: dict, preview_hash: str, entry_base: dict, extra: str = "", expect=None) -> dict:
+    def _guarded_install(self, desired: dict, fingerprint: tuple[str, str], entry_base: dict, expect=None) -> dict:
         """Run the real install under the single-writer lock; used by apply and by undo."""
         if not self._apply_lock.acquire(blocking=False):
             raise SettingsError(409, "another change is being applied and this preview was used up, preview again in a moment")
         try:
             targets = self._targets()
+            preview_hash, preview_plan = fingerprint
             if self.state_hash(targets) != preview_hash:
                 raise SettingsError(409, "settings changed since the preview, preview again")
             if expect is not None:
                 expect()
+            plan, state_hash = self._dry_run(desired, targets)
+            if (state_hash, _plan_digest(_plan_view(plan))) != (preview_hash, preview_plan):
+                raise SettingsError(409, "the installer plan changed since the preview, preview again")
             before = self.current()
             known = self._backup_ids()
             try:
@@ -291,9 +301,9 @@ class Settings:
             raise SettingsError(400, "body must be {apply_token, confirm}")
         if body.get("confirm") is not True:
             raise SettingsError(400, "confirm must be true")
-        desired, preview_hash, _ = self._take_token(body.get("apply_token"), "apply")
+        desired, fingerprint, _ = self._take_token(body.get("apply_token"), "apply")
         desired = self._revalidate(desired)
-        out = self._guarded_install(desired, preview_hash, {"action": "apply", "id": secrets.token_hex(6)})
+        out = self._guarded_install(desired, fingerprint, {"action": "apply", "id": secrets.token_hex(6)})
         out["undo_available"] = out["undo_available"] and self._undo_candidate() is not None
         return out
 
@@ -365,7 +375,7 @@ class Settings:
             raise SettingsError(400, "body must be {apply_token, confirm}")
         if body.get("confirm") is not True:
             raise SettingsError(400, "confirm must be true")
-        desired, preview_hash, entry_id = self._take_token(body.get("apply_token"), "undo")
+        desired, fingerprint, entry_id = self._take_token(body.get("apply_token"), "undo")
         desired = self._revalidate(desired)
 
         def still_the_same():
@@ -373,7 +383,7 @@ class Settings:
             if entry["id"] != entry_id or _canonical(wanted) != _canonical(desired):
                 raise SettingsError(409, "the change to undo is no longer the same, preview again")
 
-        out = self._guarded_install(desired, preview_hash, {"action": "undo", "id": secrets.token_hex(6), "of": entry_id}, expect=still_the_same)
+        out = self._guarded_install(desired, fingerprint, {"action": "undo", "id": secrets.token_hex(6), "of": entry_id}, expect=still_the_same)
         out["undo_available"] = False
         return out
 

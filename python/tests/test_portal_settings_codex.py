@@ -166,7 +166,19 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                     self.assertIn(repair, prev["plan"]["codex"]["files"])
                     self.assertFalse(missing.exists(), "preview must not repair the link")
                     self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes(), "dry run wrote nothing")
-                    st, res, _ = http_call(port, "POST", "/api/settings/apply", hdr, json.dumps({"apply_token": prev["apply_token"], "confirm": True}))
+                    drift = skills / skills_before[1]
+                    if drift.is_symlink():
+                        drift.unlink()
+                    else:
+                        shutil.rmtree(drift)
+                    apply_url = "/api/settings/apply"
+                    st, rejected, _ = http_call(port, "POST", apply_url, hdr, json.dumps({"apply_token": prev["apply_token"], "confirm": True}))
+                    self.assertEqual(st, 409, rejected)
+                    self.assertFalse(drift.exists(), "stale Apply repaired an undeclared link")
+                    self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes())
+                    st, prev, _ = http_call(port, "POST", "/api/settings/preview", hdr, json.dumps({"persona": "neutral"}))
+                    self.assertEqual(st, 200, prev)
+                    st, res, _ = http_call(port, "POST", apply_url, hdr, json.dumps({"apply_token": prev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, res)
                     self.assertNotEqual(agents_before, (codex / "AGENTS.md").read_bytes())
                     self.assertIn(repair, res["codex"]["files"])
@@ -176,7 +188,17 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                     st, uprev, _ = http_call(port, "POST", "/api/settings/undo/preview", hdr, "{}")
                     self.assertEqual(st, 200, uprev)
                     self.assertNotIn(repair, uprev["plan"]["codex"]["files"])
-                    st, undone, _ = http_call(port, "POST", "/api/settings/undo", hdr, json.dumps({"apply_token": uprev["apply_token"], "confirm": True}))
+                    if drift.is_symlink():
+                        drift.unlink()
+                    else:
+                        shutil.rmtree(drift)
+                    undo_url = "/api/settings/undo"
+                    st, rejected, _ = http_call(port, "POST", undo_url, hdr, json.dumps({"apply_token": uprev["apply_token"], "confirm": True}))
+                    self.assertEqual(st, 409, rejected)
+                    self.assertFalse(drift.exists(), "stale Undo repaired an undeclared link")
+                    st, uprev, _ = http_call(port, "POST", f"{undo_url}/preview", hdr, "{}")
+                    self.assertEqual(st, 200, uprev)
+                    st, undone, _ = http_call(port, "POST", undo_url, hdr, json.dumps({"apply_token": uprev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, undone)
                     self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes())
                     self.assertEqual(sorted(x.name for x in skills.iterdir()), skills_before)
