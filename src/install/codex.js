@@ -26,7 +26,7 @@ import {
 } from './skillstore.js';
 import {
   AMAUTA_SERVER_NAMES, DEFAULT_PYTHON, LEGACY_SERVER_ALIASES, desiredHooks, desiredMcpServers, isAmautaHook,
-  hookSwitches, isStaleAmautaServer, staleAmautaHooks
+  hookSwitches, isStaleAmautaServer, staleAmautaHooks, withInstalledHookSwitches
 } from './servers.js';
 import { findOnPath } from '../core/platform.js';
 import { engineVersion, ensureEngine, removeEngine } from './impeccable.js';
@@ -288,9 +288,9 @@ export async function installCodex(opts = {}, projection) {
 
 /** Re-sync Codex with the Claude side and the shared store: the same idempotent pass an install does, for an existing Codex install. */
 export async function syncCodex(opts = {}) {
-  const t = resolveCodexTargets(opts);
-  if (!(await readCodexState(t.stateDir))) return { synced: false, changed: false, reason: 'no codex install' };
-  return { synced: true, ...(await installCodex(opts)) };
+  const state = await readCodexState(resolveCodexTargets(opts).stateDir);
+  if (!state) return { synced: false, changed: false, reason: 'no codex install' };
+  return { synced: true, ...(await installCodex(withInstalledHookSwitches(opts, state))) };
 }
 
 export async function uninstallCodex(opts = {}) {
@@ -422,7 +422,7 @@ export async function statusCodex(opts = {}) {
     else add(`skill ${rel}`, true);
   }
   // Drift: what a sync would change right now (the Claude side moved, a file was lost, a server changed in one runtime).
-  const pending = await installCodex({ ...opts, dryRun: true });
+  const pending = await installCodex(withInstalledHookSwitches({ ...opts, dryRun: true }, state));
   if (pending.changed) add('sync', false, `Codex out of sync: ${[...pending.files, ...pending.removed.map((r) => `remove ${r}`)].join(', ') || 'state'} (run: amauta sync)`);
   for (const name of pending.mirror.conflicts) add(`mcp conflict ${name}`, false, 'changed differently in Claude and Codex; make one side match the other, then run: amauta sync');
   const notes = [];

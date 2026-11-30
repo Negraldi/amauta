@@ -76,6 +76,12 @@ const eventCommand = (event, names, { stateDir, runtime, python }) =>
 export const hookSwitches = (s) => ({ telemetry: s.telemetry === true, sdd: s.sdd === true, python: s.python, privacy: s.privacy !== false,
   checks: s.checks !== false });
 
+/** A status or sync pass preserves recorded opt-outs unless the caller explicitly supplies a switch. */
+export function withInstalledHookSwitches(opts, state) {
+  const { telemetry, privacy, checks } = hookSwitches(state);
+  return { ...opts, telemetry: opts.telemetry ?? telemetry, privacy: opts.privacy ?? privacy, checks: opts.checks ?? checks };
+}
+
 /** Hook entries registered in settings.json (Claude) or hooks.json (Codex, `runtime: 'codex'`): one per event. */
 export function desiredHooks({ stateDir, telemetry = false, sdd = false, runtime, python, privacy = true, checks = true } = {}) {
   const where = { stateDir, runtime, python };

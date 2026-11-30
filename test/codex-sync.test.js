@@ -110,6 +110,27 @@ test('status reports drift until a sync, and keeps the exit code logic of proble
   assert.equal((await statusCodex(t.all())).ok, true);
 });
 
+test('Codex status and manual or automatic sync honor the installed opt-outs', async () => {
+  const t = await world();
+  await installCodex(t.all({ telemetry: false, privacy: false, checks: false }));
+  const original = await t.read('hooks.json');
+  const run = (...args) => spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', env: { ...process.env, ...t.env, PATH: '' } });
+  const st = JSON.parse(run('status', '--runtime', 'codex', '--json').stdout);
+  assert.equal(st.codex.ok, true, JSON.stringify(st.codex.items.filter((i) => !i.ok)));
+  const dry = run('sync', '--dry-run', '--json');
+  assert.equal(JSON.parse(dry.stdout).changed, false);
+  await t.edit((j) => { j.mcpServers.mine = { type: 'stdio', command: 'm' }; });
+  assert.equal((await syncIfChanged(t.all())).ran, true);
+  assert.equal(readMcpServer(await t.read('config.toml'), 'mine').value.command, 'm');
+  assert.equal(await t.read('hooks.json'), original);
+  const broken = JSON.parse(original);
+  delete broken.hooks.Stop;
+  await writeFile(t.p('hooks.json'), JSON.stringify(broken));
+  assert.equal((await statusCodex(t.all())).ok, false);
+  assert.equal(run('sync').status, 0);
+  assert.deepEqual(JSON.parse(await t.read('hooks.json')), JSON.parse(original));
+});
+
 test('SessionStart carries the sync-check step in both runtimes, after the existing steps', async () => {
   const hooks = desiredHooks({ stateDir: '/s', telemetry: false });
   const cmds = hooks.SessionStart.flatMap((e) => e.hooks.map((h) => h.command));
