@@ -52,6 +52,7 @@ function consoleTools(out, lines, stepNames) {
   });
   const clear = h("button", { type: "button" }, t("pipe.clear"));
   const first = h("button", { type: "button", disabled: true }, t("pipe.firstError"));
+  first.addEventListener("focus", () => keepFocusClear(first));
   const options = [h("option", { value: "" }, t("pipe.allSteps")), ...stepNames.map((n, i) => h("option", { value: String(i) }, n))];
   const filter = h("select", { "aria-label": t("pipe.showLines") }, options);
   const applyFilter = () => {
@@ -87,7 +88,7 @@ function consoleDiagnostic(button, filter, applyFilter) {
 
 // The console of one card. `add(e)` appends a line event; `reset()` empties it for another run.
 function pipeConsole(stepNames) {
-  const out = h("pre", { class: "console", role: "log", "aria-label": t("pipe.console") });
+  const out = h("pre", { class: "console", role: "log", "aria-label": t("pipe.console"), "aria-live": "off" });
   const lines = [];
   const { tools, diagnostic, reset, filter, follow } = consoleTools(out, lines, stepNames);
   const box = h("div", { class: "pipe-console", hidden: true }, tools, out);
@@ -102,7 +103,11 @@ function pipeConsole(stepNames) {
     if (follow.checked) out.scrollTop = out.scrollHeight;
   };
   const failedStep = (step) => diagnostic("step", lines.findLast((line) => line.getAttribute("data-step") === String(step)));
-  return { box, add, failedStep, reset: () => { reset(); box.hidden = false; } };
+  return { box, add, failedStep, reset: (live) => {
+    reset();
+    out.setAttribute("aria-live", live ? "polite" : "off");
+    box.hidden = false;
+  } };
 }
 
 // The end of a run: a notice on the page, the tab title marked while the page is hidden, a desktop notice if allowed.
@@ -149,7 +154,7 @@ function followRun(pr, p, run, parts, live = true) {
   items.forEach((li) => { li.setStatus("idle"); li.setSeconds(null); });
   // A step by its id (the pipeline may have been reordered since an old run); by its index for runs without ids.
   const itemFor = (e) => (e.id && items.find((li) => li.getAttribute("data-id") === e.id)) || items[e.step];
-  con.reset();
+  con.reset(live);
   const began = Date.now();
   let cursor = 0; // a byte offset into the run's events file, returned by the server as `next`
   const poll = async () => {

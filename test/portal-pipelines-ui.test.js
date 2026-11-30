@@ -63,7 +63,7 @@ async function boot(setup = () => {}, list = LIST, events = EVENTS) {
   env.location.hash = '#/pipelines';
   setup(env);
   const navigator = { clipboard: { writeText: async (text) => { copied.push(text); } } };
-  await runPortal(env, { DOMParser: class {}, queueMicrotask, navigator });
+  await runPortal(env, { DOMParser: class {}, queueMicrotask, navigator, innerHeight: 844 });
   await tick();
   return { env, posts, polls, polled, copied, view: env.document.getElementById('view') };
 }
@@ -90,6 +90,7 @@ test('run asks first, posts only the project and id with the token, then streams
   assert.equal(posts[0].headers['X-Portal-Token'], 'TOKEN-123');
   assert.deepEqual(polls.slice(0, 2), [0, 3], 'polls continue after the events already shown');
   const consoleBox = tree(view).find((e) => e.tagName === 'pre');
+  assert.equal(consoleBox.attrs['aria-live'], 'polite', 'new run output stays live');
   assert.ok(consoleBox.textContent.includes(`[Extract] ${XSS}`), `output is text, never markup: ${consoleBox.textContent.slice(0, 120)}`);
   assert.equal(tree(consoleBox).filter((e) => e.tagName === 'img').length, 0);
   assert.match(view.textContent, /failed/i);
@@ -225,7 +226,7 @@ test('the console marks error lines, jumps to the first one and filters by step'
 
 test('a recorded failure can reveal its step output without guessing that ordinary text is an error', async () => {
   const events = EVENTS.map((e) => e.text?.startsWith('Traceback') ? { ...e, text: 'Expected 8 rows; found 7' } : e);
-  const { view, posts } = await boot(undefined, LIST, events);
+  const { env, view, posts } = await boot(undefined, LIST, events);
   const mark = tree(view).find((e) => e.tagName === 'button' && e.attrs.title?.includes('failed'));
   mark.click(); await tick(1800);
   const filter = tree(view).find((e) => e.tagName === 'select' && e.attrs['aria-label'] === 'Show lines of');
@@ -234,6 +235,12 @@ test('a recorded failure can reveal its step output without guessing that ordina
   assert.equal(remedy.hidden, true);
   const jump = buttons(view, 'Failed step output')[0];
   assert.equal(jump.attrs.disabled, undefined);
+  assert.equal(tree(view).find((e) => e.tagName === 'pre').attrs['aria-live'], 'off', 'historical output should not interrupt the diagnosis');
+  let delta;
+  env.window.scrollBy = (_, dy) => { delta = dy; };
+  jump.getBoundingClientRect = () => ({ top: 799, bottom: 843 });
+  for (const focus of jump.listeners.focus ?? []) focus();
+  assert.equal(delta, 5, 'the focused button leaves room for all four edges of the outline');
   jump.click();
   assert.equal(remedy.hidden, false);
   assert.equal(remedy.focused, true);
