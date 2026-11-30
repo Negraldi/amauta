@@ -33,7 +33,7 @@ test('a refused symlink becomes a marked copy that is recorded', async () => {
     assert.equal(await readFile(path.join(t.b, 'mine', 'SKILL.md'), 'utf8'), 'v1\n');
     assert.equal((await readFile(path.join(t.b, 'mine', COPY_MARKER), 'utf8')).trim(), path.join(t.a, 'mine'));
     const rec = JSON.parse(await readFile(path.join(t.stateDir, 'personal-skills.json'), 'utf8'));
-    assert.ok(JSON.stringify(rec).includes(path.join(t.b, 'mine')));
+    assert.equal(rec.copies[path.join(t.b, 'mine')], path.join(t.a, 'mine'));
   } finally { await t.cleanup(); }
 });
 
