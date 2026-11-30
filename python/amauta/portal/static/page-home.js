@@ -132,11 +132,11 @@ function attentionPanel(f, pipes, comps) {
 }
 function resumeItem(r) {
   const n = r.next;
-  const next = n ? h("p", null, t("focus.next"), " ", focusTaskLink(n),
+  const next = n ? h("p", { class: "focus-next" }, t("focus.next"), " ", focusTaskLink(n),
     h("span", { class: "muted" }, ` · ${t("focus.progress", { done: fmt(n.done), total: fmt(n.total) })}`)) : null;
   const sess = r.session ? h("p", { class: "muted" }, t("focus.lastSession"), " ", link("session", r.session.id, r.session.title)) : null;
-  return h("li", { class: "focus-project" }, h("p", { class: "focus-name" }, link("project", r.project, r.project),
-    r.last ? h("span", { class: "muted" }, ` · ${t("focus.lastActive", { at: R.fmtDateTime(r.last) })}`) : null), next, sess);
+  return h("li", { class: "focus-project" }, next, h("p", { class: "focus-name" }, link("project", r.project, r.project),
+    r.last ? h("span", { class: "muted" }, ` · ${t("focus.lastActive", { at: R.fmtDateTime(r.last) })}`) : null), sess);
 }
 function resumePanel(f) {
   const more = f.resume_total - f.resume.length;

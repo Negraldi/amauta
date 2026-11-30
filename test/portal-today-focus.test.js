@@ -51,6 +51,7 @@ test('Resume work names the project, its next open task with progress and its ne
   const p = panel(env, 'resume');
   assert.match(p.textContent, /Resume work/);
   assert.match(p.textContent, /Next: T2 Open thing/);
+  assert.ok(p.textContent.indexOf('Next: T2 Open thing') < p.textContent.indexOf('repo'), 'the action precedes supporting context');
   assert.match(p.textContent, /2 of 3 tasks done/);
   assert.match(p.textContent, /Fix the build/);
   const links = hrefs(p);

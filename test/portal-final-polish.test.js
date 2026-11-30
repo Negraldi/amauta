@@ -195,7 +195,7 @@ test('8: opening the phone menu moves focus to the first nav link and makes the 
   assert.equal(first.openerWasInert, false, 'move focus before making the previous control inert');
   for (const id of ['view', 'search-open', 'topbar-end', 'filters']) assert.equal(byId(env, id).getAttribute('inert'), '', id);
   assert.equal(toggle.getAttribute('inert'), '', 'the drawer covers the opener while open');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sidebar \{ transition-property: none; \}/s);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*transition-duration: 0s !important;/s);
   assert.match(html, /<div class="topbar-end" id="topbar-end">/);
   for (const fn of env.docListeners.keydown) fn({ key: 'Escape', target: {}, preventDefault() {} });
   for (const id of ['view', 'search-open', 'topbar-end', 'filters', 'nav-toggle']) assert.equal(byId(env, id).getAttribute('inert'), undefined, id);
