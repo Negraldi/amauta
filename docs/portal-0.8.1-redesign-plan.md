@@ -78,8 +78,9 @@ architecture, layout and interaction patterns across the full portal. A new them
 
 ## Rubric review every ten cycles
 
-Review the rubric after cycles **10, 20, 30, and every ten cycles thereafter**. Cycle 10 established [rubric v2](portal-review-rubric-v2.md).
-The cycle 20 checkpoint was not held; the next scheduled review follows cycle 30. Do not reinterpret past scores retroactively.
+Review the rubric after every tenth cycle. Cycle 10 established [rubric v2](portal-review-rubric-v2.md); no separate checkpoint was
+held at cycle 20. Cycle 30 established [rubric v3](portal-review-rubric-v3.md). The next scheduled review follows cycle 40.
+Do not reinterpret past scores retroactively.
 
 1. Close the milestone cycle under the current rubric. Record its score, comparable changes from the preceding cycle, and coverage gaps.
 2. Use evidence from the preceding ten cycles to decide which criteria to keep, revise, add, retire, or merge. Explain the reasons.

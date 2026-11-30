@@ -1,0 +1,46 @@
+# Portal review rubric v3
+
+**Use from cycle 31.** The frozen bridge candidate is `7a955d2`, evaluated under [rubric v2](portal-review-rubric-v2.md#cycle-30-outcome-7a955d2) before changing criteria. The next review follows cycle 40. Report old and new results side by side on this candidate where the cycle 30 evidence supports both. Do not convert old scores or infer a pass for unmeasured cells.
+
+## What changed after cycle 30
+
+| Decision | Why |
+| --- | --- |
+| **Keep** the six core journeys, original Nielsen and visual/technical diagnostics | Matched tasks revealed genuine improvement, while 6/6 on the fixed workflow and 33/40 told different stories. Keep 40/40 and 5/5 as diagnostic goals, not release overrides. |
+| **Separate** fixed results from stress and gate results | The same frozen snapshot passed all six core journeys and still wrote 21 unpreviewed links with a registered custom target. Never merge counts from different samples. |
+| **Combine** focus measurements in one landing record with three distinct fields | Store active element, visible/hittable geometry, and four-edge paint. A hidden outcome is not equivalent to a clipped outline edge on a hittable button. Count a defect once, and classify blocking vs. polish separately. |
+| **Add** write-scope and search lifecycle matrices | Compare declared and actual targets and payloads through Preview, Apply and Undo, and measure search open speech, pending close, and clean reopen separately. A working interaction on one branch does not establish another branch. |
+| **Split** cold startup, usable local task actions, and requested rendering metrics | Do not amortize Mermaid's opt-in download or main-thread cost into a startup average. Set a separate proposed opt-in budget only after repeatable constrained-CPU measurements. |
+| **Retire** aggregate pass counts as conformance or promotion signals, and unpinned cross-cycle deltas | Preserve the actual scores and observed deltas, but use independently verifiable gate records to decide whether the candidate ships. |
+
+## Evidence protocol
+
+Pin SHA, engine/version, viewport including zoom/chrome, locale/theme, fixed fixture seed or script, exact start geometry and interaction, and denominators. Keep the same fixture and action on both refs. Version additions as stress probes; do not replace the anchor sample without showing both results. Run archived commits with explicit disposable HOME, Claude/Codex/config/skills/state and Engram, automatic loopback ports, and no real user writes. Publish reproducible recipe or artifact alongside each new gate claim whenever practical.
+
+Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 320×500 CSS px for the zoom matrix. Record ES/dark and other engine/AT separately with actually tested conditions. Distinguish ordinary, dense and deliberately adversarial fixture shapes. Mark each case **Pass**, **Partial**, **Fail**, or **Not run**, with evidence and any remaining blocker.
+
+| Core journey (unchanged) | Added or clarified probe |
+| --- | --- |
+| Resume or resolve work | Clear and dense Today fit both priorities and first actionable item at 390×844; native narrow long-title case separately. One named link opens the exact task and correct status, unobscured, in at most two actions. |
+| Find a decision | Search and open provenance; when source is unavailable, diagnose/recover with visible focus. Test full and local-only search failures: once-only speech (with real AT positive controls), retained input focus, no closed-dialog mutation after held response, and clean reopen. |
+| Explain scoped activity and costs | Reconcile estimate, priced coverage and scope; clearing runtime/project preserves date and lands visibly. Measure cost evidence first fold and dense model findability separately. |
+| Diagnose a failed run | Direct alert reaches exact project and card, read-only replay finds the reason with the correct run caption, and scrolling cannot hide first/last output behind the caption. |
+| Change a preference safely | Exercise default and custom registered targets, with and without an override at portal launch; fingerprint both roots and verify file/symlink manifests across stale preview, Apply and Undo. Identify expected bookkeeping separately. Check preview, safe choice, cancel, completion and following Tab in both directions. |
+| Read dense and alternate views | Exact model rows, caps, and keyboard paging; diagrams initially have readable text and no eager Mermaid, open on a meaningful visible label from the fold, retain control and whole panning focus, and close accessibly. |
+
+## Cycle 30 bridge readings
+
+| v3 field on `7a955d2` | Observed result |
+| --- | --- |
+| Fixed sample and diagnostics | 6/6 core journeys. Nielsen 33/40 and four visual 4/4/3/3. Technical accessibility/responsive/performance 4.5/4.5/4. |
+| Extended write scope | **Hold:** confirmed Apply created 21 links in an unpreviewed fallback directory when a registered custom skills target was omitted at launch; Undo left them. No write before confirmation. |
+| Focus landing matrix | 52/52 sampled correct focus and hit geometry, 51/52 complete rings. At 390px Undo safe-choice bottom paint clipped; not classified as a hidden control. |
+| Search lifecycle / AT | Chrome no late mutation 8/8; Orca full open failure speech once 4/4. Not blanket cross-engine/AT coverage. |
+| Startup and opt-in | Today −24.1% fixed and −12.9% dense versus v0.8.0 with a common landmark checkpoint. Guide opt-in 979,846 B and median long tasks 117 ms flow, 82 ms sequence. |
+| Platform | Local full, scoped and portable Linux checks passed. Final required macOS and Windows CI not established. |
+
+## Release gates (not ratings)
+
+- Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
+- Keep the ≤10% matched cold usable-render regression rule; use at least five alternating runs per fixed and dense fixture on the same browser/machine. Record common cross-version readiness and candidate-only actionable readiness separately. Report opt-in bytes, latency and long tasks (>50 ms) independently; do not claim an opt-in performance pass from a startup result.
+- Publish actual scores, matched improvements/regressions, open blockers and unrun cells after every cycle. Final `npm test`, Linux/macOS full CI and portable Windows CI are required. WCAG 2.2 AA remains a goal; keyboard, native zoom, contrast, media preferences and real AT evidence do not by themselves imply blanket conformance.
