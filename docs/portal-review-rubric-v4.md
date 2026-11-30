@@ -56,6 +56,12 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Real dual-runtime Settings and MCP sync: exact installed Codex opt-outs survived **0/3 → 3/3**; MCP mirroring held **3/3**. Off-state status **75/76 → 75/75**. Real removed hook was detected and repaired with the foreign hook preserved; all **8/8** candidate switch combinations worked. Explicit re-enable, Undo and fresh standalone defaults held. SessionStart dispatch was synthetic, not a native session.
 - Verified split-runtime install and rollback in both asymmetric orientations using a local scratch origin; old combined upgrade still replays Claude's flags/persona. Inspect individual runtime status and hooks, not a combined exit code. Full suite: 1,369 Node passed; 1,109 Python run, two skipped. No final hosted platform evidence.
 
+## Cycle 47 outcome (`2cb0c25`)
+
+- Candidate `version` reports **0.8.1**. Disposable origin with both tags: regular upgrade and rollback preserved the tested same choices, and scoped installs preserved different choices, Codex-only state, configured paths and portal data. The docs audit found that a present Codex home can select an unintended Codex install, tag-created branches need an upstream for later combined upgrade, and the 0.8.0 rollback caveat applies even to shared opt-outs. No actual GitHub tag was created by either audit.
+- Dense-session stress: exact rank-143 model reachable **0/4**, rank-100 control **4/4**, page append focus **32/32**; the API exposes 100 of 143. Document it as a bounded-list limitation, not a failure of the fixed paging journey. No new ratings.
+- Full candidate suite: 1,369 Node passed; 1,109 Python run, two skipped. No hosted artifacts for this pin.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.

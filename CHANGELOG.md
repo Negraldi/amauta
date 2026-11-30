@@ -35,6 +35,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Read [UPGRADING.md](UPGRADING.md), especially if Claude Code and Codex have different preferences or when installing only Codex.
 - Guide diagrams load on request. Undo restores prior preferences, not snapshots or arbitrary files removed from an engine directory.
+- A session's Models list shows at most 100 models. Its total includes the rest, which are not searchable from that list.
 
 ## [0.8.0] - 2026-11-30
 

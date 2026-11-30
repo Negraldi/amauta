@@ -3,12 +3,12 @@
 ## Across several versions
 
 `amauta upgrade` moves the install in one step and prints the notes below for every version it crosses, oldest
-first, read from the target. `amauta upgrade --dry-run` fetches from origin (git refs only) and previews what the
-new installer would write, remove and replace, without changing any file. To try a branch before it has a release
+first, read from the target. `amauta upgrade --dry-run` fetches from origin and previews managed changes without
+applying them. It does not list every installer state or version update. To try a branch before it has a release
 tag: `amauta upgrade --branch <name>` (the rollback is the branch you were on).
 
-An install older than this version has the older `upgrade`, without `--branch` and the preview. Its first move to a
-branch is by hand, in the install's checkout (`amauta status` prints where it is):
+If your installed `upgrade` does not support `--branch` or `--dry-run`, switch to a branch by hand in the install
+checkout (`amauta status` prints its path). Version 0.8.0 already supports both flags:
 
 ```bash
 git -C <amauta checkout> fetch origin <branch>:refs/remotes/origin/<branch>
@@ -22,29 +22,36 @@ From then on `amauta upgrade` is the new one. Rollback: `git -C <amauta checkout
 
 **Check each runtime's choices first.** If Claude Code and Codex use different personas or telemetry, privacy, or checks settings,
 do **not** use the 0.8.0 `amauta upgrade`: it can apply Claude Code's choices to Codex. Use the separate installs below instead.
-For a Codex-only install, use just the Codex command below; the 0.8.0 upgrader reads its replay flags from Claude Code's state.
+For Codex-only installs, or Claude Code-only installs with a Codex home directory present, use only the relevant command below.
+The combined upgrader reads Claude Code's state and can select Codex just because its home directory exists. This applies to later
+combined upgrades run from 0.8.1 too, unless the target's upgrade notes say otherwise.
 
-For a single Claude Code install or dual installs with the same choices in both, first preview `amauta upgrade --to v0.8.1 --dry-run`,
+For Claude Code-only installs with no Codex home, or dual installs with the same choices, first preview `amauta upgrade --to v0.8.1 --dry-run`,
 then run `amauta upgrade --to v0.8.1`. Verify each installed runtime separately with `amauta status --runtime claude --json` or
 `amauta status --runtime codex --json`. Check the reported items; the exit code of combined status or upgrade is not enough.
 
-**Different choices: install each runtime separately.**
+**Scoped install: run only the commands for the runtimes you want to update.**
 
 1. Stop both runtimes and the portal. Back up the runtime homes, Claude config and amauta state; record the current clean checkout branch
-   and commit. Keep copies of `state.json` and `codex-state.json` to recover each runtime's original options.
+   and commit, and any `origin/*` branch it tracks. Keep copies of the relevant `state.json` and `codex-state.json` to recover each
+   runtime's original options.
 2. If you use custom install locations, keep the same `AMAUTA_CLAUDE_HOME`, `AMAUTA_CLAUDE_JSON`, `AMAUTA_STATE_DIR`,
    `AMAUTA_CODEX_HOME` and `AMAUTA_CODEX_SKILLS_DIR` for both installs and later launches. In the install checkout, run
    `git fetch origin tag v0.8.1`, then `git switch -c amauta-v0.8.1 v0.8.1` (choose an unused branch name).
+   A branch created from a tag has no upstream. If you later use the combined upgrade, set the appropriate upstream first with
+   `git branch --set-upstream-to=<recorded-origin-branch>` (for example, `origin/main`). Keep using scoped installs if choices differ.
 3. In that checkout run `node bin/amauta.js install --runtime claude --persona <saved-claude-persona>` and
    `node bin/amauta.js install --runtime codex --persona <saved-codex-persona>`. For **each** command, include `--no-telemetry`,
    `--no-privacy` and `--no-checks` only where that runtime's saved record says `false`. Run each command with `--dry-run` first,
    inspect the scope, then repeat without it. Leave existing state in place so installed modules and Python choices carry forward.
 4. Check each installed runtime's status and hook commands before restarting. No portal data migration is required.
 
-- Rollback: stop both runtimes and return the checkout to the recorded branch or commit. With the same paths, preview and rerun the
-  two separate installs using the **original** choices. Check the actual hook commands before restarting: 0.8.0 Codex status can report
-  drift for correctly disabled hooks, and its manual sync or SessionStart after a source change can re-enable them. Keep sessions stopped
-  if those choices must not change while rolled back. The installer does not restore arbitrary files from the optional engine directory.
+- Rollback: for either upgrade path, stop both runtimes and return the checkout to its recorded branch or commit. Use the same paths and
+  preview and rerun the relevant scoped installs with the **original** choices. Check the actual hook commands before restarting:
+  0.8.0 Codex status can report drift even when hooks are correctly disabled, including when both runtimes had the same opt-outs.
+  Its manual sync or SessionStart after a source change can re-enable them. Keep sessions stopped if those choices must not change while
+  rolled back. A rollback by tag may leave a detached HEAD; return to a tracking branch before later combined upgrades.
+  The installer does not restore arbitrary files from the optional engine directory.
 
 ## From 0.7.0 to 0.8.0
 
