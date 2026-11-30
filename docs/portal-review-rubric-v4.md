@@ -45,6 +45,12 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Matched v0.8.0 installation/upgrade preserved **20/20** legacy route outcomes, selected preferences, theme, projects and Engram records. Both pins reported the same Codex hook status mismatch and dropped the same legacy MCP alias runtime query; neither was a candidate regression. Defensive **174** focused tests passed. Local portable: 70 Node, 45 Python run, two skipped. The full candidate suite: 1,367 Node, 1,109 Python run, two skipped.
 - Read-only GitHub preflight confirmed no hosted candidate jobs; metadata and upgrade/release notes still need staging. No push, tag or publication.
 
+## Cycle 45 outcome (`783ffe0`)
+
+- In six matched Chrome/Firefox cells, early Skip retained main focus and a usable next action after task URL normalization **0/6 → 6/6**. All **54/54** canonicalizations each pin rewrote in place; no-Skip, intentional move-away, and distinct navigation held. No natural timing or real AT claims from that sample.
+- Both pins reproduced **106/107** Codex checks: status compared against fresh hook defaults, though installed hooks matched stored opt-outs. Actual unflagged manual and SessionStart sync then re-enabled telemetry/privacy/check hooks. A scratch-only fix passed and preserved genuine drift repair. Separately, the v0.8.0 upgrader applies Claude hook flags to both runtimes; differing per-runtime opt-outs were lost in a disposable upgrade. No status exit-code change or release promotion.
+- Full suite: 1,368 Node passed; 1,109 Python run, two skipped.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
