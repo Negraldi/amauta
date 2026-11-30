@@ -79,8 +79,12 @@ architecture, layout and interaction patterns across the full portal. A new them
 ## Rubric review every ten cycles
 
 Review the rubric after every tenth cycle. Cycle 10 established [rubric v2](portal-review-rubric-v2.md); no separate checkpoint was
-held at cycle 20. Cycle 30 established [rubric v3](portal-review-rubric-v3.md). The next scheduled review follows cycle 40.
-Do not reinterpret past scores retroactively.
+held at cycle 20. Cycle 30 established [rubric v3](portal-review-rubric-v3.md). The remaining checkpoints are cycles 40 and 50.
+Do not reinterpret past scores retroactively. Cycle 50 closes this redesign; do not start cycle 51.
+
+After closing cycle 50, run the release checks on the exact candidate commit, including the full suite and GitHub CI on Linux,
+macOS and portable Windows. If the release gates pass, publish `v0.8.1` on GitHub with migration notes and known limitations.
+If a gate blocks publication, record the blocking evidence at closeout instead of publishing or extending the cycle series.
 
 1. Close the milestone cycle under the current rubric. Record its score, comparable changes from the preceding cycle, and coverage gaps.
 2. Use evidence from the preceding ten cycles to decide which criteria to keep, revise, add, retire, or merge. Explain the reasons.
