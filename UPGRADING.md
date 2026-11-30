@@ -4,19 +4,19 @@
 
 `amauta upgrade` moves the install in one step and prints the notes below for every version it crosses, oldest
 first, read from the target. `amauta upgrade --dry-run` fetches from origin and previews managed changes without
-applying them. It does not list every installer state or version update. To try a branch before it has a release
-tag: `amauta upgrade --branch <name>` (the rollback is the branch you were on).
+applying them. It does not list every installer state or version update. Before selecting a tag or preview branch,
+read the [runtime scope warning](#from-080-to-081). The same warning applies to `amauta upgrade --branch <name>`;
+that command is not scoped to one runtime. Version 0.8.0 already supports both `--branch` and `--dry-run`.
 
-If your installed `upgrade` does not support `--branch` or `--dry-run`, switch to a branch by hand in the install
-checkout (`amauta status` prints its path). Version 0.8.0 already supports both flags:
+To preview a branch with custom runtime scope, fetch it in the install checkout (`amauta status` prints its path):
 
 ```bash
 git -C <amauta checkout> fetch origin <branch>:refs/remotes/origin/<branch>
-git -C <amauta checkout> checkout -b <branch> --track origin/<branch>
-amauta install && amauta status
+git -C <amauta checkout> switch -c <unused-local-branch> --track origin/<branch>
 ```
 
-From then on `amauta upgrade` is the new one. Rollback: `git -C <amauta checkout> checkout main && amauta install`.
+Then use the scoped install previews and saved preferences below, even if the preview branch has no tag. If your installed
+`upgrade` lacks `--branch` or `--dry-run`, use this manual path too. Record the original commit before switching.
 
 ## From 0.8.0 to 0.8.1
 
@@ -46,8 +46,9 @@ then run `amauta upgrade --to v0.8.1`. Verify each installed runtime separately 
    inspect the scope, then repeat without it. Leave existing state in place so installed modules and Python choices carry forward.
 4. Check each installed runtime's status and hook commands before restarting. No portal data migration is required.
 
-- Rollback: for either upgrade path, stop both runtimes and return the checkout to its recorded branch or commit. Use the same paths and
-  preview and rerun the relevant scoped installs with the **original** choices. Check the actual hook commands before restarting:
+- Rollback: stop both runtimes and return to the **recorded pre-upgrade commit**. A combined upgrade can advance the old branch, so
+  switching back to its name alone is not enough. Use `git switch --detach <recorded-commit>` in the install checkout if needed.
+  With the same paths, preview and rerun the relevant scoped installs using the **original** choices. Check the hook commands before restarting:
   0.8.0 Codex status can report drift even when hooks are correctly disabled, including when both runtimes had the same opt-outs.
   Its manual sync or SessionStart after a source change can re-enable them. Keep sessions stopped if those choices must not change while
   rolled back. A rollback by tag may leave a detached HEAD; return to a tracking branch before later combined upgrades.

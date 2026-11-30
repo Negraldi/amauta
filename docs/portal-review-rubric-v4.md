@@ -62,6 +62,12 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Dense-session stress: exact rank-143 model reachable **0/4**, rank-100 control **4/4**, page append focus **32/32**; the API exposes 100 of 143. Document it as a bounded-list limitation, not a failure of the fixed paging journey. No new ratings.
 - Full candidate suite: 1,369 Node passed; 1,109 Python run, two skipped. No hosted artifacts for this pin.
 
+## Cycle 48 outcome (`9aa2dd8`)
+
+- The scoped upgrade succeeded with an untouched empty Codex directory, Codex-only, both split orientations and the original upstream. Combined upgrade can select an unintended runtime and can advance the original branch, so preview-branch instructions now link to scoped installs and rollback names the saved **commit**. Both legacy sync paths flipped Codex opt-outs after rollback as warned.
+- Quiet alternating cold comparisons vs v0.8.0 passed the all-runs process threshold: fixed **+3.73%** first order, **+8.49%** reversed, **+5.39%** pooled; dense **+9.22%**. Dense excluding the full first pair was **+11.93%**. Navigation **+10.64%** pooled fixed and **+10.89%** dense remain separate diagnostics. Contended preliminary blocks were excluded under the predeclared quiet criteria; this is not final or field timing.
+- Full local suite: 1,369 Node passed; 1,109 Python run, two skipped. Exact-pin [hosted CI](https://github.com/Negraldi/amauta/actions/runs/46532435531) passed Ubuntu, macOS and Windows portable. Do not transfer that verdict to a later SHA. No tag or release.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
