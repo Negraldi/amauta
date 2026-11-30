@@ -1030,5 +1030,7 @@
  "range.nothingEver": "Todavía no hay nada registrado. El uso aparece cuando se ejecutan sesiones con amauta instalado; Actualizar importa lo más reciente.",
  "lead.session": "Todas las sesiones del intervalo elegido, de la más reciente a la más antigua; abra una para ver sus skills, herramientas, tokens y memorias.",
  "lead.tool": "Qué skills, herramientas, servidores MCP y subagentes usaron las sesiones en el intervalo elegido, y con qué frecuencia.",
- "lead.node": "Explore el grafo de código de cada proyecto: busque un archivo, una función o un concepto y siga sus enlaces."
+ "lead.node": "Explore el grafo de código de cada proyecto: busque un archivo, una función o un concepto y siga sus enlaces.",
+ "palette.count.one": "{n} resultado",
+ "palette.count.other": "{n} resultados"
 }

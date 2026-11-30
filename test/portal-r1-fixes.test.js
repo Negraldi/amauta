@@ -1,0 +1,31 @@
+// 0.8.1 review round 1: keyboard focus survives a sort, live regions announce short status only, the palette's empty
+// answer is announced, links inside a focus item meet 24px, and on phones controls grow to 44px.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { boot, tick, tree, view } from './helpers/t15w3.js';
+
+const css = readFileSync(new URL('../python/amauta/portal/static/style.css', import.meta.url), 'utf8');
+const memo = readFileSync(new URL('../python/amauta/portal/static/page-memory.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../python/amauta/portal/static/index.html', import.meta.url), 'utf8');
+const TOOLS = { available: true, skills: [], mcp_servers: [], mcp_tools: [], subagents: [],
+  tools: [{ name: 'Bash', count: 3, sessions: 1, last_used: '2026-11-08T10:00:00Z' }, { name: 'Read', count: 9, sessions: 2, last_used: '2026-11-07T10:00:00Z' }] };
+
+test('sorting a table keeps keyboard focus on the header that was used', async () => {
+  const env = await boot('#/tool', { '/api/tools': TOOLS });
+  const th = () => tree(view(env)).find((e) => e.tagName === 'th' && e.attrs['data-key'] === 'name');
+  th().click();
+  await tick(60);
+  assert.equal(th().focused, true);
+});
+
+test('the memory list is not inside a live region; the palette results announce their state', () => {
+  assert.doesNotMatch(memo, /const mine = h\("div", \{ "aria-live"/);
+  assert.match(html, /<p id="palette-status" class="visually-hidden" role="status"><\/p>/);
+});
+
+test('links inside a Needs attention item get the 24px target padding; phones raise the target to 44px', () => {
+  assert.match(css, /\.focus-item a \{[^}]*padding-block: 0\.1875rem;/);
+  const phone = /@media \(max-width: 560px\) \{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(phone, /:root \{ --hit: 2\.75rem; \}/);
+});

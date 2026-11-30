@@ -1030,5 +1030,7 @@
  "range.nothingEver": "Nothing recorded yet. Usage appears after sessions run with amauta installed; Refresh imports the newest.",
  "lead.session": "Every session in the chosen range, newest first; open one for its skills, tools, tokens and memories.",
  "lead.tool": "Which skills, tools, MCP servers and subagents the sessions used in the chosen range, and how often.",
- "lead.node": "Explore each project's code graph: find a file, function or concept and follow what it links to."
+ "lead.node": "Explore each project's code graph: find a file, function or concept and follow what it links to.",
+ "palette.count.one": "{n} result",
+ "palette.count.other": "{n} results"
 }

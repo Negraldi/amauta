@@ -69,7 +69,9 @@ function paintResults(found, q) {
   const box = $("palette-results");
   palette.items = R.flattenResults(groups);
   palette.nodes = [];
-  if (!palette.items.length) { box.replaceChildren(h("p", { class: "muted" }, t("palette.noResults", { q }))); return; }
+  const said = palette.items.length ? tn("palette.count", palette.items.length, { n: fmt(palette.items.length) }) : t("palette.noResults", { q });
+  $("palette-status").textContent = said; // the listbox itself is not a live region: its status is
+  if (!palette.items.length) { box.replaceChildren(h("p", { class: "muted" }, said)); return; }
   let flat = 0;
   const head = (g) => h("div", { class: "pal-head" }, `${groupLabel(g.kind)} (${groupCount(g)})`);
   box.replaceChildren(...groups.map((g) => h("div", { class: "pal-group", role: "group", "aria-label": groupLabel(g.kind) }, head(g),

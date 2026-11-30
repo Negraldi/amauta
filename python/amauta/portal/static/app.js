@@ -191,9 +191,10 @@ function table(id, columns, rows, onRow) {
   const head = h("tr", { role: "row" }, columns.map((c) => h("th", {
     class: cellClass(c), role: "columnheader", "data-key": c.key, tabindex: 0,
     "aria-sort": s.key === c.key ? (s.dir > 0 ? "ascending" : "descending") : "none",
-    onclick: () => { state.sort[id] = { key: c.key, dir: s.key === c.key ? -s.dir : -1 }; render(); },
+    onclick: () => { state.sort[id] = { key: c.key, dir: s.key === c.key ? -s.dir : -1 }; state.refocus = { id, key: c.key }; render(); },
     onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },
   }, c.label, s.key === c.key ? (s.dir > 0 ? " ▲" : " ▼") : "")));
+  refocusSorted(id, head);
   // Each cell names its column: a phone shows the table as labelled rows (style.css, table.stack under 35rem).
   const label = (c) => (typeof c.label === "string" ? c.label : "");
   const cell = (c) => ({ class: cellClass(c), role: "cell", "data-label": label(c) });
@@ -204,6 +205,14 @@ function table(id, columns, rows, onRow) {
     h("tbody", { role: "rowgroup" }, body)));
 }
 
+// A sort re-renders the page; the header that was used gets the keyboard focus back once the new table is in place.
+function refocusSorted(id, head) {
+  const r = state.refocus;
+  if (!r || r.id !== id) return;
+  state.refocus = null;
+  const th = Array.from(head.children).find((x) => x.getAttribute("data-key") === r.key);
+  setTimeout(() => th && th.focus && th.focus(), 0);
+}
 // A session's model: the one with the most messages, "+N" when others answered too (the session page lists them all).
 const mainModel = (v, row) => (row.models > 1 ? `${modelName(v)} +${row.models - 1}` : modelName(v));
 // The session table's columns (#/session and a project's Sessions tab, which drops Project). The first cell stacks what is secondary:

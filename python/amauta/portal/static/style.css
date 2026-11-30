@@ -185,6 +185,7 @@ h3 { font: 600 1rem var(--sans); margin: var(--s4) 0 var(--s2); }
 .focus-list > li:last-child { border-bottom: 0; }
 .focus-item { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); align-items: baseline; }
 .focus-mark { color: var(--warn); font-size: 0.8em; }
+.focus-item a { padding-block: 0.1875rem; } /* a link inside the item text still gets its 24px target */
 .focus-project p { margin: 0; }
 .focus-project p + p { margin-top: var(--s1); font-size: 0.875rem; }
 .focus-name a { font-weight: 600; }
@@ -367,6 +368,7 @@ details > summary { cursor: pointer; margin: var(--s2) 0; }
   table.stack td.n { font-family: var(--mono); }
 }
 @media (max-width: 560px) {
+  :root { --hit: 2.75rem; } /* touch: 44px targets on a phone */
   .topbar { flex-wrap: nowrap; gap: var(--s2); } .topbar-end { flex-wrap: nowrap; } /* one row on a phone */
   .search-trigger { min-width: 0; flex: 0 0 auto; justify-content: center; min-inline-size: var(--hit); }
   /* the name stays (aria-label too); no clipped text */

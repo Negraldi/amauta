@@ -31,7 +31,7 @@ async function viewMemories(route) {
   if (state.memSource !== source) { state.memSource = source; state.memQuery = ""; }
   const q = h("input", { type: "search", placeholder: t("mem.search"), "aria-label": t("mem.search"), value: state.memQuery || "" });
   const type = h("select", { "aria-label": t("col.type") }, h("option", { value: "" }, t("mem.allTypes")));
-  const mine = h("div", { "aria-live": "polite" });
+  const mine = h("div"); // not a live region: a whole table must not be read out on each keystroke (r1 B)
   let seq = 0, timer = null, shown = null;
   const load = guarded(async (more) => {
     const mySeq = ++seq;
