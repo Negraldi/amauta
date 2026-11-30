@@ -1,0 +1,33 @@
+# Portal review rubric v2
+
+**Use from cycle 11.** The comparison anchor is `5adce17`, the last cycle measured under [the original rubric](portal-0.8.1-redesign-plan.md). This revision adds workflow evidence and separates release gates from ratings. It does not change any historical score or make unresolved publishing conditions optional.
+
+## What changed after ten cycles
+
+| Decision | Evidence and reason |
+| --- | --- |
+| Keep ten Nielsen scores and four visual scores as diagnostics | They identified real design friction, including stale previews and the unhelpful blank Guide graphic. Keep the original axes and 40/40 and 5/5 as goals, but compare only matched scopes. |
+| Combine overlapping responsive, hierarchy, and keyboard checks into a landing test | Focus in the DOM did not guarantee visible focus; a sticky header covered a destination, and a footer intercepted toolbar hits. Record actual focus, visible rectangle and hit targets at each landing. |
+| Add task completion, safety, density, recovery and scope checks | Exact links could misstate blocked work, dense layouts hid otherwise present actions, and a stale preview could still propose an unintended write. Measure whether people can complete the task, not whether a control exists. |
+| Split startup from requested work | Guide opened without downloading Mermaid but still incurred a 979,846-byte download and a 123 ms median flowchart long task after activation. Both numbers matter in different ways. |
+| Remove the aggregate as a release decision; retire equivalent duplicate checks | Never average away a blocked journey or count the same overflow as two release failures. Do not infer conformance from the detector, a Chrome sample, or absent evidence. |
+
+## Fixed comparison matrix
+
+Use an archived commit, explicit synthetic homes, loopback ports and a fresh browser profile. Pin the browser/version, fixture seed, exact route, starting focus and steps. For repeat comparisons use 390×844 and 1440×900 CSS px, plus 320 CSS px at native 200% for reflow and keyboard. Keep a fixed task sample across cycles; log any extra stress fixture separately so new coverage is not mistaken for a change in product quality. Include an English/light baseline and a Spanish/dark spot check; track real AT and another browser engine separately until exercised. No real harness writes.
+
+| Journey | Evidence required | Cycle 10 anchor (`5adce17`) |
+| --- | --- | --- |
+| Resume or resolve work | Clear and dense Today show both priorities at 390×844; a named item opens the correct task with the right status and visible focus in ≤2 actions. | Passed at normal zoom in the sampled fixture; first-viewport Resume on narrow 200% still unverified as a pass. |
+| Find a decision | Search opens a memory with its provenance; wrong or missing source explains what to check, offers a way back and lands focus visibly. | Partial: source diagnosis and navigation worked; returning from unavailable Engram dropped focus to BODY. |
+| Explain scoped activity and costs | The date/project/runtime are read back correctly; a zero-result scope can be cleared without changing date. A priced fixture reconciles the displayed cost with its token and price inputs. | Scope recovery passed; priced reconciliation not run. |
+| Diagnose a failed run | From Today reach the failed run, identify the reason and a next action; use a disposable pipeline fixture. | Not run end to end. |
+| Change a preference safely | Draft, stale response, preview, confirmation, discard, Apply and Undo are distinct. Verify settings and file fingerprints before/after; only the confirmed writes alter expected paths, on isolated homes. | Preview/discard and earlier stale-preview probes passed; mobile toolbar overlap observed. Apply/Undo not verified on the anchor. |
+| Read dense and alternate views | Dense session facts precede long lists and caps are clear. When either Guide diagram opens from the fold, an actual label is visible without panning and the toggle keeps visible focus. | Guide 16/16 in the paired native-Chrome matrix; dense model identifiers remain hard to scan and omission is explicit but not expandable. |
+
+## Gates and cycle reporting
+
+- Mark each journey **Pass**, **Fail**, **Partial**, or **Not run**. A result applies only to its sampled matrix. Report exact counts and deltas before commentary; do not make a v1/v2 numeric conversion.
+- Hold the release for any failing critical journey, accidental write, known serious accessibility blocker, weakened loopback/Host/Origin/token protection, backward incompatibility or failing required tests. WCAG 2.2 AA remains the goal; keyboard, native zoom, contrast, reduced motion and live AT need evidence. Run full `npm test` plus Linux/macOS CI and the portable Windows job on the final commit.
+- Performance: report startup and opted-in measurements separately. Use at least five alternating cold runs on matched fixtures and browser; no more than 10% median regression in usable-render time. Report dense runs separately and disclose long tasks. Cycle 10 Guide timing is not the full release benchmark.
+- After each cycle give the new outcome versus the prior matched probe, both reviewer ratings where available, regressions, and what remains untested. Capture fresh, independently reproducible evidence before removing a blocker.

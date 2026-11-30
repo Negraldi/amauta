@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `288ca2a`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation under the original rubric completed on `5adce17`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -78,6 +78,8 @@ architecture, layout and interaction patterns across the full portal. A new them
 
 ## Rubric checkpoint after cycle 10
 
+The checkpoint is complete. Use [rubric v2](portal-review-rubric-v2.md) from cycle 11.
+
 Close cycle 10 against the original rubric and publish its score, changes from cycle 9, and coverage gaps before
 changing the criteria. Use the evidence from cycles 1–10 to retain, revise, add, retire, or merge criteria; explain
 which findings and workflows justify each change. Keep safety, compatibility and release gates separate from ratings.
@@ -101,6 +103,7 @@ review and corrections under the revised rubric and report movements, regression
 | Round 7 confirmation, `c1544aa`, independent samples | 27/40 | 4 / 4 / 3 / 3 | 3 / 4 / 4 |
 | Round 8 confirmation, `fab5519`, independent samples | 30/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
 | Round 9 confirmation, `288ca2a`, independent samples | 33/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
+| Round 10 confirmation, `5adce17`, independent samples | 33/40 | 4 / 4 / 4 / 3 | 4.5 / 4.5 / 4 |
 
 *Round 6 used a different visual rubric: hierarchy/composition 4, typography/readability 4, color/cohesion 4,
 responsive/interaction 3 (15/20). Do not treat the differently named axes as a like-for-like trend.
@@ -154,4 +157,10 @@ range. The paired technical sample found 10/12 opens with complete real SVG labe
 `fab5519`; both misses were the sequence diagram at native 200%. No initial Mermaid request; opting in still fetched
 979,846 bytes. In that targeted same-session comparison, technical ratings were 3/3/4 → 4/4/4; the historical Round 8
 ratings in the table reflect a different technical sample and are not overwritten.
+
+Round 10 verified 16/16 near-fold opens with a complete painted label and visible Guide-toggle focus, including
+previous native 200% sequence misses. Median flowchart and sequence long tasks were 123 and 81 ms; no startup
+Mermaid request was seen. Mobile Settings overlap and Engram return focus remained open on the pinned commit.
+The full suite passed (1,351 Node tests; 1,107 Python tests run, two skipped). The new rubric's baseline records
+those observations, plus untested cost, pipeline, write, assistive technology and cross-platform release checks.
 The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.
