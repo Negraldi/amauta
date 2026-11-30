@@ -48,7 +48,7 @@ async function viewSecurity() {
   for (const [id, key] of [["sec-checkers", "name"], ["sec-trusted", "name"], ["sec-profiles", "project"]]) sortOnce(id, key, 1); // A to Z
   const trusted = r.trusted.length ? table("sec-trusted", SEC_COLUMNS.trusted(), r.trusted) : empty(codeSpans(t("sec.noTrusted")));
   return [
-    pageHead(t("nav.security"), securitySummary(r)), h("p", { class: "muted" }, t("sec.lead")),
+    pageHead(t("nav.security"), securitySummary(r)), h("p", { class: "muted page-intro" }, t("sec.lead")),
     p.installed ? null : h("p", { class: "notice" }, t("set.notInstalled")),
     runtimesPanel(r),
     panel(t("sec.checkers"), h("p", { class: "muted" }, t("sec.checkersHelp")), table("sec-checkers", SEC_COLUMNS.checkers(), r.checkers)),
