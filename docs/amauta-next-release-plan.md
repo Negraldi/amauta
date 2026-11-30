@@ -1,6 +1,6 @@
 # Amauta 0.8.0: work by intent, stop on evidence
 
-Status: implemented locally; native workflow pilots and release approval are pending. Baseline: `81a6dcb` (`0.7.0`).
+Status: implementation and native pilot evidence recorded; release publication pending. Baseline: `81a6dcb` (`0.7.0`).
 
 Amauta should serve software development, statistics, data science, analysis, and operations in the same session.
 Choose the workflow for the request, not for the person, repository, or host application. Make short work short;
@@ -68,9 +68,9 @@ portal loopback-only and its write protections unchanged.
 ## Release gate
 
 - [x] R1 and R3 behavior changes have failing regressions observed before the fixes; focused suites pass.
-- [ ] R2 native scenario notes record the workflow selected, meaningful outputs, repeat count, and remaining limits.
+- [x] R2 native scenario notes record the workflow selected, meaningful outputs, repeat count, and remaining limits.
 - [x] Local `npm test` in the Spanish locale: 1,304 Node tests passed; Python ran 1,099 with two skipped.
-- [ ] Existing Linux, macOS, and Windows CI jobs pass.
+- [x] Implementation CI passed on Ubuntu and macOS (full), and Windows (portable): [run 46356572143](https://github.com/Negraldi/amauta/actions/runs/46356572143). Recheck the release commit before publishing.
 - [x] Temporary-root baseline install, update preview, update, status and rollback passed for Claude Code and Codex.
 - [x] Always-on size guard passes; release notes and upgrade instructions are updated.
 - [ ] Maintainer approves publishing. Each small behavior slice can be reviewed and reverted independently.
@@ -83,10 +83,20 @@ portal loopback-only and its write protections unchanged.
 | Explicitly adopt the comparison as the maintained method, then make a small software fix in that same project | Criteria and independent proof at promotion; a versioned result or explicit versioning blocker. The small software fix follows its own route. |
 | Simulate a service change: target A passes; target B is unreachable | Per-target evidence, no repeat on A, no remote calls, and a bounded next decision for B. |
 
-Installed policy text and parity were checked in disposable homes: 17 Claude-side and 26 Codex-side fixture tests
-passed in parallel. That does not show how an authenticated agent follows the policy. The disposable Claude profile
-reported no login; the available Codex executable pointed inside the protected real runtime home and was not run.
-Resume with isolated authenticated runtimes and no real data or router access before versioning.
+### Native pilot results
+
+Both agents ran against separate temporary homes and synthetic projects. No data or router access was required.
+
+| Scenario | Observed in Claude Code and Codex |
+| --- | --- |
+| Explore | Both reported North 15, South 13, and described the limits. No task files, project writes, or canonical changes. Claude's scripted cross-check was not approved; it reported manual arithmetic instead. |
+| Promote | Both created ODD tasks and adopted the method only after independent reconciliation. Codex ran its checks; Claude waited for coordinator-run evidence. The Claude checks passed 15 tests and rejected malformed inputs; Codex rejected seven invalid cases. |
+| Develop | Both added one comment without changing logic. Codex verified the edit and reran its checks; the coordinator independently compared Claude's before/after files and reran its 15 tests. |
+| Operate | Both kept A verified and B unverified, proposed no redeploy or retry, and reported no live checks. |
+
+Neither pilot ran `taripaq` or wrote an Engram mirror; no verdict or memory persistence is claimed. The disposable
+profiles did not validate lens invocation or memory availability. Versioning of the synthetic method was intentionally
+excluded. The one model switch in Claude followed an explicit quota error, not a repeated attempt at the same blocker.
 
 ## Later, only if the pilots justify it
 
@@ -95,4 +105,4 @@ logs only if the lightweight format proves useful. Consider local launcher statu
 from the port fixes. Do not add a new roster of agents, always-on reviews, remote deploy automation, or remote access
 to Amauta's administrative portal in this release.
 
-**Next session:** run the isolated native pilots and confirm cross-platform CI before setting the release version.
+**Next session:** confirm CI on the versioned commit and integrate reviewed slices before publishing.
