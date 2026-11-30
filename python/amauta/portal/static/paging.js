@@ -37,6 +37,12 @@ function refocusSorted(id, key, control) {
   setTimeout(() => { if (control.isConnected !== false) control.focus(); }, 0);
 }
 
+const stackMedia = globalThis.matchMedia?.("(width < 35rem)");
+const sortTabIndex = () => (stackMedia?.matches ? -1 : 0);
+stackMedia?.addEventListener("change", () => {
+  for (const th of document.querySelectorAll("table.stack th[data-key]")) th.tabIndex = sortTabIndex();
+});
+
 // Phones sort with one labelled select (the header row is hidden there; style.css): the same columns and the same state.
 function sortSelect(id, columns, s) {
   const name = (c) => (typeof c.label === "string" ? c.label : c.key);

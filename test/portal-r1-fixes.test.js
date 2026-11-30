@@ -19,6 +19,14 @@ test('sorting a table keeps keyboard focus on the header that was used', async (
   assert.equal(th().focused, true);
 });
 
+test('stacked tables keep semantic headers but remove them from keyboard order', async () => {
+  const matchMedia = (query) => ({ matches: query === '(width < 35rem)', addEventListener() {} });
+  const env = await boot('#/tool', { '/api/tools': TOOLS }, { matchMedia });
+  const headers = tree(view(env)).filter((e) => e.tagName === 'th');
+  assert.ok(headers.length);
+  assert.ok(headers.every((th) => th.attrs.tabindex === '-1' && th.attrs.role === 'columnheader'));
+});
+
 test('changing the phone sort select restores focus to the replacement select', async () => {
   const env = await boot('#/tool', { '/api/tools': TOOLS });
   const select = () => tree(view(env)).find((e) => e.tagName === 'select' && e.className === 'sort-by');

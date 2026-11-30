@@ -275,6 +275,7 @@
  "plan.codexNone": "No Codex home was found, so this change reaches Claude Code only.",
  "plan.filesRemoved": "Files removed",
  "plan.filesWritten": "Files to create or change",
+ "plan.scope": "The preview includes the selected preferences and any managed files that need to be brought up to date. It writes nothing.",
  "plan.inPlace": "Everything is already in place, so applying changes nothing.",
  "plan.kept": "Kept because you edited them",
  "plan.more": "and {n} more",

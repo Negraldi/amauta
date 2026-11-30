@@ -275,6 +275,7 @@
  "plan.codexNone": "No se encontró un directorio de Codex, así que este cambio solo llega a Claude Code.",
  "plan.filesRemoved": "Archivos eliminados",
  "plan.filesWritten": "Archivos que se crearían o cambiarían",
+ "plan.scope": "La vista previa incluye las preferencias elegidas y los archivos gestionados que necesitan actualizarse. No escribe nada.",
  "plan.inPlace": "Todo está ya en su lugar, así que aplicar no cambia nada.",
  "plan.kept": "Conservados porque usted los editó",
  "plan.more": "y {n} más",

@@ -189,7 +189,7 @@ function table(id, columns, rows, onRow) {
     return c * s.dir;
   });
   const head = h("tr", { role: "row" }, columns.map((c) => h("th", {
-    class: cellClass(c), role: "columnheader", "data-key": c.key, tabindex: 0,
+    class: cellClass(c), role: "columnheader", "data-key": c.key, tabindex: sortTabIndex(),
     "aria-sort": s.key === c.key ? (s.dir > 0 ? "ascending" : "descending") : "none",
     onclick: () => { state.sort[id] = { key: c.key, dir: s.key === c.key ? -s.dir : -1 }; state.refocus = { id, key: c.key }; render(); },
     onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },

@@ -63,9 +63,10 @@ function settingLabel(key) {
 }
 
 // A plan's result panel: its heading takes focus and is scrolled into view, so the buttons below it are reachable (T15 E3).
-function showPlanPanel(out, titleKey, plan, valid, buttons, confirmBox) {
+function showPlanPanel(out, titleKey, plan, valid, buttons, confirmBox, scope) {
   const title = h("h2", { tabindex: -1 }, t(titleKey));
-  out.replaceChildren(h("section", { class: "panel" }, title, planBlock(plan), h("p", { class: "muted" }, valid),
+  out.replaceChildren(h("section", { class: "panel" }, title, scope ? h("p", { class: "muted" }, scope) : null,
+    planBlock(plan), h("p", { class: "muted" }, valid),
     h("div", { class: "actions" }, ...buttons), confirmBox));
   title.focus();
   if (title.scrollIntoView) title.scrollIntoView({ block: "start" });
@@ -86,11 +87,15 @@ function askConfirm(text, yes, onYes, onNo) {
 }
 
 
+const planOutput = () => h("div", { class: "settings-out", "aria-live": "polite" });
+const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) }));
+const backupNote = (d) => d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup"));
+
 async function preferencesTab() {
   let info = await api("settings");
   let draft = null;
-  const root = h("div", { class: "settings" });
-  const formBox = h("div", null), out = h("div", { class: "settings-out", "aria-live": "polite" });
+  const formBox = h("div", null), preferenceOut = planOutput(), repairOut = planOutput();
+  let out = preferenceOut;
   const marks = new Map(), controls = new Map();
   let previewBtn = null, repairBtn = null;
   const copy = (c) => ({ ...c, modules: { ...c.modules } });
@@ -130,17 +135,18 @@ async function preferencesTab() {
       h("div", { class: "options" }, ...SETTING_GROUPS.map(([title, keys, lead]) => optionGroup(title, keys.map(prefOption), lead)),
         optionGroup("set.modules", SETTING_MODULES.map(([name, label, help]) =>
           option(`module:${name}`, `set-module-${name}`, label, ON_OFF, info.current.modules[name], help)))),
-      h("div", { class: "actions preview-bar" }, previewBtn),
+      h("div", { class: "actions preview-bar" }, previewBtn), preferenceOut,
       h("section", { class: "repair" }, h("h2", null, t("set.repairTitle")),
-        h("p", { class: "muted" }, t("set.repairHelp")), h("div", { class: "actions" }, repairBtn))].filter(Boolean));
+        h("p", { class: "muted" }, t("set.repairHelp")), h("div", { class: "actions" }, repairBtn), repairOut)].filter(Boolean));
     refreshMarks();
   };
 
   const busy = (key) => { out.replaceChildren(h("p", { role: "status", class: "muted" }, t(key))); };
   const fail = (res, retry) => failNote(out, res, retry);
-
   async function runPreview(repair) {
     const body = R.settingsBody(info.current, draft, repair);
+    out.replaceChildren();
+    out = repair ? repairOut : preferenceOut;
     setDisabled(previewBtn, true); setDisabled(repairBtn, true);
     busy("set.checking");
     let res;
@@ -159,7 +165,7 @@ async function preferencesTab() {
     const cancel = h("button", { type: "button" }, t("set.discard"));
     cancel.addEventListener("click", () => discardPreview(repair));
     const valid = tn("set.validFor", minutesOf(plan), { n: fmt(minutesOf(plan)) });
-    showPlanPanel(out, "set.previewTitle", plan, valid, [apply, cancel], confirmBox);
+    showPlanPanel(out, "set.previewTitle", plan, valid, [apply, cancel], confirmBox, t("plan.scope"));
   }
   // Discard drops the draft: the form goes back to the saved values and focus returns to the first control that had been changed.
   function discardPreview(repair) {
@@ -176,7 +182,7 @@ async function preferencesTab() {
     const undo = d.undo_available ? h("button", { type: "button" }, t("set.undo")) : null;
     if (undo) undo.addEventListener("click", () => { setDisabled(undo, true); runUndoPreview(); });
     out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.applied")),
-      h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) })), d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup")), ...codexDone(d.codex),
+      writtenNote(d), backupNote(d), ...codexDone(d.codex),
       d.skipped.length ? h("p", { class: "muted" }, tn("set.keptEdited", d.skipped.length, { n: fmt(d.skipped.length) })) : null,
       d.impeccable && d.impeccable.engine === "failed" ? h("p", { class: "warn" }, "▲ " + t("set.engineFailed", { detail: d.impeccable.detail || t("set.npmFailed") })) : null,
       h("div", { class: "actions" }, undo)));
@@ -204,9 +210,8 @@ async function preferencesTab() {
     try { res = await postJson("/api/settings/undo", { apply_token: plan.apply_token, confirm: true }); } catch (err) { res = { ok: false, status: 0, data: { error: netError(err) } }; }
     if (!res.ok) return fail(res, () => runUndoPreview());
     const d = res.data;
-    out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.undone")), h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) })),
-      d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup")), ...codexDone(d.codex),
-      h("p", { class: "muted" }, t("set.undoneNote"))));
+    out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.undone")), writtenNote(d),
+      backupNote(d), ...codexDone(d.codex), h("p", { class: "muted" }, t("set.undoneNote"))));
     await reload();
   }
   async function reload() {
@@ -214,7 +219,7 @@ async function preferencesTab() {
   }
 
   buildForm();
-  return [h("p", { class: "muted" }, t("set.intro")), formBox, out];
+  return [h("p", { class: "muted" }, t("set.intro")), formBox];
 }
 
 // The language choice: the same setting as the Display popover; changing it builds the page again in the new language.

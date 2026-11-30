@@ -104,6 +104,10 @@ test('Preview changes posts only the changed keys with the token and a JSON cont
   assert.deepEqual(posts[0].body, { persona: 'neutral', modules: { sdd: 'on' } });
   const v = view(env);
   assert.match(v.textContent, /Persona: Gentleman → Neutral/);
+  assert.match(v.textContent, /managed files that need to be brought up to date\. It writes nothing\./);
+  const repair = tree(v).find((e) => e.className === 'repair');
+  assert.ok(repair);
+  assert.ok(v.textContent.indexOf('The preview includes') < v.textContent.indexOf(repair.textContent));
   assert.match(v.textContent, /Module sdd: off → on/);
   assert.match(v.textContent, /Files to create or change: 3\. Removed: 1\. Kept because you edited them: 1\./); // 0.8.1: only changed files count
   assert.match(v.textContent, /settings\.json/);

@@ -1,0 +1,97 @@
+# Amauta 0.8.1: redesign the local workspace around the user's questions
+
+Status: candidate implemented in `feat/portal-0.8.1`; independent confirmation completed on `a64ec45`.
+Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
+
+The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
+to browse everything the harness knows. Today gives both **Needs attention** and **Resume work** a clear place in the
+first viewport. Put meaningful exceptions first when present, but keep the resume action visible. With no exception,
+show one short all-clear line and let the resume action lead. On narrow screens stack the two before spending or feed
+history. It serves the same person as a developer, statistician, data scientist,
+analyst, and operator. **Operate** is the mode for work, runs, and settings; **Read** is the mode for wiki, memory,
+and guide. Keep those jobs related without making the reader use the same layout for both.
+
+## Review of the current portal
+
+Sources: `docs/PRODUCT.md`, `docs/DESIGN.md`, the route inventory in `docs/portal.md`, and the earlier
+[critique checklist](audits/portal-critique-checklist.md). The checklist is regression history, not a list of current bugs.
+I opened the current build in Chromium with a disposable state, synthetic SQLite data, and an isolated browser profile.
+I inspected six rendered views: Today (1440 and 390 px), Projects and Harness (1440 px), Usage (1024 px),
+and Settings (390 px). These were Spanish, light-theme snapshots, not a complete baseline or a usability study.
+
+| Observed in this sample | Why it matters | Candidate change |
+| --- | --- | --- |
+| At 390 px, Today placed the entire spending table and a Pipelines error above the recent feed. | A quick check on a small window pays the cost of secondary information first. The pipeline error was observed in this fixture, not established as a production outage. | Show the first useful recent item and meaningful exceptions before details; label unavailable data by cause. |
+| Usage showed three separate empty sections for the same 30-day selection; the lifetime warning sat under scoped filters. | The user must work out whether the selection is empty, the import is incomplete, or the numbers refer to another window. | One explanation and recovery action for a truly empty scope; keep partial, unavailable, not recorded and zero distinct. Label lifetime signals separately. |
+| Projects surfaced discovery provenance and raw folder paths at the same level as project status. | Explaining why a folder appears is useful, but it competes with identifying what to resume. | Lead with last useful activity and next available action; keep provenance accessible as secondary detail. |
+| The Harness overview spent several lines explaining different component counts before the runtime table. Settings on a phone showed repeated help under individual controls. | Correct counts and safe writes matter, but the operator has to read before seeing what applies or what will change. | Make scope visible on each count. Group options by outcome; keep preview, confirmation, diff and undo together. |
+
+Keep deep links/backlinks, keyboard search, clear local rendering, the plain-table precision, and guarded writes.
+Unknown from this pass: dark/custom themes, English, busy data, actual keyboard and assistive-technology workflows,
+end-to-end graph/pipeline actions, and systematic response times. Establish those before assigning a baseline grade.
+
+## Scope: every surface, in five implementation slices
+
+| Slice | In scope | What it must prove |
+| --- | --- | --- |
+| 1. Shell and Today | Sidebar, header, breadcrumbs, menus, global search, refresh, theme/language, responsive foundations and Today. | A recent item or meaningful exception is easy to find from the first viewport; deep links and keyboard focus survive navigation. |
+| 2. Work | Projects list and all project tabs; ODD feature details; siblings; pipelines, schedules, run history, console, check/run/cancel; graph connect and sync entry points. | Resume a known project, see why a run needs attention and reach its first useful error. Distinguish failure, abandoned, cancelled and stale inputs. |
+| 3. Knowledge and reading | Memory, memory files, revisions/backlinks, Quality, graph list and node details, diagrams and list fallbacks, Guide and deep links. | Locate a decision and its provenance; explore a graph or read a usable equivalent without needing a pointer or a wide screen. |
+| 4. Activity and harness | Usage, costs/cache, all session and tool/skill segments and detail pages, skill impact, Harness overview, every Catalog kind and detail page, Security. | Explain scope, period, freshness, runtime and limits on each comparable number. Find protection or component details without learning internal names. |
+| 5. Settings and integration | Preferences, Projects and siblings, Appearance, custom themes, guarded change/undo, launcher startup and lifecycle messages, associated guides. | Preview and discard with no writes, identify affected runtimes and recover focus; safely apply and undo only in disposable fixtures. |
+
+Cross-cutting: all states and responsive variants, including missing/partial/error, long or untrusted content, and
+both runtime profiles. Preserve existing URL hashes, link targets and preference data with explicit compatibility
+checks. No network dependencies, framework migration, remote portal access, credential exposure, new write endpoint
+by default, or additional runtime coupling. Keep the established Andean ledger identity; redesign the information
+architecture, layout and interaction patterns across the full portal. A new theme alone does not meet the brief.
+
+## Execution and review gates
+
+1. **Baseline, before design.** Capture reproducible fixture families: first run/empty, normal with both runtimes,
+   dense, and partial/failure. Use a stable seed and dates in scope; no account data or real projects. Track routes,
+   tabs, item types, states, layout, language and theme by checklist cell. Use Chromium on 390, 768, 1024 and 1440 px;
+   include 375 px for existing regressions, plus Firefox parity for critical flows. Cover light/dark, English/Spanish,
+   and a deliberately difficult custom theme. Use pairwise coverage for the large matrix but run the full critical
+   scenarios on mobile and desktop; never mark unsampled cells as seen.
+2. **Shape and prototype.** Prototype Today with an actionable exception, an all-clear state and a narrow viewport;
+   keep both attention and resume in view. Include a project/run detail,
+   and a memory or graph detail plus a settings confirmation. Test terminology, hierarchy and navigation before
+   porting other routes. Use Impeccable `shape`, then compare three structurally different directions before selection.
+3. **Build in slices.** Put tokens and primitives in the portal's shared CSS, keep shell/router concerns separate from
+   page renderers, retain Python API contracts unless a change genuinely helps the user, and keep docs and tests with
+   each change. Use Impeccable `harden` for edge cases and `adapt` for smaller views; use `polish` only at the finish.
+4. **Independent review.** A reviewer runs Impeccable `critique` and scores the ten Nielsen heuristics; a separate
+   reviewer runs browser accessibility, responsive, performance and Impeccable `audit`/detector checks without seeing
+   the first score. Record route, fixture, device, failure, severity and evidence. Capture once across the batch; fix
+   priority issues together; recheck the same scenarios after each batch. At most two scoped correction rounds across
+   the final review. Stop sooner if a round finds no actionable improvement. Aim for full marks, not repeat reviews:
+   if either target is missed, report each remaining gap, its evidence and whether it blocks release.
+
+| Dimension | Proposed exit gate |
+| --- | --- |
+| UX and information architecture | Target **40/40 Nielsen**, with evidence for each of the ten heuristics. Report the actual score on the same task set; no averaging a failed dimension away. |
+| UI quality | Target **5/5 in every dimension**: hierarchy, consistency, readability and responsive behavior. Require independent ratings, screenshots and reasons; report untested states separately. |
+| Critical flows | Every scenario succeeds without a workaround: resume a project, diagnose a failed run, explain a scoped cost, locate a memory, and preview/discard a setting. From Today to a visible actionable item: at most two clicks. |
+| Accessibility | WCAG 2.2 AA is the goal; no open critical/serious automated findings or known WCAG blockers on tested flows. Verify keyboard order, focus recovery, text zoom/reflow, labels, contrast, screen-reader announcements and reduced motion manually. |
+| Performance and reliability | No more than 10% regression on the median usable-render time of the reference fixture, same browser and machine across at least five runs; report dense fixture results separately. No silent caps, no accidental writes, no blockers or high-severity UI defects. |
+| Release | Old links and settings still work; no weaker host/origin/token checks or extra permissions. Relevant portal tests, full `npm test`, Linux/macOS CI and the portable Windows job pass. |
+
+## Observed review results
+
+| Sample | Nielsen | UI hierarchy / consistency / readability / responsive | Technical accessibility / responsive / performance |
+| --- | --- | --- | --- |
+| `v0.8.0`, separate design and technical reviews | 28/40 | 3 / 4 / 4 / 3 | 4 / 4 / 3 |
+| Round 1, independent reviewers | 30/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
+| Round 2 confirmation, `a64ec45`, after the provider recovered | 31/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
+
+Round 2 confirmed both Today panels in the first viewport at 390, 1024 and 1440 px using a synthetic fixture. The
+technical reviewer found no page overflow in its sample and one Impeccable advisory on a transient popover shadow,
+judged a false positive. Browser checks included preview/discard, not Apply. Detail routes, live screen readers,
+large installations, real 200% zoom and Firefox were not covered systematically. This is not a WCAG certification.
+
+Both reviewers found the mobile sort focus bug. Follow-up changes restore focus to the selector and remove clipped
+sort headers from Tab order; Guide contents follow the title and match the selector's numbering. The Settings preview
+now sits by the action that started it and explains why managed files may be included. Do not infer a new score from
+these fixes. Remaining items include locale startup cost, mobile sort direction parity, and the wider detail-route
+and accessibility matrix. The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.

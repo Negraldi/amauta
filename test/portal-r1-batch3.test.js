@@ -13,6 +13,9 @@ test('the Guide overview lists every page as links (contents you can scan)', asy
   const env = await boot('#/guide', { '/api/guide': INDEX, '/api/guide/page': { slug: 'overview', title: 'Overview', markdown: '# Overview\n\nText.' } });
   const toc = tree(view(env)).find((e) => e.tagName === 'nav' && /\bguide-toc\b/.test(e.className));
   assert.ok(toc, 'a contents list');
+  const nodes = tree(view(env));
+  assert.ok(nodes.findIndex((e) => e.tagName === 'h1') < nodes.indexOf(toc), 'the title precedes Contents');
+  assert.equal(tree(toc).find((e) => e.tagName === 'ol').attrs.start, '2');
   assert.deepEqual(tree(toc).filter((e) => e.tagName === 'a').map((a) => a.attrs.href), ['#/guide/odd', '#/guide/portal']);
 });
 
