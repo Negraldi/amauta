@@ -38,6 +38,7 @@ for (const mobile of [true, false]) test(`Guide exposes a readable outline befor
   assert.equal(tree(env.document.head).filter((e) => e.src === '/static/mermaid.min.js').length, 1);
   assert.equal(button.textContent, 'Show as a list');
   assert.ok(phoneOrder().includes(button), 'async content replaces only the diagram body, not the focused control');
+  assert.ok(phoneOrder().some((e) => e.className === 'guide-diagram-viewport' && e.attrs.tabindex === '0'));
 });
 
 test('the phone menu has a Close button inside it that returns focus to Menu', async () => {

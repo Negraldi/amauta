@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `bd587aa`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `c1544aa`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -98,6 +98,7 @@ review and corrections under the revised rubric and report movements, regression
 | Round 4 confirmation, `be124f7`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 3.5 / 5 / 4 |
 | Round 5 confirmation, `a66cd32`, independent samples | 31/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
 | Round 6 confirmation, `bd587aa`, independent samples | 29/40 | 4 / — / — / 3* | 4.5 / 4 / 4 |
+| Round 7 confirmation, `c1544aa`, independent samples | 27/40 | 4 / 4 / 3 / 3 | 3 / 4 / 4 |
 
 *Round 6 used a different visual rubric: hierarchy/composition 4, typography/readability 4, color/cohesion 4,
 responsive/interaction 3 (15/20). Do not treat the differently named axes as a like-for-like trend.
@@ -133,4 +134,10 @@ through the SVG swap, and discarding the Undo preview restores Applied and its a
 feature nevertheless labelled blocked as pending; dense Today pushed Resume below the fold. The technical sample
 found a 320 px Memory Quality overflow and a ~600 ms desktop Guide task; mobile still made zero initial Mermaid
 requests. Matched Today medians grew 2.2% (spawn) and 1.2% (navigation) vs. `a66cd32` on the same synthetic fixture.
+
+Round 7 confirmed blocked status, the leading session summary, first-viewport Today panels at 390 × 844 without zoom,
+and that Memory Quality no longer overflowed at 320 px. At native 200%, narrow Today still needs vertical scroll to
+Resume. Desktop initial Guide transfer dropped 82.5% (about 1.188 MB to 0.208 MB), but the first opt-in flowchart
+opened on an empty patch of a roughly 13,658 × 5,321 px SVG. Broader focus coverage also reproduced two older
+failures: a Memory Quality heading under the sticky bar and cold task jumps displaced by late fonts.
 The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.

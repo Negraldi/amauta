@@ -183,12 +183,26 @@ function showFlow(box, entry, src, caption, source, focus) {
   if (focus && next.focus) next.focus();
   if (entry.wantDiagram) return drawMermaid(source, entry.target);
 }
+async function drawGuideDiagram(src, scroller, target, first) {
+  const candidates = diagramCandidates(src);
+  // Prefer a compact flow layout without benchmarking every alternative at interaction time.
+  const compact = isSequence(src) ? src : candidates.at(-1);
+  await drawMermaid(compact, target);
+  if (!first || !target.isConnected) return;
+  const node = target.querySelector("svg .node, svg .actor");
+  if (!node) return;
+  const box = scroller.getBoundingClientRect(), item = node.getBoundingClientRect();
+  scroller.scrollLeft += item.left - box.left - 16;
+  scroller.scrollTop += item.top - box.top - 16;
+}
 // Guide text is useful immediately; Mermaid runs only when the reader opens a diagram.
 function textFirstDiagram(src, caption) {
   const body = h("div", { class: "outline" }, diagramText(src, caption));
   const toggle = h("button", { type: "button", class: "link" }, t("diagram.showDiagram"));
-  const box = h("div", { class: "diagram scroll", "aria-label": caption }, h("p", null, toggle), body);
-  const entry = { box, drawn: true, target: null, redraw() { if (entry.target) drawMermaid(src, entry.target); } };
+  const box = h("div", { class: "diagram", "aria-label": caption }, h("p", null, toggle), body);
+  const entry = { box, drawn: true, target: null, redraw() {
+    if (entry.target) drawGuideDiagram(src, entry.scroller, entry.target, false);
+  } };
   toggle.addEventListener("click", () => {
     if (entry.target) {
       entry.target = null;
@@ -197,9 +211,10 @@ function textFirstDiagram(src, caption) {
     } else {
       toggle.textContent = t("diagram.showList");
       entry.target = h("div", { role: "img", "aria-label": caption }, t("common.rendering"));
-      body.replaceChildren(entry.target);
+      entry.scroller = h("div", { class: "guide-diagram-viewport", tabindex: 0, role: "region", "aria-label": caption }, entry.target);
+      body.replaceChildren(entry.scroller);
       diagrams = diagrams.filter((d) => d !== entry && !gone(d)).concat(entry);
-      entry.redraw();
+      drawGuideDiagram(src, entry.scroller, entry.target, true);
     }
   });
   return box;

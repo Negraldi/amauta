@@ -230,6 +230,11 @@ function jumpToTask(route) {
   const target = $(`feature-task-${route.query.task}`) || $("feature-task-all");
   if (!target) return false;
   target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "start" });
+  const at = window.scrollY;
+  document.fonts?.ready.then(() => {
+    if (state.route !== route || document.activeElement !== target || Math.abs(window.scrollY - at) > 2) return;
+    target.scrollIntoView({ block: "start" }); // late fonts can change the height of all the prose above the checklist
+  });
   return true;
 }
 // A route change closes the search palette and the Display popover (its Edit themes link navigates).

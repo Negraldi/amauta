@@ -68,8 +68,11 @@ test('B12: long lint pages get an in-page index that moves focus to a section', 
   assert.deepEqual(buttons.map((b) => b.textContent), ['Orphan memories (2)', 'Notes saved without spaces (0)']);
   const h2 = tree(view(env)).find((e) => e.tagName === 'h2' && /^Orphan memories/.test(e.textContent));
   assert.equal(h2.attrs.tabindex, '-1');
+  assert.equal(h2.className, 'lint-target');
+  h2.scrollIntoView = (options) => { h2.scrollBlock = options.block; };
   buttons[0].click();
   assert.equal(h2.focused, true);
+  assert.equal(h2.scrollBlock, 'start');
 });
 
 test('C7: the MCP sentence is the lead of the catalog group once; a server page links to the list instead', async () => {
