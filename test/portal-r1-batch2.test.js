@@ -51,7 +51,9 @@ test('an unknown address highlights no sidebar entry', async () => {
 test('Today\'s clock names what it measures', async () => {
   const day = { day: '2026-11-08', items: [{ kind: 'memory', id: 'm', title: 'm', ts: '2026-11-08T10:00:00Z', what: 'memory saved' }] };
   const env = await boot('#/', { '/api/wiki/home': { ...home({ available: false }), activity: [day] } });
-  assert.match(view(env).textContent, /Latest activity 2026-11-08/);
+  const today = view(env).textContent;
+  assert.match(today, /Latest activity 2026-11-08/);
+  assert.ok(today.indexOf('Resume work') < today.indexOf('Latest activity'), 'operational context follows the two priorities');
 });
 
 test('the settings Preview bar sticks to the bottom of the window; an outline heading is h3', () => {

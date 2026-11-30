@@ -27,6 +27,12 @@
 .settings .option .changed:empty { display: none; }
 .settings .option-help { grid-column: 1 / -1; margin: 0; }
 .settings .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
+@media (width < 35rem) and (height <= 36rem) {
+  #view:has(> .today-head) { padding-block-start: var(--s3); }
+  .today-head, .today-head + .focus { margin-block-end: var(--s3); }
+  .today-head + .focus { gap: var(--s3); }
+  .today-head + .focus .focus-panel { padding-block-start: var(--s2); }
+}
 /* The Preview button stays in reach however long the form is (0.8.1). */
 .settings .actions.preview-bar { position: sticky; bottom: 0; z-index: var(--z-dropdown); margin: 0; padding: var(--s3) 0;
   background: var(--bg); border-top: 1px solid var(--line); }

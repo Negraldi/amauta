@@ -157,11 +157,11 @@ async function viewHome() {
   const status = await homeStatus(hm.health, parts);
   const stamps = hm.activity.flatMap((d) => d.items.map((i) => i.ts)); // the filter bar, and its line, is not on Today
   const newest = stamps.filter(Boolean).sort().at(-1);
-  const asOf = newest ? h("p", { class: "muted data-at" }, t("home.asOf", { at: R.fmtDateTime(newest) })) : null; // the feed's clock
-  const head = h("header", { class: "page-head" }, h("h1", null, t("home.title")), status, asOf);
+  const asOf = newest ? h("p", { class: "muted data-at" }, t("home.asOf", { at: R.fmtDateTime(newest) })) : null;
+  const head = h("header", { class: "page-head today-head" }, h("h1", null, t("home.title")));
   return [head, focusBlock(hm.focus, loaded, (await parts)[1]), h("div", { class: "page home" },
-    h("article", { class: "doc" }, h("h2", null, t("home.recent")), activityBlock(hm.activity, hm.activity_cut)),
-    h("aside", { class: "rail", "aria-label": t("home.railLabel") }, railBlock(t("nav.pipelines"), pipes),
+    h("article", { class: "doc" }, h("h2", null, t("home.recent")), asOf, activityBlock(hm.activity, hm.activity_cut)),
+    h("aside", { class: "rail", "aria-label": t("home.railLabel") }, status, railBlock(t("nav.pipelines"), pipes),
       railBlock(t("nav.spending"), spendingBlock(hm.spending)), railBlock(t("home.skillImpact"), impactRankBlock(hm.impact))))];
 }
 // Lint: candidates worth a second look, counted per check and linked to their pages. Wording is "review", never a verdict.

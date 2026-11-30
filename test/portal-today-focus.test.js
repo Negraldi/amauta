@@ -23,7 +23,7 @@ const hrefs = (el) => tree(el).filter((e) => e.tagName === 'a').map((a) => a.att
 test('the focus comes right after the page head, before the feed and the rail', async () => {
   const env = await boot('#/', { '/api/wiki/home': home(FOCUS), '/api/pipelines': PIPES });
   const top = view(env).children.filter((e) => !/crumbs/.test(cls(e)));
-  assert.deepEqual(top.slice(0, 2).map(cls), ['page-head', 'focus']);
+  assert.deepEqual(top.slice(0, 2).map(cls), ['page-head today-head', 'focus']);
   assert.ok(panel(env, 'attention') && panel(env, 'resume'));
   assert.match(css, /\.focus \{[^}]*display: grid;/);
 });

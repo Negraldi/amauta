@@ -341,7 +341,7 @@ async function render() {
     const kinded = name === "amauta" || (route.kind === "project" && route.id);
     if (name) document.title = `${kinded ? `${kindLabel(route.kind)} ${name}` : name} - amauta`;
     state.shown = key;
-    if (changed) focusRoute(route);
+    if (changed) focusRoute(route, title);
   } catch (err) {
     if (seq !== renderSeq) return;
     const failed = errorPage(route, err); // names the page, keeps its tabs

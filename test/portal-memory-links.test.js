@@ -73,7 +73,9 @@ test('returning from an unavailable Engram store focuses the memory list and ret
   env.window.scrollTo = (...point) => { scroll = point; };
   env.location.hash = anchors(main).find((a) => a.textContent === 'Back to Memory').attrs.href;
   env.listeners.hashchange(); await tick();
-  assert.equal(main.focused, true);
+  const title = tree(main).find((e) => e.tagName === 'h1');
+  assert.equal(title.focused, true, 'focus lands on the visible heading, not the outline-free main');
+  assert.equal(title.attrs.tabindex, '-1');
   assert.deepEqual(scroll, [0, 0]);
   assert.ok(anchors(main).some((a) => a.textContent === XSS));
 });

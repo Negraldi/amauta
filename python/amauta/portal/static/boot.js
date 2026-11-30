@@ -225,10 +225,13 @@ function readRoute() {
 // The Display button says whether its popover is open (the popover attribute alone does not set aria-expanded everywhere).
 $("display-open").setAttribute("aria-expanded", "false");
 $("prefs").addEventListener("toggle", (e) => $("display-open").setAttribute("aria-expanded", String(e.newState === "open")));
-function focusRoute(route) {
+function focusRoute(route, title) {
   if (jumpToTask(route)) return;
-  if (route.kind === "memory" && !route.id) window.scrollTo?.(0, 0);
-  $("view").focus?.({ preventScroll: true });
+  if (route.kind === "memory" && !route.id && title) {
+    window.scrollTo?.(0, 0);
+    title.setAttribute("tabindex", "-1");
+    title.focus({ preventScroll: true });
+  } else $("view").focus?.({ preventScroll: true });
 }
 function jumpToTask(route) {
   if (route.kind !== "feature" || !route.query?.task) return false;
