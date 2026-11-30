@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-30
+
 ### Added
 
 - Portal critique follow-ups: Remove in Settings > Projects and siblings asks first and offers Undo; the Graph node
