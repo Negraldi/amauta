@@ -211,6 +211,20 @@ test('an old hash is rewritten in place (replaceState) and renders the new page'
   assert.match(view(env).textContent, /engram/);
 });
 
+test('rewriting a pending route keeps a Skip made on that same URL', async () => {
+  const history = { replaceState: (_s, _t, hash) => { env.location.hash = hash; } };
+  const { env } = await boot('#/tool', {}, { history });
+  const main = view(env);
+  main.focus = () => { env.document.activeElement = main; };
+  env.location.hash = '#/memory?unknown=discard';
+  env.document.getElementById('skip').listeners.click[0]({ preventDefault() {} });
+  env.listeners.hashchange(); await tick();
+  assert.equal(env.location.hash, '#/memory');
+  const heading = tree(main).find((el) => el.tagName === 'h1');
+  assert.ok(heading);
+  assert.notEqual(heading.focused, true);
+});
+
 test('the search palette closes on the first Escape and on every route change', async () => {
   const { env, closed } = await boot('#/settings');
   const input = env.document.getElementById('palette-input');

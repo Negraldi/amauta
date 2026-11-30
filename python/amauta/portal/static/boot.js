@@ -238,7 +238,10 @@ function readRoute() {
   const to = R.redirectOf(location.hash);
   const route = knownTab(R.parseHash(to || location.hash)), want = R.routeHash(route);
   const fix = (to || location.hash.includes("?")) && want !== location.hash;
-  if (fix && globalThis.history && history.replaceState) history.replaceState(null, "", want);
+  if (fix && globalThis.history && history.replaceState) {
+    if (skipHash === location.hash) skipHash = want;
+    history.replaceState(null, "", want);
+  }
   state.route = route;
 }
 // The Display button says whether its popover is open (the popover attribute alone does not set aria-expanded everywhere).
@@ -263,7 +266,7 @@ function protectFocus(control, context) {
 }
 const focusRouteKey = (r) => JSON.stringify([r.kind, r.id, r.source || r.query?.source, r.query?.task, r.query?.pipe]);
 function focusRoute(route, title) {
-  const skip = skipHash !== undefined && (R.redirectOf(skipHash) || skipHash) === location.hash && document.activeElement === $("view");
+  const skip = skipHash === location.hash && document.activeElement === $("view");
   skipHash = undefined;
   if (skip) return;
   if (jumpToTask(route)) return;
