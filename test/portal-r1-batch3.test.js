@@ -20,11 +20,11 @@ test('the Guide overview lists every page as links (contents you can scan)', asy
   assert.deepEqual(tree(toc).filter((e) => e.tagName === 'a').map((a) => a.attrs.href), ['#/guide/odd', '#/guide/portal']);
 });
 
-test('a phone Guide exposes a readable outline before requesting the Mermaid engine', async () => {
+for (const mobile of [true, false]) test(`Guide exposes a readable outline before Mermaid (mobile=${mobile})`, async () => {
   const markdown = '# The portal\n\n```mermaid\nflowchart LR\n A[Collect activity] --> B[Read the ledger]\n```';
   const env = await boot('#/guide/portal', {
     '/api/guide': INDEX, '/api/guide/page': { slug: 'portal', title: 'The portal', markdown },
-  }, { matchMedia: (query) => ({ matches: query === '(width < 35rem)', addEventListener() {} }) });
+  }, { matchMedia: (query) => ({ matches: mobile && query === '(width < 35rem)', addEventListener() {} }) });
   const root = view(env);
   assert.match(root.textContent, /Collect activity/);
   assert.match(root.textContent, /Read the ledger/);

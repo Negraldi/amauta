@@ -164,7 +164,10 @@ class FeatureDiagramTest(WikiBase):
 
     def test_feature_page_has_a_grouped_diagram_source(self):
         self.doc("# F\n\nP1 First\n- [x] T1 a\n- [ ] T2 b\n\nP2 Second\n- [!] T3 c\n")
-        d = self.page("feature", "feat")["diagram"]
+        pg = self.page("feature", "feat")
+        self.assertEqual([i["value"] for i in pg["sections"][0]["items"]], ["done", "pending", "blocked"])
+        self.assertEqual(pg["blocked_tasks"], 1)
+        d = pg["diagram"]
         self.assertEqual((d["tasks"], d["shown"]), (3, 3))
         self.assertEqual(d["source"].count("subgraph "), 2)
         self.assertIn("blocked", d["source"])

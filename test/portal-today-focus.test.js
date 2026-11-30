@@ -36,6 +36,10 @@ test('Needs attention names each failed run, missed schedule and blocked task, w
   assert.match(p.textContent, /Nightly \(repo\): a scheduled run did not happen/);
   assert.match(p.textContent, /Blocked: N1 Waiting on access/);
   assert.match(p.textContent, /2 more blocked tasks/);
+  const extra = tree(p).find((e) => e.tagName === 'details');
+  assert.ok(extra, 'dense alerts keep resume within reach behind a disclosure');
+  assert.equal(extra.attrs.open, undefined);
+  assert.match(extra.textContent, /Blocked: N1 Waiting on access/);
   assert.doesNotMatch(p.textContent, /Fine/);
   assert.ok(hrefs(p).includes('#/pipelines'));
   assert.ok(hrefs(p).includes('#/feature/repo%2Fnew?task=1'));

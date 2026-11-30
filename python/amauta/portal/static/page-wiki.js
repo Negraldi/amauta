@@ -6,7 +6,7 @@
 const WIKI_KINDS = ["project", "memory", "memfile", "skill", "tool", "mcp", "session", "feature", "node", "hook", "mcptool", "connector", "agent", "command", "plugin", "outputstyle", "instructions"];
 const HINTS = ["memory", "skill", "tool", "mcp", "session", "feature", "project", "node", "hook", "mcptool", "connector", "agent", "command", "plugin", "outputstyle", "instructions"]; // each has a hint.<kind> text
 const statusChip = (value) => h("span", { class: `chip chip-${value}` }, (value === "done" ? "● " : value === "pending" ? "○ " : "▲ ") + t(`status.${value}`));
-const isStatus = (v) => v === "done" || v === "pending" || v === "warning";
+const isStatus = (v) => ["done", "pending", "warning", "blocked"].includes(v);
 // How a project was found (--repo flag, the Settings list, or discovery from sessions): the server sends the identifiers.
 const originLabel = (o) => (`origin.${o}` in I.dict.en ? t(`origin.${o}`) : o);
 // Server sections whose item labels are fixed text.
@@ -32,7 +32,6 @@ function focusTaskLink(task) {
 }
 const taskTarget = (index, enabled) => enabled ? { id: `feature-task-${index}`, tabindex: -1 } : null;
 function sectionBlock(s) {
-  // Item labels that link to a page, or are user content (ODD task titles), stay as written; only the fixed token-row labels are translated.
   const label = (it) => (CHROME_ITEMS.includes(s.heading) ? ts(it.label) : it.label);
   const heading = s.relation ? relationHeading(s.relation, s.direction) : ts(s.heading);
   const tasks = s.heading === "Tasks";
@@ -71,11 +70,12 @@ function usageBlock(usage) {
 function progressBlock(pg) {
   if (!pg.progress) return null;
   const p = R.progress(pg.progress.done, pg.progress.total);
-  const pending = pg.progress.total - pg.progress.done;
+  const blocked = pg.blocked_tasks || 0, pending = pg.progress.total - pg.progress.done - blocked;
   const label = t("progress.label", { done: fmt(pg.progress.done), total: fmt(pg.progress.total) });
   return h("section", { class: "progress-block", "aria-label": t("progress.aria") },
     h("progress", { max: Math.max(pg.progress.total, 1), value: pg.progress.done, "aria-label": label }),
     h("p", null, h("strong", null, label), ` (${R.fmtPercent(p.percent / 100, 0)})`, statusChip("done"), ` ${fmt(pg.progress.done)}`, statusChip("pending"), ` ${fmt(pending)}`),
+    blocked ? h("p", null, statusChip("blocked"), ` ${fmt(blocked)}`) : null,
     pg.progress.total ? focusTaskLink({ feature: pg.id, task: "all", title: t("progress.jump") }) : null);
 }
 
@@ -202,11 +202,11 @@ function commandBlock(pg) {
   if (!cmd) return null;
   return h("section", { class: "page-section" }, h("h2", null, ts(cmd.label)), h("pre", { class: "code" }, h("code", null, String(cmd.value))));
 }
+const SESSION_SUMMARY = { Runtime: true, Started: true, "Last activity": true, Messages: true, Project: true,
+  "Input tokens": true, "Output tokens": true };
 async function viewWikiPage(kind, id, source) {
   const pg = await fetchWikiPage(kind, id, source);
   if (!pg) return noPage(kind, id, source);
-  // Every item's crumb is its title, never its raw id (a memory's "709"); a session's is its short id, as the session tables
-  // show it, since its title is the whole label (project, first prompt or model and count, date).
   state.pageTitle = pg.kind === "session" ? String(pg.id).slice(0, 8) : pg.title || null;
   const refs = (list, more) => (list.length ? refList(list, list.length + (more || 0)) : null);
   const sections = pg.summary ? pg.sections.filter((s) => !isOrigin(s) && !isSameConfig(s, pg.summary)) : pg.sections;
@@ -215,17 +215,19 @@ async function viewWikiPage(kind, id, source) {
   const secondary = nodeId && nodeId !== pg.title ? h("p", { class: "muted tok h1-sub" }, nodeId) : null; // the internal id, small
   const keep = (m) => !isCommand(m) && !(pg.summary && m.label === "Source") && !(secondary && m.label === "Node id")
     && !(pg.progress && m.label === "Tasks done"); // the progress bar says it
+  const lead = (m) => pg.kind === "session" && Object.hasOwn(SESSION_SUMMARY, m.label);
   return [h("div", { class: pg.kind === "node" ? "page page-wide" : "page" },
-    h("article", { class: "doc" },
-      h1, secondary, progressBlock(pg), summaryBlock(pg.summary), // the breadcrumb names the kind
+    h("article", { class: "doc" }, h1, secondary, progressBlock(pg), summaryBlock(pg.summary),
+      railBlock(t("page.sessionSummary"), pg.kind === "session" ? metaList(pg, lead) : null),
       commandBlock(pg),
-      pg.refresh ? refreshControl(pg.refresh.server) : null, pg.body_md ? h("div", { class: "prose" }, bodyNodes(pg)) : null,
+      pg.refresh ? refreshControl(pg.refresh.server) : null,
+      pg.body_md ? h("div", { class: "prose" }, bodyNodes(pg)) : null,
       ...sections.map(sectionBlock), explainBlock(pg), ...pageExtras(pg)),
-    h("aside", { class: "rail", "aria-label": t("page.details") }, railBlock(t("page.detailsTitle"), metaList(pg, keep)),
+    h("aside", { class: "rail", "aria-label": t("page.details") },
+      railBlock(t("page.detailsTitle"), metaList(pg, (m) => keep(m) && !lead(m))),
       railBlock(t("page.links"), refs(pg.links)), railBlock(t("page.linkedFrom"), refs(pg.backlinks, pg.backlinks_more))))];
 }
 
-// A curated component carries its own Spanish text in `i18n.es`; every other text is the server's English (or the user's own words) run through ts().
 const localized = (obj, field) => {
   const es = I.lang() === "es" && obj && obj.i18n && obj.i18n.es && obj.i18n.es[field];
   return es || ts(obj[field]);

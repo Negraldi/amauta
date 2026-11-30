@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `a66cd32`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `bd587aa`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -87,6 +87,10 @@ architecture, layout and interaction patterns across the full portal. A new them
 | Round 3 confirmation, `df5c860`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 4 / 4 / 4 |
 | Round 4 confirmation, `be124f7`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 3.5 / 5 / 4 |
 | Round 5 confirmation, `a66cd32`, independent samples | 31/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
+| Round 6 confirmation, `bd587aa`, independent samples | 29/40 | 4 / — / — / 3* | 4.5 / 4 / 4 |
+
+*Round 6 used a different visual rubric: hierarchy/composition 4, typography/readability 4, color/cohesion 4,
+responsive/interaction 3 (15/20). Do not treat the differently named axes as a like-for-like trend.
 
 Round 2 confirmed both Today panels in the first viewport at 390, 1024 and 1440 px using a synthetic fixture. The
 technical reviewer found no page overflow in its sample and one Impeccable advisory on a transient popover shadow,
@@ -113,4 +117,10 @@ model cap is explicit, and both Memory return links preserve the store. Phone Gu
 1.186 MB to 0.207 MB. In a separate seven-triplet test the Today paired median differences vs. 0.8.0 were +7 ms
 (process-to-H1) and +3 ms (navigation-to-H1), within the 10% gate on that isolated fixture. Dense task links,
 Undo-preview discard, expensive desktop diagrams and phone Guide focus remained open at the pinned commit.
+
+Round 6 verified the named task arrives 12–13 px below the sticky bar, the Guide control stays visibly focused
+through the SVG swap, and discarding the Undo preview restores Applied and its action without issuing Undo. The
+feature nevertheless labelled blocked as pending; dense Today pushed Resume below the fold. The technical sample
+found a 320 px Memory Quality overflow and a ~600 ms desktop Guide task; mobile still made zero initial Mermaid
+requests. Matched Today medians grew 2.2% (spawn) and 1.2% (navigation) vs. `a66cd32` on the same synthetic fixture.
 The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.

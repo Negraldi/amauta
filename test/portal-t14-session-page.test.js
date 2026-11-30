@@ -28,6 +28,9 @@ test('in Spanish the session details are in Spanish and every count is grouped',
   for (const label of ['Inicio', 'Última actividad', 'Mensajes', 'Modelos']) assert.ok(dts.includes(label), dts.join(' | '));
   assert.match(v.textContent, /claude-opus-5-5 \(1\.777\)/);
   assert.match(v.textContent, /1\.446 llamadas/);
+  const ordered = tree(v);
+  assert.ok(ordered.findIndex((e) => e.tagName === 'dt' && e.textContent === 'Inicio') <
+    ordered.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Herramientas'));
   assert.match(tree(v).find((e) => e.tagName === 'h1').textContent, /12\.528/);
 });
 

@@ -89,7 +89,7 @@ async function viewLint() {
   const scope = tn("lint.intro", sc.memories, { n: fmt(sc.memories), capped: sc.capped ? t("lint.capped") : "" });
   for (const c of l.categories) c.head = h("h2", { tabindex: -1 }, lintHeading(c)); // the index moves focus here
   const goTo = (c) => { const b = h("button", { type: "button" }, lintHeading(c)); b.addEventListener("click", () => { c.head.focus(); c.head.scrollIntoView?.(); }); return b; };
-  const index = h("nav", { class: "segmented segmented-wrap", "aria-label": t("lint.sections") }, l.categories.map(goTo));
+  const index = h("nav", { class: "segmented segmented-wrap lint-index", "aria-label": t("lint.sections") }, l.categories.map(goTo));
   return [pageHead(t("lint.title"), `${t("lint.prompts")} ${scope}`), index, h("div", { class: "page" }, h("article", { class: "doc" },
     l.categories.map(lintCategory)))];
 }

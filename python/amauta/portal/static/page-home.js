@@ -117,13 +117,18 @@ function blockedAlerts(f) {
   const rows = f.blocked.map((b) => warnItem(t("focus.blocked"), " ", focusTaskLink(b),
     h("span", { class: "muted" }, ` · ${b.feature_title} (${b.project})`)));
   const more = f.blocked_total - f.blocked.length;
-  return more > 0 ? [...rows, h("li", { class: "muted" }, tn("focus.blockedMore", more, { n: fmt(more) }))] : rows;
+  return { rows, more };
 }
 function attentionPanel(f, pipes, comps) {
-  const items = [...harnessAlerts(comps), ...pipelineAlerts(pipes), ...blockedAlerts(f)];
+  const blocked = blockedAlerts(f), items = [...harnessAlerts(comps), ...pipelineAlerts(pipes), ...blocked.rows];
   const clear = h("p", { class: "focus-clear" }, h("span", { "aria-hidden": "true" }, "✓ "), t("focus.clear"));
+  const list = (rows) => h("ul", { class: "focus-list" }, rows);
+  const first = 2, rest = items.slice(first);
+  const more = blocked.more > 0 ? h("p", { class: "muted" }, tn("focus.blockedMore", blocked.more, { n: fmt(blocked.more) })) : null;
+  const extra = rest.length ? h("details", { class: "focus-extra" }, h("summary", null,
+    tn("focus.moreAlerts", rest.length, { n: fmt(rest.length) })), list(rest), more) : more;
   return h("section", { class: "focus-panel focus-attention", "aria-labelledby": "focus-attention" },
-    h("h2", { id: "focus-attention" }, t("focus.attention")), items.length ? h("ul", { class: "focus-list" }, items) : clear);
+    h("h2", { id: "focus-attention" }, t("focus.attention")), items.length ? list(items.slice(0, first)) : clear, extra);
 }
 function resumeItem(r) {
   const n = r.next;

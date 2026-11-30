@@ -183,7 +183,7 @@ function showFlow(box, entry, src, caption, source, focus) {
   if (focus && next.focus) next.focus();
   if (entry.wantDiagram) return drawMermaid(source, entry.target);
 }
-// Guide text is useful immediately on phones; don't download or measure Mermaid unless requested.
+// Guide text is useful immediately; Mermaid runs only when the reader opens a diagram.
 function textFirstDiagram(src, caption) {
   const body = h("div", { class: "outline" }, diagramText(src, caption));
   const toggle = h("button", { type: "button", class: "link" }, t("diagram.showDiagram"));
@@ -241,7 +241,7 @@ function watchLayouts() {
 // onDrawn(box), when given, runs after every layout draw (the first one and each relayout).
 function adaptiveDiagram(src, caption, onDrawn, textFirst = false) {
   const label = caption || t("diagram.label");
-  if (textFirst && globalThis.matchMedia?.("(width < 35rem)").matches) return textFirstDiagram(src, label);
+  if (textFirst) return textFirstDiagram(src, label);
   const box = h("div", { class: "diagram scroll", role: "img", "aria-label": label }, h("p", { class: "muted" }, t("common.rendering")));
   const entry = { box, source: src, drawn: false, steps: false, target: null };
   entry.redraw = () => { if (!entry.steps) drawMermaid(entry.source, entry.target || box); };
