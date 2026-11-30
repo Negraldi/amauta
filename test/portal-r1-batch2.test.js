@@ -55,6 +55,6 @@ test('Today\'s clock names what it measures', async () => {
 });
 
 test('the settings Preview bar sticks to the bottom of the window; an outline heading is h3', () => {
-  assert.match(pages, /\.settings \.actions\.preview-bar \{[^}]*position: sticky;[^}]*bottom: 0;/);
+  assert.match(pages, /\.settings \.actions\.preview-bar \{[^}]*position: sticky;[^}]*bottom: 0;[^}]*z-index: var\(--z-dropdown\)/);
   assert.match(layout, /h\("h3", null, outlineText\(g\.title\)\)/);
 });

@@ -28,7 +28,7 @@
 .settings .option-help { grid-column: 1 / -1; margin: 0; }
 .settings .actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s3) 0; }
 /* The Preview button stays in reach however long the form is (0.8.1). */
-.settings .actions.preview-bar { position: sticky; bottom: 0; z-index: var(--z-sticky); margin: 0; padding: var(--s3) 0;
+.settings .actions.preview-bar { position: sticky; bottom: 0; z-index: var(--z-dropdown); margin: 0; padding: var(--s3) 0;
   background: var(--bg); border-top: 1px solid var(--line); }
 .settings .plain-list { list-style: none; margin: 0 0 var(--s3); padding: 0; }
 .settings .plain-list li { padding: var(--s1) 0; }

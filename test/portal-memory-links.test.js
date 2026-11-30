@@ -64,6 +64,20 @@ test('Engram rows link with their source, and the wiki page asks for that source
   assert.ok(anchors(view(e2)).some((a) => a.getAttribute('href') === '#/memory/9?source=engram'));
 });
 
+test('returning from an unavailable Engram store focuses the memory list and returns to its top', async () => {
+  const env = await boot('#/memory?source=engram', { '/api/memories': (_, url) =>
+    String(url).includes('source=engram') ? { available: false, reason: 'missing' } : OWN });
+  const main = view(env);
+  main.focused = false;
+  let scroll;
+  env.window.scrollTo = (...point) => { scroll = point; };
+  env.location.hash = anchors(main).find((a) => a.textContent === 'Back to Memory').attrs.href;
+  env.listeners.hashchange(); await tick();
+  assert.equal(main.focused, true);
+  assert.deepEqual(scroll, [0, 0]);
+  assert.ok(anchors(main).some((a) => a.textContent === XSS));
+});
+
 test('file memories link to the memfile wiki page and that page renders the file as prose', async () => {
   const env = await boot('#/memfile'); // file memories have their own tab (T4)
   const row = anchors(view(env)).find((a) => a.textContent === 'note.md');

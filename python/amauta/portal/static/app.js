@@ -318,7 +318,7 @@ let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
   const route = state.route;
-  const key = `${route.kind}/${route.id}/${route.source || ""}/${route.query?.task || ""}`;
+  const key = `${route.kind}/${route.id}/${route.source || route.query?.source || ""}/${route.query?.task || ""}`;
   const changed = state.shown !== key;
   renderNav(route);
   if (!onAppearance(route)) { state.preview = null; state.themeDraft = null; applyTheme(); } // leaving the editor ends its preview
@@ -341,7 +341,7 @@ async function render() {
     const kinded = name === "amauta" || (route.kind === "project" && route.id);
     if (name) document.title = `${kinded ? `${kindLabel(route.kind)} ${name}` : name} - amauta`;
     state.shown = key;
-    if (changed && !jumpToTask(route)) $("view").focus?.({ preventScroll: true });
+    if (changed) focusRoute(route);
   } catch (err) {
     if (seq !== renderSeq) return;
     const failed = errorPage(route, err); // names the page, keeps its tabs
