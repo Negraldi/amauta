@@ -106,9 +106,6 @@
   "python/amauta/portal/static/page-memory.js": {
    "long": 5
   },
-  "python/amauta/portal/static/page-pipelines.js": {
-   "long": 1
-  },
   "python/amauta/portal/static/page-settings.js": {
    "long": 23,
    "fn": 130

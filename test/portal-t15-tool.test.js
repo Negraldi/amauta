@@ -58,10 +58,10 @@ async function tools(runtime) {
 test('D6: an empty Tools page under the Codex filter says no Codex tool calls were found in the range', async () => {
   const text = await tools('codex');
   assert.match(text, /No tool calls were found in Codex sessions in this range/);
-  assert.doesNotMatch(text, /Nothing recorded in this range/);
+  assert.doesNotMatch(text, /Nothing recorded in the last/);
 });
 
-test('D6: other runtimes keep the plain empty state', async () => {
-  assert.match(await tools('claude'), /Nothing recorded in this range/);
-  assert.match(await tools(''), /Nothing recorded in this range/);
+test('D6: other runtimes keep the plain empty state (0.8.1: it names the range and offers a wider one)', async () => {
+  assert.match(await tools('claude'), /Nothing recorded in the last 30 days\..*Last 90 days/);
+  assert.match(await tools(''), /Nothing recorded in the last 30 days\./);
 });

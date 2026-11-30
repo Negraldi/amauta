@@ -90,23 +90,37 @@ function costPanel(c) {
     h("p", null, t("cost.total"), " ", h("strong", null, R.fmtDecimal(c.total || 0, 2))));
 }
 
+// Telemetry is counted over all time, whatever the filters say: it closes the page, labelled, never under the scoped figures.
+const eventsLine = (o) => h("p", { class: o.dropped_events ? "muted warn" : "muted" }, o.dropped_events ? "\u25b2 " : "",
+  tn("usage.eventsLine", o.events, { n: fmt(o.events), dropped: o.dropped_events ? t("usage.dropped", { n: fmt(o.dropped_events) })
+    : t("usage.droppedNone") }));
+// An empty range says so once and offers the wider ranges; choosing one changes the Range filter and the page redraws.
+const WIDER = [["90", "range.last90"], ["3650", "range.all"]];
+function rangeEmpty() {
+  const days = Number($("days").value) || 30;
+  const choose = (d) => () => { $("days").value = d; syncFilterFold(); rerender(); };
+  const wider = WIDER.filter(([d]) => Number(d) > days).map(([d, k]) => h("button", { type: "button", onclick: choose(d) }, t(k)));
+  return h("div", { class: "range-empty" }, h("p", null, days >= 3650 ? t("range.nothingEver") : t("range.nothingDays", { n: fmt(days) })),
+    wider.length ? h("p", { class: "controls" }, wider) : null);
+}
+
 async function viewOverview() {
   const [o, c] = await Promise.all([api("overview", filters()), api("costs", filters())]);
   if (!o.available) return [panel(t("nav.usage"), empty(t("usage.nodata.refresh")))];
   dataAsOf([o.totals.latest]);
+  const nothing = !o.daily.length && !(o.models || []).length && !(o.runtimes || []).length;
+  if (nothing) return [rangeEmpty(), eventsLine(o)]; // one explanation, not three empty sections
   sortOnce("sessday", "day"); // a daily table opens newest day first, until a header is clicked
   const runtimeCols = [{ key: "runtime", label: t("col.runtime"), render: runtimeBadge }, { key: "sessions", label: t("nav.session"), num: true },
     { key: "messages", label: t("col.messages"), num: true }, ...KINDS.map(([k, l]) => ({ key: k, label: t(l), num: true }))];
   return [
     h("p", { class: "lead" }, usageSentence(o.totals, o.cache_hit_ratio, c)),
-    h("p", { class: o.dropped_events ? "muted warn" : "muted" }, tn("usage.eventsLine", o.events, { n: fmt(o.events),
-      dropped: o.dropped_events ? t("usage.dropped", { n: fmt(o.dropped_events) }) : t("usage.droppedNone") })),
     panel(t("usage.tokensPerDay"), usageChart(o.daily)),
     panel(t("usage.sessionsPerDay"), o.daily.length ? table("sessday", [{ key: "day", label: t("col.day") },
       { key: "sessions", label: t("nav.session"), num: true }, { key: "messages", label: t("col.messages"), num: true }], o.daily) : empty(t("usage.noSessionsRange"))),
     panel(t("usage.modelSplit"), ...modelPanel(o.models)),
     o.runtimes && o.runtimes.length > 1 ? panel(t("usage.byRuntime"), table("runtimes", runtimeCols, o.runtimes)) : null,
-    costPanel(c),
+    costPanel(c), eventsLine(o),
   ].filter(Boolean);
 }
 
@@ -126,11 +140,11 @@ async function viewTools(route) {
   const count = (s) => fmt(tl[R.SEGMENTS[s]].length);
   const item = ([s, l]) => h("a", { href: R.segmentHash(s), "aria-current": s === seg ? "true" : false },
     t("usage.segUsed", { label: l, n: count(s) })); // used in the range: not the Catalog's or the Overview's skill count
-  const none = t(filters().runtime === "codex" ? "usage.noCodexTools" : "usage.nothingRange"); // Codex has its own empty state
+  const none = filters().runtime === "codex" ? empty(t("usage.noCodexTools")) : rangeEmpty(); // Codex has its own empty state
   return [
     h("nav", { class: "segmented segmented-wrap", "aria-label": t("usage.segments") }, kinds.map(item)),
     field === "tools" ? h("p", { class: "muted" }, t("usage.toolsNote")) : null,
-    panel(null, tl[field].length ? table("usage-" + field, cols, tl[field]) : empty(none)),
+    panel(null, tl[field].length ? table("usage-" + field, cols, tl[field]) : none),
   ];
 }
 
@@ -140,7 +154,7 @@ async function viewSessions() {
   if (!s.available) return [empty(t("usage.nodata"))];
   dataAsOf(s.sessions.map((x) => x.last_ts));
   sortOnce("sessions", "last_ts"); // newest first, like a project's Sessions tab
-  return [s.sessions.length ? table("sessions", sessionColumns(), s.sessions) : empty(t("usage.noSessionsRange"))];
+  return [s.sessions.length ? table("sessions", sessionColumns(), s.sessions) : rangeEmpty()];
 }
 
 // Event handlers run outside render()'s try/catch: show the failure where the result would have gone.
