@@ -81,6 +81,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - **Release hold:** Firefox/Orca queued two stale reason/remedy copies on the baseline and **zero on the candidate in all 12 matched cases per pin**. Correct Spanish text and AX naming did not produce speech. Checking **12/14 → 0/14**; discard **2/2 → 0/2**. Retry stayed reachable, and search failures still queued once. Do not infer release readiness from geometry or the naming fix.
 - Full suite: 1,362 Node passed; 1,109 Python run, two skipped. No hosted platform gates or new global ratings.
 
+## Cycle 38 outcome (`ca60a39` vs `6cfd31b`)
+
+- Usage Clear focus held **50/50**. Visible adjacent navigation improved **46/50 → 50/50**, including **0/4 → 4/4** with native Shift+Tab first. The native Project label remained behind the toolbar, and the closed Spanish option truncated even in independently staged label-visible runs. Widening the date still landed on `MAIN`. Whole first-fold engine confirmation copy improved **9/12 → 12/12** (native **1/4 → 4/4**); no real npm use.
+- **Release hold:** zero to two complete stale announcements in **26/26** Firefox/Orca pairs, with none exactly once. The focused group expanded the notice text and the dedicated alert repeated it. Localized retry/focus held **26/26**. Progress and discard partially recovered; **17/24** natural progress messages queued after the outcome. Full and local-only search failure controls held **6/6 each**.
+- Full suite: 1,362 Node passed; 1,109 Python run, two skipped. No fresh global ratings, other AT, very short viewport or final hosted CI results.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
