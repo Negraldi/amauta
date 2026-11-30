@@ -49,7 +49,7 @@ test('changing the phone sort select restores focus to the replacement select', 
 test('the memory list is not inside a live region; the palette results announce their state', () => {
   assert.doesNotMatch(memo, /const mine = h\("div", \{ "aria-live"/);
   assert.match(html, /<p id="palette-status" class="visually-hidden" role="status"><\/p>/);
-  assert.match(html, /<p id="palette-error"[^>]*role="alert"[^>]*><\/p>\s*<div id="palette-results"/);
+  assert.match(html, /<p id="palette-error"[^>]*role="alert"[^>]*aria-live="assertive"[^>]*><\/p>\s*<div id="palette-results"/);
 });
 
 test('links inside a Needs attention item get the 24px target padding; phones raise the target to 44px', () => {

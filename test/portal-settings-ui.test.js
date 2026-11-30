@@ -139,6 +139,19 @@ test('Apply needs a second, explicit confirmation, then posts the one-time token
   assert.ok(button(env, 'Undo this change'));
 });
 
+test('confirmed Apply waits for the refreshed form before focusing the result', async () => {
+  let refresh, reads = 0;
+  const { env } = await boot({ '/api/settings': () => ++reads === 1 ? SETTINGS : new Promise((resolve) => { refresh = resolve; }) });
+  choose(env, 'set-persona', 'neutral');
+  button(env, 'Preview changes').click(); await tick();
+  button(env, 'Apply changes').click(); await tick();
+  button(env, 'Yes, apply now').click(); await tick();
+  const applied = () => tree(view(env)).find((e) => e.tagName === 'h2' && e.textContent === 'Applied.');
+  assert.ok(!applied()?.focused, 'rebuilding the form would detach freshly focused content');
+  refresh(SETTINGS); await tick();
+  assert.equal(applied().focused, true);
+});
+
 test('Undo previews what reverting changes, asks for confirmation, then posts the undo token', async () => {
   const { env, posts } = await boot();
   choose(env, 'set-persona', 'neutral');

@@ -124,7 +124,7 @@ test('F8: a failed search keeps the page results and adds a translated note', as
     for (const fn of input.listeners.input ?? []) fn({ target: input });
     await tick(400);
     const results = env.document.getElementById('palette-results');
-    assert.match(results.textContent, want);
+    assert.match(env.document.getElementById('palette-error').textContent, want);
     assert.ok(tree(results).some((e) => /pal-item/.test(e.className ?? '') && /^us/i.test(e.textContent)), 'the local Usage page is still listed');
     assert.doesNotMatch(results.textContent, /Failed to fetch/);
   }

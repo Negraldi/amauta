@@ -66,6 +66,7 @@ const settingsLanding = { class: "settings-landing", tabindex: -1 };
 const settingsHeading = (key) => h("h2", settingsLanding, t(key));
 function showSettingsOutput(out, result, target) {
   out.replaceChildren(result);
+  if (target.isConnected === false) return;
   target.focus({ preventScroll: true });
   target.scrollIntoView?.({ block: "start" });
 }
@@ -227,7 +228,7 @@ async function preferencesTab() {
       d.impeccable && d.impeccable.engine === "failed" ? h("p", { class: "warn" }, "▲ " + t("set.engineFailed", { detail: d.impeccable.detail || t("set.npmFailed") })) : null,
       h("div", { class: "actions" }, undo));
     if (undo) undo.addEventListener("click", () => runUndoPreview(restoreResult(out, result, undo)));
-    showSettingsOutput(out, result, title); await reload();
+    await reload(); showSettingsOutput(out, result, title);
   }
   async function runUndoPreview(restore) {
     busy("set.checkingUndo");
@@ -247,9 +248,9 @@ async function preferencesTab() {
     const res = await settingsPost("undo", { apply_token: plan.apply_token, confirm: true });
     if (!res.ok) return fail(res, () => runUndoPreview(restore));
     const d = res.data;
-    const title = settingsHeading("set.undone");
+    const title = settingsHeading("set.undone"); await reload();
     showSettingsOutput(out, h("section", { class: "panel", role: "status" }, title, writtenNote(d),
-      backupNote(d), ...codexDone(d.codex), h("p", { class: "muted" }, t("set.undoneNote"))), title); await reload();
+      backupNote(d), ...codexDone(d.codex), h("p", { class: "muted" }, t("set.undoneNote"))), title);
   }
   async function reload() {
     try { info = await api("settings"); buildForm(); } catch (_) { /* the page keeps what it shows */ }
