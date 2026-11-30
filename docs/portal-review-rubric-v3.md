@@ -45,6 +45,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - Settings focus/hit geometry held **28/28** on each ref. Complete outline paint improved **25/28 → 28/28**; three readings at 390 px shared one clipped confirmation row. Negative guards held **20/20**. Full suite: 1,359 Node passed; 1,108 Python run, two skipped. No fresh whole-portal scores or performance timings.
 - **Release hold:** a pre-existing missing managed Codex link at the correct default target was silently recreated by both refs and remained after Undo. The candidate also showed that omission at the correct custom target. Correct target selection is not the same as complete write disclosure. Other workflows, wider native AT and final hosted CI were not rerun.
 
+## Cycle 32 outcome (`8030541` vs `3721b73`)
+
+- Matched missing-link browser fixtures: full path disclosure **0/8 → 8/8**; warning that repairs stay after Undo **0/8 → 8/8**. No preview writes or undeclared payload in the matched candidate repair cases. The expanded path was readable and the link stayed at the registered destination.
+- Module disable exposed a different hold. Preview covered **22/177 → 46/177** removals and held **2/3** rewritten files; it omitted 131 shared-store deletions and the Codex config rewrite. Module enable covered all **180** unique payload changes in the candidate, but counted shared writes twice across runtime lists. Post-preview filesystem drift was accepted on both pins; registered-target staleness was still refused.
+- New focus regression in the wrapped Codex summary at native 320 px / 200%: full paint **6/6 → 0/6**, with text and hit geometry still intact. Full suite: 1,359 Node passed; 1,108 Python run, two skipped. Neither review recalculated global scores or cleared final platform gates.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
