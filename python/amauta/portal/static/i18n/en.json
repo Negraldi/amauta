@@ -989,6 +989,8 @@
  "rel.edge.semantically_similar_to": "similar in meaning to",
  "rel.edge.conceptually_related_to": "conceptually related to",
  "model.synthetic": "No model call (written by Claude Code itself)",
+ "model.omitted.one": "({n} more model not shown)",
+ "model.omitted.other": "({n} more models not shown)",
  "usage.shareNote": "Share of all tokens, cache included: the tokens of each model over the tokens of every model in this range.",
  "pipemode.process": "Process",
  "pipemode.preview": "Preview",

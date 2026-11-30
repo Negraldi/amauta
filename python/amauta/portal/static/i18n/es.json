@@ -989,6 +989,8 @@
  "rel.edge.semantically_similar_to": "similar en significado a",
  "rel.edge.conceptually_related_to": "relacionado conceptualmente con",
  "model.synthetic": "Sin llamada a un modelo (escrito por Claude Code)",
+ "model.omitted.one": "({n} modelo más no se muestra)",
+ "model.omitted.other": "({n} modelos más no se muestran)",
  "usage.shareNote": "Participación sobre todos los tokens, caché incluida: los tokens de cada modelo entre los de todos los modelos del intervalo.",
  "pipemode.process": "Proceso",
  "pipemode.preview": "Vista previa",

@@ -174,6 +174,10 @@ function metaList(pg, keep) {
     const dt = h("dt", null, `meta.${m.label}` in I.dict.en ? t(`meta.${m.label}`) : ts(m.label)); // SKILL.md keys get labels
     if (m.kind) return [dt, h("dd", null, link(m.kind, v, v))]; // a value that names a page (a session's project)
     if (R.isPathLike(v)) return [dt, h("dd", null, pathNode(v))];
+    if (m.label === "Models" && pg.models_omitted > 0) {
+      const n = pg.models_omitted;
+      return [dt, h("dd", null, v, " ", h("span", { class: "muted" }, tn("model.omitted", n, { n: fmt(n) })))];
+    }
     return [dt, String(v).includes("|") ? h("dd", null, breakAfterBars(v)) : h("dd", { class: R.isLongToken(v) ? "tok" : false }, v)];
   }));
 }

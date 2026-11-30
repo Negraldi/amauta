@@ -230,9 +230,12 @@ def session_page(portal, ident, q):
         cwd = sesswhere.cwd(portal, ident)
         runtime = conn.execute(f"SELECT max({'u.runtime' if 'runtime' in columns(conn, 'usage_messages') else repr('claude')}) FROM usage_messages u WHERE u.session_id = ?", (ident,)).fetchone()[0]
         pg = _blank("session", ident, wikisess.label(portal, ident, t["project"], t["model"], t["messages"], t["first_ts"]))
-        models = conn.execute("SELECT coalesce(u.model, 'unknown') model, count(*) n FROM usage_messages u WHERE u.session_id = ? GROUP BY model ORDER BY n DESC, model LIMIT 10", (ident,)).fetchall()
+        models = conn.execute(
+            "SELECT coalesce(u.model, 'unknown') AS name, count(*) AS n, count(*) OVER () AS total "
+            "FROM usage_messages u WHERE u.session_id = ? GROUP BY name ORDER BY n DESC, name LIMIT 10", (ident,)).fetchall()
+        pg["models_omitted"] = models[0]["total"] - len(models) if models else 0
         pg["meta"] = _meta(("Runtime", RUNTIME_NAMES.get(runtime, runtime)), ("Project", sessname.project_of(portal, cwd, t["project"])), ("Repository", getattr(sessname.repo_root(portal, cwd), "name", None)), ("Working directory", cwd),
-                           ("Started", t["first_ts"]), ("Last activity", t["last_ts"]), ("Messages", t["messages"]), ("Models", ", ".join(f"{r['model']} ({r['n']})" for r in models)),
+                           ("Started", t["first_ts"]), ("Last activity", t["last_ts"]), ("Messages", t["messages"]), ("Models", ", ".join(f"{r['name']} ({r['n']})" for r in models)),
                            ("Input tokens", t["input"]), ("Output tokens", t["output"]), ("Cache read tokens", t["cache_read"]), ("Cache write tokens", t["cache_write"]))
         known = {r.name for r in portal.repos()}  # the project value opens its page only when the portal has that project
         pg["meta"] = [{**m, "kind": "project"} if m["label"] == "Project" and m["value"] in known else m for m in pg["meta"]]

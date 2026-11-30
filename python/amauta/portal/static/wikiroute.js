@@ -80,9 +80,7 @@
     return [...PROJECT_BASE, { text: r.id }]; // whatever its tab: the tab bar names the tab
   }
 
-  // The trail from the group to the page: [{key | text, hash?}]. List pages stop at their hub, never naming the open tab
-  // (the tab bar does); item pages go through the list that shows them (a tab), then the item. Project pages and items
-  // of a project (features) go through the project hub (Work / Projects / <project> / <item>).
+  // Breadcrumbs stop at the hub for lists; detail routes include their list and any owning project.
   function crumbs(route) {
     const r = route || {}, item = itemOf(r.kind);
     if (!item || r.kind === "unknown") return [];
@@ -93,7 +91,9 @@
     const out = item.group.foot ? [] : [{ key: item.group.key }];
     if (!r.id) return [...out, { key: item.key, hash: item.hash }];
     const list = listOf(r.kind), tabbed = (item.tabs || []).find((t) => t.kind === list.kind);
-    const listHash = list.kind === item.kind && !list.query ? item.hash : routeHash({ kind: list.kind, id: "", query: list.query });
+    const source = r.kind === "memory" ? r.source : null;
+    const listHash = list.kind === item.kind && !list.query && !source ? item.hash
+      : routeHash({ kind: list.kind, id: "", query: list.query, source });
     // An item under a tab of its hub goes hub, tab, item: the hub is the entry the sidebar highlights (T15 A14).
     const trail = tabbed && tabbed.key !== item.key ? [{ key: item.key, hash: item.hash }, { key: tabbed.key, hash: listHash }]
       : [{ key: item.key, hash: listHash }];

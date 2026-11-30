@@ -28,6 +28,12 @@ class MainModelTest(MixedModelBase):
         models = self.meta(self.page("session", "s20"))["Models"]
         self.assertTrue(models.startswith("claude-opus-5-5 (3)"), models)
 
+    def test_session_detail_reports_how_many_models_are_outside_the_display_limit(self):
+        self.mixed_session(counts=tuple((f"model-{i:02}", 1) for i in range(12)))
+        page = self.page("session", "s20")
+        self.assertEqual(page["models_omitted"], 2)
+        self.assertEqual(len(self.meta(page)["Models"].split(", ")), 10)
+
     def test_a_label_without_a_prompt_names_the_main_model(self):
         self.mixed_session()
         self.assertIn("claude-opus-5-5, 4 messages", self.page("session", "s20")["title"])

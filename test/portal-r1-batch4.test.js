@@ -19,7 +19,9 @@ test('a missing memory offers an explicit recovery link to the memory list', asy
   for (const source of ['', '?source=engram']) {
     const env = await boot(`#/memory/missing${source}`);
     assert.match(view(env).textContent, source ? /not found in Engram/ : /not found in amauta memory/);
-    assert.ok(tree(view(env)).some((e) => e.tagName === 'a' && e.attrs.href === `#/memory${source}`));
+    const returns = tree(view(env)).filter((e) => e.tagName === 'a' && /^#\/memory(?:\?|$)/.test(e.attrs.href));
+    assert.equal(returns.length, 2, 'breadcrumb and explicit recovery');
+    assert.ok(returns.every((e) => e.attrs.href === `#/memory${source}`));
     assert.doesNotMatch(view(env).textContent, /\[\[topic\]\]/);
   }
 });
