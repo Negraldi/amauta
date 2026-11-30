@@ -144,8 +144,8 @@ const NO_FOCUS = { resume: [], resume_total: 0, blocked: [], blocked_total: 0 };
 const focusBlock = (f, pipes, comps) => h("div", { class: "focus" }, attentionPanel(f || NO_FOCUS, pipes, comps),
   resumePanel(f || NO_FOCUS));
 
-// The rail comes first in the DOM: one column under 72rem shows spending before the long feed; wide screens put it on the
-// right (style.css .page.home). The focus sits above both.
+// The focus answers the quick check first; then the feed and the rail in reading and tab order (feed first, rail on the right
+// when wide, under the feed in one column).
 async function viewHome() {
   const [hm, loaded, parts] = await Promise.all([api("wiki/home"), loadPipelines(), STATUS_PARTS()]); // all five requests start together
   const pipes = await pipelinesRail(loaded);
@@ -155,8 +155,8 @@ async function viewHome() {
   const asOf = newest ? h("p", { class: "muted data-at" }, t("data.asOf", { at: R.fmtDateTime(newest) })) : null;
   const head = h("header", { class: "page-head" }, h("h1", null, t("home.title")), status, asOf);
   return [head, focusBlock(hm.focus, loaded, (await parts)[1]), h("div", { class: "page home" },
+    h("article", { class: "doc" }, h("h2", null, t("home.recent")), activityBlock(hm.activity, hm.activity_cut)),
     h("aside", { class: "rail", "aria-label": t("home.railLabel") }, railBlock(t("nav.pipelines"), pipes),
-      railBlock(t("nav.spending"), spendingBlock(hm.spending)), railBlock(t("home.skillImpact"), impactRankBlock(hm.impact))),
-    h("article", { class: "doc" }, h("h2", null, t("home.recent")), activityBlock(hm.activity, hm.activity_cut)))];
+      railBlock(t("nav.spending"), spendingBlock(hm.spending)), railBlock(t("home.skillImpact"), impactRankBlock(hm.impact))))];
 }
 // Lint: candidates worth a second look, counted per check and linked to their pages. Wording is "review", never a verdict.

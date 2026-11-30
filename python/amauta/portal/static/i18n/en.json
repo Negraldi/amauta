@@ -1027,5 +1027,8 @@
  "range.last90": "Last 90 days",
  "range.all": "All time",
  "range.nothingDays": "Nothing recorded in the last {n} days.",
- "range.nothingEver": "Nothing recorded yet. Usage appears after sessions run with amauta installed; Refresh imports the newest."
+ "range.nothingEver": "Nothing recorded yet. Usage appears after sessions run with amauta installed; Refresh imports the newest.",
+ "lead.session": "Every session in the chosen range, newest first; open one for its skills, tools, tokens and memories.",
+ "lead.tool": "Which skills, tools, MCP servers and subagents the sessions used in the chosen range, and how often.",
+ "lead.node": "Explore each project's code graph: find a file, function or concept and follow what it links to."
 }

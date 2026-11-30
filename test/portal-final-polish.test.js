@@ -40,14 +40,14 @@ const byId = (env, id) => env.document.getElementById(id);
 const day = (d) => ({ day: d, items: [{ kind: 'memory', id: d, title: `m ${d}`, ts: `${d}T10:00:00Z`, what: 'memory saved' }] });
 const HOME = { activity: ['2026-11-08', '2026-11-07', '2026-11-06', '2026-11-05', '2026-11-04', '2026-11-03', '2026-11-02', '2026-11-01'].map(day),
   spending: { available: false }, impact: null, health: { installed: false } };
-test('1: Home has its head first, then the rail before the feed in the DOM; wide screens place the rail on the right', async () => {
+test('1: Home has its head first, then the focus, then the feed before the rail in the DOM (0.8.1 tab order); wide screens place the rail on the right', async () => {
   const { env } = await boot('#/', { '/api/wiki/home': HOME });
   const top = view(env).children.filter((e) => !/crumbs/.test(cls(e)));
   assert.equal(cls(top[0]), 'page-head');
   assert.equal(top[0].children[0].tagName, 'h1');
   const page = top.find((e) => /\bhome\b/.test(cls(e)));
   assert.ok(page, 'a .page.home grid');
-  assert.deepEqual(page.children.map((e) => e.tagName), ['aside', 'article']);
+  assert.deepEqual(page.children.map((e) => e.tagName), ['article', 'aside']);
   assert.match(css, /\.page\.home > \.rail \{[^}]*grid-column: 2;[^}]*grid-row: 1;/);
   const collapsed = /@media \(width < 72rem\) \{([\s\S]*?)\n\}/.exec(css)[1];
   assert.match(collapsed, /\.page\.home > \.rail, \.page\.home > \.doc \{[^}]*grid-column: auto;[^}]*grid-row: auto;/);

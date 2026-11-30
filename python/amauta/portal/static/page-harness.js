@@ -89,7 +89,7 @@ function graphStats(r) {
 }
 
 function graphRepo(r) {
-  if (!r.available) return { ready: null, el: h("div", null, h("h3", null, r.name), empty(r.reason ? codeSpans(ts(r.reason)) : t("graph.notAvailable"))) };
+  if (!r.available) return { ready: null, el: h("div", null, h("h2", null, r.name), empty(r.reason ? codeSpans(ts(r.reason)) : t("graph.notAvailable"))) };
   const q = h("input", { type: "search", placeholder: t("graph.searchNodes"), "aria-label": t("graph.searchNodesLabel") });
   const list = h("div", null);
   const near = neighborsPanel(r), show = near.show;
@@ -108,7 +108,7 @@ function graphRepo(r) {
   });
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
   const ready = load();
-  return { ready, el: h("div", null, h("h3", null, r.name), h("p", { class: "muted" }, graphStats(r)),
+  return { ready, el: h("div", null, h("h2", null, r.name), h("p", { class: "muted" }, graphStats(r)),
     h("p", { class: "muted" }, semanticLine(r)),
     h("div", { class: "controls" }, q, h("button", { type: "button", onclick: load }, t("graph.searchGraph")), ...filters.el), list, near.el) };
 }

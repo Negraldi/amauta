@@ -234,7 +234,8 @@ async function renderRoute(route) {
   if (id && WIKI_KINDS.includes(kind)) return viewWikiPage(kind, id, route.source);
   const out = await VIEWS()[kind](route); // a view that needs the item (the guide's page) or its ?seg= reads it from the route
   const tabs = tabBar(route);
-  const head = pageHead(t(PAGE_TITLES[kind] ?? `nav.${kind}`)); // the Activity filter bar itself says the range, project and runtime
+  const lead = PAGE_LEADS[kind] ? t(PAGE_LEADS[kind]) : null; // the Activity filter bar itself says the range, project and runtime
+  const head = pageHead(t(PAGE_TITLES[kind] ?? `nav.${kind}`), lead);
   const page = out.some(hasTitle) ? out : [head, ...out];
   if (!tabs) return page;
   // One page-head pattern: title (with its lead), then the tabs, then the content.
@@ -244,6 +245,8 @@ async function renderRoute(route) {
 }
 // Every page opens with exactly one title (impeccable critique, plan N12b); views that build their own h1 keep it.
 const PAGE_TITLES = { harness: "nav.harnessPage", tool: "nav.toolsSkills", mcp: "nav.toolsSkills", component: "nav.catalog" };
+// The one-sentence lead under a title the view does not build itself (0.8.1: no list page opens without one).
+const PAGE_LEADS = { session: "lead.session", tool: "lead.tool", mcp: "lead.tool", node: "lead.node" };
 const isH1 = (n) => String(n.tagName).toLowerCase() === "h1";
 const hasTitle = (n) => Boolean(n && n.tagName) && (isH1(n) || Array.from(n.children || []).some(hasTitle));
 // The first h1 of the rendered page: the browser tab title follows it.
@@ -281,7 +284,7 @@ function tabBar(route) {
 // The breadcrumb above the page title: group, hub (or tab), item; the last crumb is the current page. Text nodes only.
 function crumbBar(route) {
   const full = R.crumbs(route), end = full.length - 1;
-  if (!full.length) return null;
+  if (!full.length || route.kind === "home") return null; // Today is the top: a crumb would repeat its title
   const name = (c, i) => (c.key ? t(c.key) : i === end && state.pageTitle ? state.pageTitle : c.text); // an item says its own title
   const labels = full.map(name);
   const trail = full.filter((c, i) => i === end || labels[i] !== labels[i + 1]); // a group named like its only page is said once

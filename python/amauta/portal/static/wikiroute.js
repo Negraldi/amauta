@@ -19,7 +19,7 @@
     { id: "knowledge", key: "nav.group.knowledge", items: [{ hub: "memory", kind: "memory", hash: "#/memory", key: "nav.memory",
       tabs: [tab("memory", "nav.memory"), tab("memfile", "nav.memfile"), tab("lint", "nav.lint")] },
     { hub: "graph", kind: "node", hash: "#/node", key: "nav.node" }] },
-    { id: "activity", key: "nav.activity", items: [{ hub: "usage", kind: "usage", hash: "#/usage", key: "nav.usage",
+    { id: "activity", key: "nav.activity", items: [{ hub: "usage", kind: "usage", hash: "#/usage", key: "nav.activity",
       tabs: [tab("usage", "nav.usage"), tab("session", "nav.session"), tab("tool", "nav.toolsSkills")] }] },
     { id: "harnessWiki", key: "nav.group.harnessWiki", items: [
       { hub: "harness", kind: "harness", hash: "#/harness", key: "nav.harnessOverview" },

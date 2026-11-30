@@ -101,9 +101,9 @@ test('C10: a hook page names where it is configured once', async () => {
 });
 
 const crumbItems = (env) => tree(tree(view(env)).find((e) => e.tagName === 'nav' && e.className === 'crumbs')).filter((e) => e.tagName === 'li').map((e) => e.textContent);
-test('A14: a session page crumb goes Activity / Usage / Sessions, like the sidebar entry it sits under', async () => {
+test('A14: a session page crumb goes Activity / Sessions, like the sidebar entry it sits under (0.8.1: the hub is Activity)', async () => {
   const env = await boot('#/session/b9600f26', { '/api/wiki/page': page('session', { id: 'b9600f26-aaaa', title: 'p · x · 2026-10-01' }) });
-  assert.deepEqual(crumbItems(env), ['Activity', 'Usage', 'Sessions', 'b9600f26']);
+  assert.deepEqual(crumbItems(env), ['Activity', 'Sessions', 'b9600f26']);
 });
 test('A14: a project page title follows one pattern whatever the project is called', async () => {
   for (const name of ['amauta', 'ortho-conv']) {

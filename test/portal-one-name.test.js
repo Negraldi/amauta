@@ -47,12 +47,12 @@ test('a one-item group named like its item shows the name once in the sidebar', 
   assert.ok(group, 'the group keeps its accessible name');
 });
 
-test('the breadcrumb of Today says the name once, not group and item', async () => {
+test('Today has no breadcrumb: it is the top, and its title already says the name (0.8.1)', async () => {
   const env = makeEnv({ '/api/wiki/home': { health: { installed: false }, activity: [], spending: { available: false }, impact: null },
     '/api/pipelines': { projects: [] } });
   env.location.hash = '#/';
   await runPortal(env, { DOMParser: class {}, queueMicrotask });
   await tick();
   const nav = tree(env.document.getElementById('view')).find((e) => e.tagName === 'nav' && e.className === 'crumbs');
-  assert.deepEqual(tree(nav).filter((e) => e.tagName === 'li').map((e) => e.textContent), ['Today']);
+  assert.equal(nav, undefined);
 });
