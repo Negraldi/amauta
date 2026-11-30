@@ -72,10 +72,10 @@ test('when projects share a task title, each resume action names its project inl
   const second = tree(actions[1]).find((e) => e.tagName === 'a');
   assert.equal(second.attrs['aria-label'], 'beacon: T2 Open thing');
   env.__ctx.innerHeight = 500;
-  second.getBoundingClientRect = () => ({ top: 464, bottom: 535 });
-  second.scrollIntoView = (options) => { second.scrollBlock = options.block; };
+  second.getBoundingClientRect = () => ({ top: 430, bottom: 497 });
+  env.window.scrollBy = (x, y) => { second.scrollBy = [x, y]; };
   for (const focused of second.listeners.focus ?? []) focused();
-  assert.equal(second.scrollBlock, 'nearest', 'a partially shown task scrolls fully into view on focus');
+  assert.deepEqual(second.scrollBy, [0, 3], 'leave room below the last line for its focus outline');
   assert.match(actions[0].textContent, /^repo: T2 Open thing/);
 });
 
@@ -86,8 +86,16 @@ test('pipeline alerts identify an exact project and card in a multi-pipeline lis
   const dest = await boot(alert, { '/api/pipelines': PIPES });
   const targets = tree(view(dest)).filter((e) => e.className === 'pipe-target');
   assert.equal(targets.length, 1);
-  assert.equal(targets[0].textContent, 'Weekly report');
+  assert.equal(targets[0].textContent, 'repo · Weekly report');
   assert.equal(targets[0].attrs.tabindex, '-1');
+  const check = tree(view(dest)).find((e) => e.tagName === 'button' && e.textContent === 'Check');
+  check.getBoundingClientRect = () => ({ top: 43, bottom: 87 });
+  dest.document.querySelector = () => ({ getBoundingClientRect: () => ({ bottom: 61 }) });
+  dest.__ctx.innerHeight = 500;
+  let scroll;
+  dest.window.scrollBy = (x, y) => { scroll = [x, y]; };
+  for (const focused of check.listeners.focus ?? []) focused();
+  assert.deepEqual(scroll, [0, -24], 'reverse Tab clears the sticky header and leaves a margin for the ring');
 });
 
 test('a feature task deep link has a focusable row and a jump to the complete task list', async () => {

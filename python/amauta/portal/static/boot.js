@@ -228,6 +228,15 @@ function readRoute() {
 // The Display button says whether its popover is open (the popover attribute alone does not set aria-expanded everywhere).
 $("display-open").setAttribute("aria-expanded", "false");
 $("prefs").addEventListener("toggle", (e) => $("display-open").setAttribute("aria-expanded", String(e.newState === "open")));
+// Browser focus scrolling can leave a control partly under the sticky toolbar or clip its ring at the fold.
+function keepFocusClear(target) {
+  const rect = target.getBoundingClientRect?.();
+  if (!rect) return;
+  const top = (document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0) + 6;
+  const below = rect.bottom + 6 - globalThis.innerHeight;
+  const delta = rect.top < top ? rect.top - top : below > 0 ? below : 0;
+  if (delta) window.scrollBy?.(0, delta);
+}
 const focusRouteKey = (r) => JSON.stringify([r.kind, r.id, r.source || r.query?.source, r.query?.task, r.query?.pipe]);
 function focusRoute(route, title) {
   if (jumpToTask(route)) return;

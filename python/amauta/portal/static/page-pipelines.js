@@ -165,6 +165,7 @@ function lastDetails(p) {
 
 function checkButton(pr, p, result) {
   const b = h("button", { type: "button" }, t("pipe.check"));
+  b.addEventListener("focus", () => keepFocusClear(b));
   b.addEventListener("click", async () => {
     result.replaceChildren(h("p", { class: "muted", role: "status" }, t("pipe.checking")));
     const r = await api("pipelines/check", { project: pr.path, id: p.id }).catch((e) => ({ error: netError(e) }));
@@ -213,7 +214,8 @@ function pipelineCard(pr, p, selected) {
   applyMode(mode);
   const parts = { items, con, line, actions, idle: () => idle() };
   const recentBox = recentSection(pr, p, parts);
-  const title = h("h3", selected ? { class: "pipe-target", tabindex: -1, "aria-label": `${pr.name}: ${p.name}` } : null, p.name);
+  const name = selected ? `${pr.name} · ${p.name}` : p.name;
+  const title = h("h3", selected ? { class: "pipe-target", tabindex: -1 } : null, name);
   const card = h("article", { class: "pipe-card" }, p.category ? h("span", { class: "badge" }, p.category) : null, title,
     p.description ? h("p", null, p.description) : null, modePicker(p, applyMode), flowRow(p, items), line, recentBox,
     actions, checked, con.box);
