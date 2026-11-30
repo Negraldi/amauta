@@ -112,11 +112,15 @@ English and Spanish apply to the portal chrome only (navigation, headings, label
   activity (the five most recent days, then Show more) and, beside it from 72rem up (under it in one column), the rail
   with pipelines, spending and skill impact; the feed comes first in the DOM, so tab order follows reading order.
   No hero-metric tiles.
-- Activity (one nav entry; tabs Usage, Sessions, Tools and skills): an empty range says so once, names the range and
+- Activity (one nav entry and one title, like Memory; tabs Usage, Sessions, Tools and skills): an empty range says so once, names the range and
   offers the wider ones (Last 90 days, All time); the all-time telemetry line closes the Usage page, never under the
   scoped figures.
 - Tables on phones (under 35rem): every data table built by `table()` shows each row as label and value pairs (cells
-  carry `data-label`; explicit table roles keep the semantics); the header row stays as wrapping sort controls.
+  carry `data-label`; explicit table roles keep the semantics); the header row is hidden visually and one labelled
+  Sort by select replaces it. A sort keeps the keyboard focus on the header that was used.
+- Help where the question arises: hub heads link to the Guide page that explains them ("How this page works"); the Guide
+  overview opens with its contents. Shortcuts: Ctrl K or / for search, G then H, P, M, A, C or S for the hubs.
+- Phones: targets are 44px (`--hit` 2.75rem under 560px); the open menu has its own Close button.
 - Spacing scale (rem): 0.25, 0.5, 0.75, 1, 1.5, 2, 3. Vary it for rhythm; sections separated by space and a hairline,
   not by boxes. Cards only where an item is a real object (a search result group, a settings option).
 - Z-index scale: dropdown 10, sticky 20, overlay 30, dialog 40, toast 50, tooltip 60.

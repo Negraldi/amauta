@@ -69,6 +69,7 @@ Old links keep working: they resolve to the new page and the address bar is rewr
 
 An unknown path, or an extra path after a page that has no item pages, shows a "not a page" panel.
 
+Shortcuts: G then H (Today), P (Projects), M (Memory), A (Activity), C (Catalog) or S (Settings), never while typing in a field.
 Search with `Ctrl+K` or `/`: one query across memories (FTS5), skills, tools, MCP servers, sessions, features, tasks and graph nodes.
 Each kind stops at 50 matches; a group that did says so ("Sessions (50+)", or "Memories (first 50 of 728)" since memories also report their total, `wikisearch.py`). The Memory list shows 50 rows with "Showing 50 of 728." and Show more, which fetches the next page (`/api/memories?offset=`, `total` in the answer; `memlist.py`).
 Memory links are derived, because the store keeps no relation table: `[[wikilinks]]` (`[[topic]]`, `[[kind:id|label]]`), the `topic_key`

@@ -16,6 +16,10 @@ All notable changes to this project are documented here. The format follows [Kee
   and offers Last 90 days and All time. Every list page opens with a lead; Today has no breadcrumb and reads feed first.
 - On phones, data tables show each row as labelled values instead of hiding columns behind a sideways scroll.
 - Static portal files are gzip-compressed when the browser accepts it.
+- Portal help and navigation: each hub links to its Guide page, the Guide overview lists its pages, G-key shortcuts open
+  the hubs, an unknown address offers search, and the phone menu has a Close button. The Harness overview and Today
+  give one health answer, counting missing instruction blocks. On phones a Sort by select replaces the header row,
+  targets are 44px and the Settings Preview bar stays in reach.
 
 ### Fixed
 
