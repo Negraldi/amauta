@@ -7,11 +7,15 @@
 
 const pipeFilter = { category: "", query: "" };
 
-async function viewPipelines() {
+const pipelineKey = (pr, pipe) => JSON.stringify([pr.path, pipe.id]);
+async function viewPipelines(route) {
   const d = await api("pipelines");
   if (!d.available) return [teach(t("nav.pipelines"), t("pipe.notInstalled"))];
   if (!d.projects.length) return [pageHead(t("nav.pipelines")), empty([t("pipe.none"), " ", link("guide", "pipelines", t("pipe.howTo"))])];
-  const sections = d.projects.map(projectPipelines);
+  const target = route.query?.pipe;
+  const found = target && d.projects.some((pr) => pr.pipelines.some((pipe) => pipelineKey(pr, pipe) === target));
+  if (found && state.shown !== focusRouteKey(route)) { pipeFilter.category = ""; pipeFilter.query = ""; }
+  const sections = d.projects.map((pr) => projectPipelines(pr, target));
   return [pageHead(t("nav.pipelines"), t("pipe.lead")), pipeSummary(d.projects), pipeControls(d.projects, sections), ...sections];
 }
 
@@ -72,8 +76,8 @@ function pipeControls(projects, sections) {
   return h("div", { class: "controls" }, group, search, notify);
 }
 
-function projectPipelines(pr) {
-  const cards = pr.pipelines.map((p) => pipelineCard(pr, p));
+function projectPipelines(pr, target) {
+  const cards = pr.pipelines.map((p) => pipelineCard(pr, p, target === pipelineKey(pr, p)));
   const sec = h("section", { class: "page-section" }, h("h2", null, pr.name), h("p", { class: "muted tok" }, pr.path),
     pr.error ? h("p", { class: "warn" }, `▲ ${ts(pr.error)}`) : null,
     pr.trusted ? null : h("p", { class: "muted" }, codeSpans(t("pipe.untrusted"))),
@@ -188,7 +192,7 @@ function recentSection(pr, p, parts) {
   return box;
 }
 
-function pipelineCard(pr, p) {
+function pipelineCard(pr, p, selected) {
   const con = pipeConsole(p.steps);
   const line = h("p", { class: "muted" }, lastRunText(p.last));
   const actions = h("div", { class: "actions" });
@@ -209,7 +213,8 @@ function pipelineCard(pr, p) {
   applyMode(mode);
   const parts = { items, con, line, actions, idle: () => idle() };
   const recentBox = recentSection(pr, p, parts);
-  const card = h("article", { class: "pipe-card" }, p.category ? h("span", { class: "badge" }, p.category) : null, h("h3", null, p.name),
+  const title = h("h3", selected ? { class: "pipe-target", tabindex: -1, "aria-label": `${pr.name}: ${p.name}` } : null, p.name);
+  const card = h("article", { class: "pipe-card" }, p.category ? h("span", { class: "badge" }, p.category) : null, title,
     p.description ? h("p", null, p.description) : null, modePicker(p, applyMode), flowRow(p, items), line, recentBox,
     actions, checked, con.box);
   card.pipeline = p;

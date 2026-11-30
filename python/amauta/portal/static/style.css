@@ -258,7 +258,7 @@ pre.text { white-space: pre-wrap; word-break: break-word; max-height: 26rem; }
 .warn { color: var(--warn); }
 .badge { display: inline-block; padding: 0 .45em; border: 1px solid var(--line, currentColor); border-radius: .6em; font-size: .85em; white-space: nowrap; }
 .scroll { overflow-x: auto; }
-.lint-target, .model-summary, [id^="feature-task-"] { scroll-margin-block-start: calc(var(--topbar-h, 3rem) + var(--s3)); }
+.lint-target, .model-summary, .pipe-target, [id^="feature-task-"] { scroll-margin-block-start: calc(var(--topbar-h, 3rem) + var(--s3)); }
 table { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { position: sticky; top: 0; background: var(--surface); z-index: var(--z-dropdown); font-weight: 600; }

@@ -97,7 +97,8 @@ function pipelineAlerts(d) {
   const out = [];
   for (const pr of d.projects || []) for (const p of pr.pipelines) {
     const name = `${p.name || p.id} (${pr.name})`;
-    const open = () => link("pipelines", "", t("focus.openRun"));
+    const href = R.routeHash({ kind: "pipelines", query: { pipe: pipelineKey(pr, p) } });
+    const open = () => h("a", { href }, t("focus.openRun"));
     const failed = p.last && FAILED.includes(p.last.status);
     if (failed) out.push(warnItem(t("focus.runFailed", { name, status: t(`pipe.s.${p.last.status}`) }), " ", open()));
     if ((p.schedules || []).some((sc) => sc.state === "missed")) out.push(warnItem(t("focus.missed", { name }), " ", open()));

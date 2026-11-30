@@ -318,7 +318,7 @@ let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
   const route = state.route;
-  const key = `${route.kind}/${route.id}/${route.source || route.query?.source || ""}/${route.query?.task || ""}`;
+  const key = focusRouteKey(route);
   const changed = state.shown !== key;
   renderNav(route);
   if (!onAppearance(route)) { state.preview = null; state.themeDraft = null; applyTheme(); } // leaving the editor ends its preview

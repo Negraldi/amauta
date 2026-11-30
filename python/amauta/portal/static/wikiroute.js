@@ -112,8 +112,8 @@
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const QUERY = { seg: (v) => own(SEGMENTS, v), kind: (v) => CATALOG_KINDS.includes(v),
     runtime: (v) => v === "claude" || v === "codex", source: (v) => SOURCES.includes(v), task: (v) => /^(?:all|[1-9][0-9]{0,5})$/.test(v),
+    pipe: (v) => !!v && v.length <= 2048,
     tab: (v) => (v !== "overview" && PROJECT_TABS.includes(v)) || (v !== "preferences" && SETTINGS_TABS.includes(v)) };
-
   function decode(part) {
     try { return decodeURIComponent(part); } catch (_) { return part; }
   }

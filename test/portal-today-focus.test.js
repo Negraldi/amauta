@@ -42,7 +42,9 @@ test('Needs attention names each failed run, missed schedule and blocked task, w
   assert.equal(extra.attrs.open, undefined);
   assert.match(extra.textContent, /Blocked: N1 Waiting on access/);
   assert.doesNotMatch(p.textContent, /Fine/);
-  assert.ok(hrefs(p).includes('#/pipelines'));
+  const pipeline = tree(p).filter((e) => e.tagName === 'a' && e.attrs.href.startsWith('#/pipelines?pipe='));
+  assert.equal(pipeline.length, 2);
+  assert.notEqual(pipeline[0].attrs.href, pipeline[1].attrs.href);
   assert.ok(hrefs(p).includes('#/feature/repo%2Fnew?task=1'));
 });
 
@@ -69,6 +71,17 @@ test('when projects share a task title, each resume action names its project inl
   assert.match(actions[1].textContent, /^beacon: T2 Open thing/);
   assert.equal(tree(actions[1]).find((e) => e.tagName === 'a').attrs['aria-label'], 'beacon: T2 Open thing');
   assert.match(actions[0].textContent, /^repo: T2 Open thing/);
+});
+
+test('pipeline alerts identify an exact project and card in a multi-pipeline list', async () => {
+  const homeEnv = await boot('#/', { '/api/wiki/home': home(FOCUS), '/api/pipelines': PIPES });
+  const alert = hrefs(panel(homeEnv, 'attention')).find((x) => x.startsWith('#/pipelines?pipe='));
+  assert.ok(alert);
+  const dest = await boot(alert, { '/api/pipelines': PIPES });
+  const targets = tree(view(dest)).filter((e) => e.className === 'pipe-target');
+  assert.equal(targets.length, 1);
+  assert.equal(targets[0].textContent, 'Weekly report');
+  assert.equal(targets[0].attrs.tabindex, '-1');
 });
 
 test('a feature task deep link has a focusable row and a jump to the complete task list', async () => {
