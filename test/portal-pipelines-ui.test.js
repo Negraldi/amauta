@@ -196,7 +196,9 @@ test('history marks, the first failure, step types and durations, outputs and th
   marks[0].click();
   assert.equal(marks[0].attrs['aria-pressed'], 'true');
   assert.equal(marks[1].attrs['aria-pressed'], 'false');
-  assert.match(weekly.textContent, /Viewing recorded run.*2026-11-01/);
+  const caption = tree(weekly).find((e) => /\bpipe-replay-caption\b/.test(e.className));
+  assert.ok(caption, 'the archive identity stays in a sticky console caption');
+  assert.match(caption.textContent, /Viewing recorded run.*2026-11-01/);
   await tick(60);
   assert.equal(polled.at(-1), 'weekly-0.jsonl', 'a mark opens that run in the console');
   marks[1].click(); // weekly-0 never ends in this fixture: opening another run stops its loop

@@ -145,10 +145,11 @@ function historyStrip(p, open, parts) {
     const attrs = { type: "button", class: "hist-mark", "data-status": r.status, "aria-label": label, title: label };
     const status = t(`pipe.s.${r.status}`), at = R.fmtDateTime(r.started);
     const marker = h("span", { "aria-hidden": "true" }, STEP_MARK[r.status] || "?");
-    const button = h("button", attrs, h("span", null, marker, ` ${status}`), h("span", { class: "hist-date" }, at));
+    const date = h("span", { class: "hist-date" }, at.split(" ").flatMap((chunk, i) => [i ? " " : "", h("span", null, chunk)]));
+    const button = h("button", attrs, h("span", null, marker, ` ${status}`), date);
     button.addEventListener("click", () => open(r.run));
     button.addEventListener("focus", () => keepFocusClear(button));
-    return { run: r.run, button, label };
+    return { run: r.run, button, label: `${status} · ${at}` };
   });
   parts.selectHistory = (run) => {
     parts.historyRun = run;

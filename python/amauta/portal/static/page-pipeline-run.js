@@ -91,8 +91,8 @@ function pipeConsole(stepNames) {
   const out = h("pre", { class: "console", role: "log", "aria-label": t("pipe.console"), "aria-live": "off" });
   const lines = [];
   const { tools, diagnostic, reset, filter, follow } = consoleTools(out, lines, stepNames);
-  const caption = h("p", { class: "muted", hidden: true });
-  const box = h("div", { class: "pipe-console", hidden: true }, caption, tools, out);
+  const caption = h("p", { class: "muted pipe-replay-caption", hidden: true });
+  const box = h("div", { class: "pipe-console", hidden: true }, tools, h("div", { class: "pipe-console-log" }, caption, out));
   const replayLabel = (label) => { caption.hidden = !label; caption.textContent = label ? t("pipe.replaying", { run: label }) : ""; };
   const add = (e) => {
     const level = (LINE_LEVEL.find(([, re]) => re.test(e.text)) || ["info"])[0];
