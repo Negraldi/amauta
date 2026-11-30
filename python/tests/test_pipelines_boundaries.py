@@ -22,10 +22,11 @@ class PathBoundaryTest(Run):
                 self.define({"id": "p", "steps": [{**CMD("print('ok')"), **field}]})
                 problems = check.check(self.repo, "p", python=PY)
                 self.assertTrue(any(p["level"] == "error" and "outside the project" in p["message"] for p in problems))
-                with patch.object(proc.subprocess, "Popen") as spawn:
+                # Patch only the step runner's view; macOS lock ownership also uses subprocess to run ps.
+                with patch.object(proc, "subprocess", wraps=subprocess) as step_subprocess:
                     code, events = self.run_events("p")
                 self.assertEqual(code, 1, events)
-                spawn.assert_not_called()
+                step_subprocess.Popen.assert_not_called()
 
 
 class ProcessBoundaryTest(Run):
