@@ -80,7 +80,12 @@ function modelBars(models) {
 // Retain a compact session summary; readers can expand and scan its individual model/message counts.
 function sessionModelList(usage) {
   if (!usage?.items.length) return null;
-  return h("details", { class: "page-section" }, h("summary", null, t("model.sessionList", { n: fmt(usage.total) })),
+  const summary = h("summary", { class: "model-summary" }, t("model.sessionList", { n: fmt(usage.total) }));
+  summary.addEventListener("focus", () => {
+    const bar = document.querySelector?.(".topbar")?.getBoundingClientRect();
+    if (bar && summary.getBoundingClientRect().top < bar.bottom) summary.scrollIntoView({ block: "start" });
+  });
+  return h("details", { class: "page-section" }, summary,
     pagedList(usage.items, 12, (row) => h("li", null, h("span", { class: "tok" }, modelName(row.name)), " · ",
       tn("model.messages", row.messages, { n: fmt(row.messages) })), null, usage.total, {
       focusAdded: true, limitNote: h("p", { class: "muted" }, t("model.listLimit", { n: fmt(usage.items.length) })),

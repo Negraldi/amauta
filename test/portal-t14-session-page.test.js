@@ -42,6 +42,13 @@ test('the model list is expandable before Tools and can show identities beyond t
   assert.ok(details);
   assert.ok(rows.indexOf(details) < rows.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Tools'));
   assert.equal(details.attrs.open, undefined);
+  const summary = tree(details).find((e) => e.tagName === 'summary');
+  let block;
+  summary.getBoundingClientRect = () => ({ top: 1 });
+  summary.scrollIntoView = (opts) => { block = opts.block; };
+  env.document.querySelector = () => ({ getBoundingClientRect: () => ({ bottom: 51 }) });
+  for (const focus of summary.listeners.focus ?? []) focus();
+  assert.equal(block, 'start', 'keyboard return reveals the summary below the sticky toolbar');
   assert.match(details.textContent, /Showing 12 of 26/);
   assert.doesNotMatch(details.textContent, /model-15/);
   const more = () => tree(details).find((e) => e.tagName === 'button');
