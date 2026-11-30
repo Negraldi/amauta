@@ -22,6 +22,11 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 | Startup vs browser navigation | Process-to-usable vs v0.8.0: Today +7.7% fixed, +5.6% dense; browser navigation-to-same-marker +14.1%, +10.35%. Guide text −2.4% process. Six alternating pairs each; no claim that a Settings diff caused the timing differences. |
 | Requested Guide work | 0/6 eager Mermaid requests. Candidate opt-in 979,846 B, median 310.6/266.2 ms to visible flowchart/sequence, with median 115/80 ms long tasks. No matched opt-in in v0.8.0. |
 
+## Cycle 41 outcome (`3fd70d8`)
+
+- Compared with `b3f0d9e`, explicit Repair draft disclosure **0/12 → 12/12** and labeled latest-run failed step versus last output **0/6 → 6/6**. Declared Repair payload matched **36/36** and History diagnosis held **18/18** on each pin, without pre-confirmation or replay writes. Separate in-form drift exposed a shared defect: editing after Repair preview did not invalidate the old, previously accurate plan.
+- Vs v0.8.0, Today fixed over 12 alternating pairs was **+11.8%** process / **+16.0%** navigation; dense was **+4.5% / +8.2%**. Fixed exceeds the existing process threshold in the combined sample, so the gate is not established. Trace found synchronous layout under route focus after insertion, present on the v4 bridge too; wall time is not equivalent to layout CPU. Guide still transferred **979,846 B** on opt-in under 4× renderer throttle; no threshold adopted. Full suite: 1,363 Node passed; 1,109 Python run, two skipped. No new global ratings or platform promotion.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
