@@ -195,13 +195,17 @@ test('discarding an Undo preview restores the applied result and focus to Undo',
 
 test('editing after preview removes the old plan and invalidates even an open confirmation', async () => {
   const { env, posts } = await boot();
+  const status = tree(view(env)).find((e) => e.attrs['aria-live'] === 'polite');
+  assert.equal(status.textContent, '');
   choose(env, 'set-telemetry', 'off');
   button(env, 'Preview changes').click(); await tick();
+  assert.match(status.textContent, /Checking/);
   button(env, 'Apply changes').click();
   const staleConfirm = button(env, 'Yes, apply now');
   choose(env, 'set-telemetry', 'on');
   assert.ok(!button(env, 'Yes, apply now'));
-  assert.match(view(env).textContent, /Preview discarded/);
+  assert.ok(tree(view(env)).includes(status));
+  assert.match(status.textContent, /Preview discarded/);
   staleConfirm.click(); await tick();
   assert.equal(posts.filter((p) => p.path === 'apply').length, 0);
 });
@@ -236,6 +240,9 @@ test('Preview repair posts repair:true with no value changes', async () => {
 
 test('a stale preview (409) says what happened, what to do, and offers a fresh preview; the error is announced', async () => {
   const { env } = await boot({ '/api/settings/apply': async () => ({ __status: 409, error: 'settings changed since the preview, preview again' }) });
+  const announcer = tree(view(env)).find((e) => e.attrs['aria-live'] === 'assertive');
+  assert.ok(announcer, 'the error live region exists before a request');
+  assert.equal(announcer.textContent, '');
   choose(env, 'set-persona', 'neutral');
   button(env, 'Preview changes').click(); await tick();
   button(env, 'Apply changes').click(); await tick();
@@ -245,7 +252,9 @@ test('a stale preview (409) says what happened, what to do, and offers a fresh p
   assert.match(v.textContent, /Preview again to see the current plan/);
   const notice = tree(v).find((e) => e.className.includes('settings-landing') && e.focused);
   assert.equal(notice.attrs.role, 'group');
-  assert.match(notice.attrs['aria-label'], /settings changed since the preview.*Preview again/);
+  assert.equal(notice.attrs['aria-label'], 'Settings recovery');
+  assert.ok(tree(v).includes(announcer), 'the error live region is not reinserted');
+  assert.match(announcer.textContent, /settings changed since the preview.*Preview again/);
   assert.ok(tree(v).filter((e) => e.className === 'settings-out').every((e) => !e.attrs['aria-live']));
   assert.ok(button(env, 'Preview again'));
   assert.ok(button(env, 'Preview changes').listeners.focus?.length, 'reverse Tab needs shell clearance');

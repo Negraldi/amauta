@@ -217,7 +217,10 @@ try {
   fold();
   wide.addEventListener("change", fold);
 } catch (_) { $("filters-fold").open = true; } // no matchMedia: the bar as it always was
-for (const id of ["days", "project", "runtime"]) $(id).addEventListener("change", () => { syncFilterFold(); render(); });
+protectFocus($("filters-summary"));
+for (const id of ["days", "project", "runtime"]) {
+  protectFocus($(id)).addEventListener("change", () => { syncFilterFold(); render(); });
+}
 $("theme-picker").addEventListener("change", (e) => chooseTheme(e.target.value));
 $("lang-picker").addEventListener("change", (e) => setLanguage(e.target.value));
 // A ?tab= that names no tab of this page is dropped, so the address always names the tab that is shown.
@@ -241,10 +244,11 @@ function readRoute() {
 $("display-open").setAttribute("aria-expanded", "false");
 $("prefs").addEventListener("toggle", (e) => $("display-open").setAttribute("aria-expanded", String(e.newState === "open")));
 // Browser focus scrolling can leave a control partly under the sticky toolbar or clip its ring at the fold.
-function keepFocusClear(target) {
+function keepFocusClear(target, onlyIfFits = false) {
   const rect = target.getBoundingClientRect?.();
   if (!rect) return;
   const top = (document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0) + 6;
+  if (onlyIfFits && rect.height > globalThis.innerHeight - top - 6) return;
   const below = rect.bottom + 6 - globalThis.innerHeight;
   const delta = rect.top < top ? rect.top - top : below > 0 ? below : 0;
   if (delta) window.scrollBy?.(0, delta);

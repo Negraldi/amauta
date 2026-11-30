@@ -82,16 +82,16 @@ function showPlanPanel(out, titleKey, plan, valid, buttons, confirmBox, scope) {
 }
 
 // A request that failed: the reason, what to do next and, when a new preview can help, the button for it.
-function failNote(out, res, retry) {
+function failNote(out, res, retry, announce) {
   const adv = R.settingsAdvice(res.status);
   const reason = res.data?.error ? ts(res.data.error) : t("common.requestFailed", { status: res.status });
-  const advice = t(adv.key), label = `${reason}. ${advice}`;
-  // The focused notice announces the recovery once; do not also publish it as a live-region update.
-  const note = h("div", { ...settingsLanding, class: "notice warn settings-landing", role: "group", "aria-label": label },
+  const advice = t(adv.key);
+  const note = h("div", { ...settingsLanding, class: "notice warn settings-landing", role: "group", "aria-label": t("set.recoveryTitle") },
     h("p", null, `▲ ${reason}`), res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null,
     h("p", null, advice),
     adv.again ? h("button", { type: "button", onclick: retry }, t("set.previewAgain")) : null);
   showSettingsOutput(out, note, note);
+  announce(`${reason}. ${advice}`);
 }
 // A question with the accent button and Go back, in the row of the thing it confirms.
 function askConfirm(text, yes, onYes, onNo) {
@@ -108,21 +108,37 @@ function confirmSetting(box, trigger, text, yes, commit, plan) {
   });
   box.replaceChildren(panel);
   protectFocus(back).focus();
+  keepFocusClear(panel, true);
 }
 
 
+function settingsAnnouncements() {
+  const make = (role, live) => h("p", { class: "visually-hidden", role, "aria-live": live, "aria-atomic": "true" });
+  const status = make("status", "polite"), alert = make("alert", "assertive");
+  return { nodes: [status, alert], status(text) { status.textContent = text; }, alert(text) { alert.textContent = text; } };
+}
+function showBusy(out, key, announce) {
+  announce.alert("");
+  const text = t(key);
+  out.replaceChildren(h("p", { class: "muted" }, text));
+  announce.status(text);
+}
 const planOutput = () => h("div", { class: "settings-out" });
 const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) }));
 const backupNote = (d) => d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup"));
 
 // A preview (including a pending response and its confirmation) belongs to exactly one draft.
-function previewVersion(out) {
+function previewVersion(out, announceStatus) {
   let version = 0, active = false;
   return {
     start() { active = true; return ++version; },
     current(id) { return active && id === version; },
     clear(announce = false) {
-      if (announce && active) out.replaceChildren(h("p", { class: "muted", role: "status" }, t("set.previewDiscarded")));
+      if (announce && active) {
+        const text = t("set.previewDiscarded");
+        out.replaceChildren(h("p", { class: "muted" }, text));
+        announceStatus(text);
+      }
       active = false;
     },
   };
@@ -145,7 +161,8 @@ async function preferencesTab() {
   let draft = null, checking = false;
   const formBox = h("div", null), preferenceOut = planOutput(), repairOut = planOutput();
   let out = preferenceOut;
-  const preview = previewVersion(preferenceOut);
+  const announce = settingsAnnouncements();
+  const preview = previewVersion(preferenceOut, announce.status);
   const marks = new Map(), controls = new Map();
   let previewBtn = null, repairBtn = null;
   const copy = (c) => ({ ...c, modules: { ...c.modules } });
@@ -189,8 +206,8 @@ async function preferencesTab() {
     refreshMarks();
   };
 
-  const busy = (key) => { out.replaceChildren(h("p", { role: "status", class: "muted" }, t(key))); };
-  const fail = (res, retry) => failNote(out, res, retry);
+  const busy = (key) => showBusy(out, key, announce);
+  const fail = (res, retry) => failNote(out, res, retry, announce.alert);
   async function runPreview(repair) {
     if (checking) return;
     checking = true;
@@ -218,7 +235,6 @@ async function preferencesTab() {
     const valid = tn("set.validFor", minutesOf(plan), { n: fmt(minutesOf(plan)) });
     showPlanPanel(out, repair ? "set.repairPreviewTitle" : "set.previewTitle", plan, valid, [apply, cancel], confirmBox, t("plan.scope"));
   }
-  // Discard drops the draft: the form goes back to the saved values and focus returns to the first control that had been changed.
   function discardPreview(repair) {
     const first = R.settingsChanges(info.current, draft)[0];
     preview.clear(); out.replaceChildren(); buildForm();
@@ -265,7 +281,7 @@ async function preferencesTab() {
   }
 
   buildForm();
-  return [h("p", { class: "muted" }, t("set.intro")), formBox];
+  return [h("p", { class: "muted" }, t("set.intro")), formBox, ...announce.nodes];
 }
 
 // The language choice: the same setting as the Display popover; changing it builds the page again in the new language.

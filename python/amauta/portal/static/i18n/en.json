@@ -366,6 +366,7 @@
  "set.persona.help": "How the agent talks to you: gentleman is warm and mentoring, neutral is plain and direct. Applying swaps the persona section of CLAUDE.md and AGENTS.md, and the output style (Claude Code only).",
  "set.preview": "Preview changes",
  "set.previewAgain": "Preview again",
+ "set.recoveryTitle": "Settings recovery",
  "set.previewRepair": "Preview repair",
  "set.previewTitle": "Preview: what would change",
  "set.repairPreviewTitle": "Repair preview",

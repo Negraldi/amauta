@@ -130,7 +130,7 @@ function rangeEmpty() {
     $("project").value = ""; $("runtime").value = "";
     syncFilterFold();
     const target = $("filters-fold").open ? $(project ? "project" : "runtime") : $("filters-summary");
-    target.focus(); keepFocusClear(target); render();
+    target.focus(); render();
   } }, t(key)));
   const scoped = days >= 3650 ? "range.nothingScopedEver" : "range.nothingScoped";
   const reason = scope.length ? t(scoped, { n: fmt(days), scope: scope.join(" · ") })

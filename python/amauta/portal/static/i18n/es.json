@@ -366,6 +366,7 @@
  "set.persona.help": "Cómo le habla el agente: gentleman es cercano y orientador, neutral es sencillo y directo. Al aplicar se cambian la sección de persona de CLAUDE.md y de AGENTS.md, y el estilo de salida (solo Claude Code).",
  "set.preview": "Vista previa de cambios",
  "set.previewAgain": "Previsualizar de nuevo",
+ "set.recoveryTitle": "Recuperación de la configuración",
  "set.previewRepair": "Vista previa de reparación",
  "set.previewTitle": "Vista previa: qué cambiaría",
  "set.repairPreviewTitle": "Vista previa de reparación",
