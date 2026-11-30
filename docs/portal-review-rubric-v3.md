@@ -57,6 +57,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - Whole native summary outline recovered **0/6 → 6/6**. Expanded localized summary hit/paint/motion checks held **32/32**. Missing-before-preview repair held **4/4**. Full suite: 1,359 Node passed, 1,109 Python run, two skipped. No new global ratings.
 - **Release hold:** on both pins, **0/2** post-preview link-drift confirmations were refused in the workflow sample. The technical review also found stable-input cases outside the projected managed plans: personal-skill sync may retarget a removed managed link, ordinary personal links lack an exact destination in Preview, and disabling Impeccable deletes its engine directory without a removal notice. The engine case used an offline stub; real engine install and platform gates remain unverified.
 
+## Cycle 34 outcome (`70c4d10` vs `78b55a2`)
+
+- Changed-plan confirmations refused without observed writes **0/6 → 6/6** in the browser and **0/16 → 16/16** in the separate technical matrix. Tokens were consumed; browser exact-path retries completed **6/6**. Stable browser round trips held **12/12**, pre-existing repairs held **8/8**, and byte-only edits that did not change scope held **6/6** in the technical sample. No cross-process locking guarantee.
+- Immediate busy feedback remained visible. Additional median confirmation latency was about 113–114 ms in the stable browser sample and 120–157 ms in technical requests. These are confirmation measurements, not startup costs. Full suite: 1,359 Node passed; 1,109 Python run, two skipped.
+- New recovery gaps: alert top ring clipped **6/6** despite readable text and hittable controls; reverse Tab was fully visible **5/6** (hidden behind toolbar on native 320 px stale Apply). Standalone Repair retried with the wrong framing and could claim no changes for a Codex-only repair. The personal-skill and engine disclosure holds remain independent. No new global ratings, real AT check or final platform CI.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
