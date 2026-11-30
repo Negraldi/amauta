@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { COPY_MARKER, removePersonalLinks, syncPersonalSkills } from '../src/install/skillstore.js';
+import { removePersonalLinks, syncPersonalSkills } from '../src/install/skillstore.js';
+import { COPY_MARKER } from '../src/install/personal-skill-state.js';
 
 const eperm = async () => {
   throw Object.assign(new Error('operation not permitted'), { code: 'EPERM' });

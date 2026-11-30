@@ -34,8 +34,8 @@ by side; steps and whole pipelines can be reused; modes switch steps on or off (
 | `r` | `Rscript` (or `interpreter`) `script args...` |
 | `notebook` | `jupyter nbconvert --to notebook --execute`, writing `<name>.run.ipynb` beside the source |
 
-Scripts, notebooks and outputs are relative to the project root and may not lead outside it (a symlink included);
-`cwd` only sets the folder the step runs in. Optional per step: `timeout` (seconds, default 3600), `cwd`,
+Scripts, notebooks, declared outputs and `cwd` are relative to the project root and may not resolve outside it,
+including through symlinks. The runner rechecks declared outputs after the step; this is not a process sandbox. Optional per step: `timeout` (seconds, default 3600), `cwd`,
 `enabled: false`, and:
 
 - `retries` (0 to 5) and `retry_delay` (seconds, default 30): a failed or timed-out step is tried again, for the

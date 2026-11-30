@@ -70,7 +70,8 @@ export const toml = { name: 'toml', exts: ['.toml'], run: (file, ctx) => pythonJ
 export const sh = {
   name: 'sh', exts: ['.sh', '.bash'],
   run: async (file, ctx) => {
-    const limit = { timeoutMs: ctx.timeoutMs };
+    // Both shells localize the line marker that the parser below consumes.
+    const limit = { timeoutMs: ctx.timeoutMs, env: { ...process.env, LC_ALL: 'C' } };
     const r = (await run('bash', ['-n', file], limit)) ?? (await run('sh', ['-n', file], limit));
     if (!r || r.code === 0) return [];
     return r.stderr.split('\n').filter(Boolean).slice(0, 5).map((l) => {

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { listMcpServers, readMcpServer } from '../core/toml.js';
 import { packageVersion } from '../version.js';
 import { resolveClaudeSource, resolveCodexTargets } from './paths.js';
+import { personalCopyFingerprints } from './personal-skill-state.js';
 
 /**
  * A cheap fingerprint of everything the Claude <-> Codex sync reads: the MCP servers of both runtimes, the skills
@@ -43,12 +44,14 @@ export async function sourceFingerprint(opts = {}) {
   const claudeJson = jsonOf((await readText(c.claudeJson)) ?? '');
   const toml = (await readText(path.join(t.codexHome, 'config.toml'))) ?? '';
   const codexMcp = Object.fromEntries(listMcpServers(toml).map((n) => [n, readMcpServer(toml, n).value]));
+  const claudeSkills = path.join(c.claudeHome, 'skills');
   const parts = {
     version: packageVersion(),
     claudeMcp: claudeJson?.mcpServers ?? null,
     codexMcp,
-    claudeSkills: await listing(path.join(c.claudeHome, 'skills')),
+    claudeSkills: await listing(claudeSkills),
     codexSkills: await listing(t.codexSkillsDir),
+    personalCopies: await personalCopyFingerprints(t.stateDir, [claudeSkills, t.codexSkillsDir]),
     claude: pick(jsonOf((await readText(path.join(t.stateDir, 'state.json'))) ?? ''), CHOICES),
     codex: pick(jsonOf((await readText(path.join(t.stateDir, 'codex-state.json'))) ?? ''), CHOICES),
   };

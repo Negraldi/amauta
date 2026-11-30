@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { applyLinks, planManagedLinks, removeLinks, COPY_MARKER } from '../src/install/skillstore.js';
+import { applyLinks, planManagedLinks, removeLinks } from '../src/install/skillstore.js';
+import { COPY_MARKER } from '../src/install/personal-skill-state.js';
 import { tempDir } from './helpers/tmp.js';
 
 const noLinks = async () => { const e = new Error('EPERM'); e.code = 'EPERM'; throw e; };
