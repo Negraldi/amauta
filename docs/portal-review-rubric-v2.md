@@ -139,3 +139,10 @@ Use an archived commit, explicit synthetic homes, loopback ports and a fresh bro
 - **Cost evidence:** visible in the first fold 0/3 → 2/3, same 1.30 with 1/104 models priced in the workflow fixture. The disclosure could be opened and closed with the keyboard at all three sizes, but at 320 × 500 native 200% it initially straddled the fold and then clipped its lower focus edge. A separate native technical fixture verified the collapsed state, priced/unpriced distinction, sorting and preserved focus.
 - **Real AT hold cleared on the tested path:** Firefox/Orca search failures 0/4 → 4/4 full messages exactly once, with local results available when applicable. Clear/reopen and newer queries did not expose stale messages in the sampled viewport; both refs still accepted a late response into the hidden dialog, to be fixed separately. No general accessibility rating from this retest.
 - **Checks:** full local suite 1,357 Node and 1,107 Python run, two skipped. No fresh Nielsen or technical/performance rating. Final platform CI remains open.
+
+## Cycle 28 outcome (`86f8b1a`)
+
+- **Six matched journeys:** core 6/6 on both, strict native-focus/fold criteria 4 Pass → **5 Pass**. Cost disclosure full outline on Tab/open/close 6/9 → 9/9; post-Undo Preview repair full outline 2/3 → 3/3. Expected real disposable writes and all 45 negative guard probes held on both archives.
+- **Cost discovery remains Partial:** first-fold coverage stayed 2/3 despite the 8 CSS px rise. At native 320 × 500, the bottom still reached y=507.6 EN/light and y=531.6 ES/dark. The estimate 1.30 and priced coverage 1/104 stayed unchanged.
+- **Search:** Firefox/Orca spoke all four failures. Closing from the input with Escape or from the backdrop stopped late updates, but both archives still accepted a held response into the hidden dialog after native Escape from the dialog body (2/2). No late speech was observed on reopen; repair the native lifecycle to close the explicit no-mutation gate.
+- **Checks:** full local suite passed (1,358 Node; 1,107 Python run, two skipped), plus selected local guards and portable tests. No full accessibility or required platform CI claim.

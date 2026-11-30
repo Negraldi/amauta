@@ -16,9 +16,12 @@ function openPalette() {
 function closePalette(back) {
   const dlg = $("palette");
   if (dlg.close) dlg.close(); else dlg.removeAttribute("open");
-  const input = $("palette-input");
-  if (input.value) { input.value = ""; resetSearch(); }
+  resetClosedPalette();
   if (back && $("search-open").focus) $("search-open").focus();
+}
+function resetClosedPalette() {
+  const input = $("palette-input");
+  if (!$("palette").open && input.value) { input.value = ""; resetSearch(); }
 }
 function selectResult(index) {
   palette.index = index;
@@ -138,6 +141,8 @@ $("palette-input").addEventListener("keydown", (e) => {
   else if (e.key === "Escape") { e.preventDefault(); closePalette(true); } // type=search clears on Esc; one press closes instead
 });
 $("palette").addEventListener("click", (e) => { if (e.target === $("palette")) closePalette(true); });
+$("palette").addEventListener("cancel", (e) => { e.preventDefault(); closePalette(true); });
+$("palette").addEventListener("close", resetClosedPalette);
 $("search-open").addEventListener("click", openPalette);
 document.addEventListener("keydown", (e) => {
   const tag = String((e.target && e.target.tagName) || "").toLowerCase();

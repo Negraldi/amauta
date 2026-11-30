@@ -88,7 +88,7 @@ async function palette(search) {
   await tick();
   const input = env.document.getElementById('palette-input'), results = env.document.getElementById('palette-results');
   const type = (value) => { input.value = value; for (const fn of input.listeners.input ?? []) fn({ target: input }); };
-  return { c, input, results, error: env.document.getElementById('palette-error'), type };
+  return { c, input, results, dialog: env.document.getElementById('palette'), error: env.document.getElementById('palette-error'), type };
 }
 const HIT = { groups: [{ kind: 'memory', items: [{ kind: 'memory', id: '1', title: 'Widgets' }] }] };
 
@@ -149,6 +149,19 @@ test('closing the palette invalidates an in-flight failure before it can paint t
   assert.equal(error.textContent, '');
   assert.match(results.textContent, /Type to search/);
   assert.doesNotMatch(results.textContent, /Guide/);
+});
+
+test('native cancel outside the search field also invalidates an in-flight failure', async () => {
+  let reject, prevented = false;
+  const { c, dialog, error, input, type, results } = await palette(() => new Promise((_, fail) => { reject = fail; }));
+  run(c, 'openPalette()');
+  type('Guide'); await tick(200);
+  for (const cancel of dialog.listeners.cancel ?? []) cancel({ preventDefault() { prevented = true; } });
+  reject(new Error('offline')); await tick();
+  assert.equal(prevented, true);
+  assert.equal(input.value, '');
+  assert.equal(error.textContent, '');
+  assert.match(results.textContent, /Type to search/);
 });
 
 test('F3: the placeholder is short in both languages and the long list lives in the hint', async () => {
