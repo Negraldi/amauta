@@ -63,6 +63,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - Immediate busy feedback remained visible. Additional median confirmation latency was about 113–114 ms in the stable browser sample and 120–157 ms in technical requests. These are confirmation measurements, not startup costs. Full suite: 1,359 Node passed; 1,109 Python run, two skipped.
 - New recovery gaps: alert top ring clipped **6/6** despite readable text and hittable controls; reverse Tab was fully visible **5/6** (hidden behind toolbar on native 320 px stale Apply). Standalone Repair retried with the wrong framing and could claim no changes for a Codex-only repair. The personal-skill and engine disclosure holds remain independent. No new global ratings, real AT check or final platform CI.
 
+## Cycle 35 outcome (`7603339` vs `70c4d10`)
+
+- In 35 browser flows per pin, full stale alert paint **0/6 → 6/6**, visible reverse focus **5/6 → 6/6**, and Repair retry mode **0/6 → 6/6**. Contradictory Codex-only no-op text **6/6 → 0/6**. Stable round trips held **12/12** and repairs with a pending preference held **8/8**. At native 320 px with a draft, the focused retry title remained generic while the Repair section title was offscreen.
+- In 19 paired technical fixtures, the two foreign Archify retarget cases **0/2 → 2/2** clean; ordinary personal links were not synced by Settings. Standalone CLI sync held **2/2**. Whole-engine removal disclosure **0/2 → 2/2**; changes to the engine root's presence rejected without observed writes **0/4 → 4/4**; stale registered targets **2/2** both pins. A new child within a declared recursive deletion is within scope. Reinstall with offline npm did not restore an arbitrary deleted child. A separate synthetic SessionStart still synced personal links, outside Settings scope.
+- Full suite: 1,360 Node passed; 1,109 Python run, two skipped. No new whole-portal ratings, live npm, native runtime, AT or hosted CI claims.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
