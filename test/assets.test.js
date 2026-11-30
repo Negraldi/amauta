@@ -36,6 +36,22 @@ test('always-on CLAUDE.md sources are plain files that fit the 20k budget and ca
   assert.match(orchestrator, /review assess/);
 });
 
+test('installed workflow keeps exploration lightweight and stops repeating blocked work', async () => {
+  const core = await readAssetText('core/orchestrator.md');
+  const data = await readAssetText('skills/data/SKILL.md');
+  const memory = await readAssetText('engram/protocol-slim.md');
+  assert.match(core, /Exploration:.*no task file/i);
+  assert.match(core, /Promotion:.*explicit/i);
+  assert.match(core, /Operations:.*per target/i);
+  assert.match(core, /two attempts.*same blocker.*no new evidence/i);
+  assert.match(core, /once while it remains in context/i);
+  assert.match(data, /Exploration does not require.*formal contract/i);
+  assert.match(memory, /not on routine replies/i);
+  for (const persona of Object.values((await loadManifest()).personas)) {
+    assert.doesNotMatch(await readAssetText(persona.residual), /<available_skills>/);
+  }
+});
+
 test('listFiles walks a directory recursively with relative sorted paths', async () => {
   const files = await listFiles(assetPath('skills/judgment-day'));
   assert.ok(files.includes('SKILL.md'));
