@@ -219,7 +219,8 @@ try {
 } catch (_) { $("filters-fold").open = true; } // no matchMedia: the bar as it always was
 protectFocus($("filters-summary"));
 for (const id of ["days", "project", "runtime"]) {
-  protectFocus($(id)).addEventListener("change", () => { syncFilterFold(); render(); });
+  const field = $(id);
+  protectFocus(field, field.closest?.("label")).addEventListener("change", () => { syncFilterFold(); render(); });
 }
 $("theme-picker").addEventListener("change", (e) => chooseTheme(e.target.value));
 $("lang-picker").addEventListener("change", (e) => setLanguage(e.target.value));
@@ -253,8 +254,11 @@ function keepFocusClear(target, onlyIfFits = false) {
   const delta = rect.top < top ? rect.top - top : below > 0 ? below : 0;
   if (delta) window.scrollBy?.(0, delta);
 }
-function protectFocus(control) {
-  control.addEventListener("focus", () => keepFocusClear(control));
+function protectFocus(control, context) {
+  control.addEventListener("focus", () => {
+    keepFocusClear(control);
+    if (context) keepFocusClear(context, true);
+  });
   return control;
 }
 const focusRouteKey = (r) => JSON.stringify([r.kind, r.id, r.source || r.query?.source, r.query?.task, r.query?.pipe]);

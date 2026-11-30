@@ -85,12 +85,11 @@ function showPlanPanel(out, titleKey, plan, valid, buttons, confirmBox, scope) {
 function failNote(out, res, retry, announce) {
   const adv = R.settingsAdvice(res.status);
   const reason = res.data?.error ? ts(res.data.error) : t("common.requestFailed", { status: res.status });
-  const advice = t(adv.key);
-  const note = h("div", { ...settingsLanding, class: "notice warn settings-landing", role: "group", "aria-label": t("set.recoveryTitle") },
-    h("p", null, `▲ ${reason}`), res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null,
-    h("p", null, advice),
-    adv.again ? h("button", { type: "button", onclick: retry }, t("set.previewAgain")) : null);
-  showSettingsOutput(out, note, note);
+  const advice = t(adv.key), title = settingsHeading("set.recoveryTitle");
+  const note = h("div", { class: "notice warn" }, title, h("p", null, `▲ ${reason}`),
+    res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null,
+    h("p", null, advice), adv.again ? h("button", { type: "button", onclick: retry }, t("set.previewAgain")) : null);
+  showSettingsOutput(out, note, title);
   announce(`${reason}. ${advice}`);
 }
 // A question with the accent button and Go back, in the row of the thing it confirms.
@@ -115,13 +114,20 @@ function confirmSetting(box, trigger, text, yes, commit, plan) {
 function settingsAnnouncements() {
   const make = (role, live) => h("p", { class: "visually-hidden", role, "aria-live": live, "aria-atomic": "true" });
   const status = make("status", "polite"), alert = make("alert", "assertive");
-  return { nodes: [status, alert], status(text) { status.textContent = text; }, alert(text) { alert.textContent = text; } };
+  let timer;
+  const stop = () => clearTimeout(timer);
+  return {
+    nodes: [status, alert], stop,
+    status(text) { stop(); status.textContent = text; },
+    alert(text) { alert.textContent = text; },
+    progress(text) { stop(); timer = setTimeout(() => { status.textContent = text; }, 750); },
+  };
 }
 function showBusy(out, key, announce) {
   announce.alert("");
   const text = t(key);
   out.replaceChildren(h("p", { class: "muted" }, text));
-  announce.status(text);
+  announce.progress(text);
 }
 const planOutput = () => h("div", { class: "settings-out" });
 const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) }));
@@ -205,8 +211,8 @@ async function preferencesTab() {
         h("p", { class: "muted" }, t("set.repairHelp")), h("div", { class: "actions" }, repairBtn), repairOut)].filter(Boolean));
     refreshMarks();
   };
-
   const busy = (key) => showBusy(out, key, announce);
+  const post = (action, body) => settingsPost(action, body).finally(announce.stop);
   const fail = (res, retry) => failNote(out, res, retry, announce.alert);
   async function runPreview(repair) {
     if (checking) return;
@@ -217,7 +223,7 @@ async function preferencesTab() {
     out = repair ? repairOut : preferenceOut;
     setDisabled(previewBtn, true); setDisabled(repairBtn, true);
     busy("set.checking");
-    const res = await settingsPost("preview", body);
+    const res = await post("preview", body);
     checking = false; setDisabled(repairBtn, false); refreshMarks();
     if (!repair && !preview.current(id)) return;
     if (!res.ok) return fail(res, () => runPreview(repair));
@@ -242,7 +248,7 @@ async function preferencesTab() {
   }
   async function runApply(plan, repair) {
     busy("set.applying");
-    const res = await settingsPost("apply", { apply_token: plan.apply_token, confirm: true });
+    const res = await post("apply", { apply_token: plan.apply_token, confirm: true });
     if (!res.ok) return fail(res, () => runPreview(repair));
     const d = res.data;
     const undo = d.undo_available ? h("button", { type: "button" }, t("set.undo")) : null;
@@ -256,7 +262,7 @@ async function preferencesTab() {
   }
   async function runUndoPreview(restore) {
     busy("set.checkingUndo");
-    const res = await settingsPost("undo/preview", {});
+    const res = await post("undo/preview", {});
     if (!res.ok) return fail(res, () => runUndoPreview(restore));
     const plan = res.data, confirmBox = h("div", null);
     const revert = h("button", { type: "button", class: "primary" }, t("set.revert"));
@@ -269,7 +275,7 @@ async function preferencesTab() {
   }
   async function runUndo(plan, restore) {
     busy("set.undoing");
-    const res = await settingsPost("undo", { apply_token: plan.apply_token, confirm: true });
+    const res = await post("undo", { apply_token: plan.apply_token, confirm: true });
     if (!res.ok) return fail(res, () => runUndoPreview(restore));
     const d = res.data;
     const title = settingsHeading("set.undone"); await reload();

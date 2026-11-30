@@ -79,6 +79,7 @@
  "feature.empty": "Feature documents appear here when a known project has odd/tasks/*.md. Projects come from --repo, Settings and your sessions.",
  "feature.tasksDone": "{done}/{total} tasks done",
  "filters.allProjects": "All projects",
+ "filters.projectAny": "All projects",
  "filters.d30": "30 days",
  "filters.d365": "1 year",
  "filters.d3650": "All",

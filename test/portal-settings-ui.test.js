@@ -199,7 +199,7 @@ test('editing after preview removes the old plan and invalidates even an open co
   assert.equal(status.textContent, '');
   choose(env, 'set-telemetry', 'off');
   button(env, 'Preview changes').click(); await tick();
-  assert.match(status.textContent, /Checking/);
+  assert.equal(status.textContent, '', 'short requests do not enqueue obsolete progress');
   button(env, 'Apply changes').click();
   const staleConfirm = button(env, 'Yes, apply now');
   choose(env, 'set-telemetry', 'on');
@@ -208,6 +208,18 @@ test('editing after preview removes the old plan and invalidates even an open co
   assert.match(status.textContent, /Preview discarded/);
   staleConfirm.click(); await tick();
   assert.equal(posts.filter((p) => p.path === 'apply').length, 0);
+});
+
+test('a pending preview announces progress if it has not settled', async () => {
+  let complete;
+  const { env } = await boot({ '/api/settings/preview': () => new Promise((resolve) => { complete = resolve; }) });
+  const status = tree(view(env)).find((e) => e.attrs['aria-live'] === 'polite');
+  choose(env, 'set-persona', 'neutral');
+  button(env, 'Preview changes').click();
+  assert.equal(status.textContent, '');
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  assert.match(status.textContent, /Checking/);
+  complete(PLAN); await tick();
 });
 
 test('a preview that resolves after a draft edit stays discarded', async () => {
@@ -250,9 +262,9 @@ test('a stale preview (409) says what happened, what to do, and offers a fresh p
   const v = view(env);
   assert.match(v.textContent, /settings changed since the preview/);
   assert.match(v.textContent, /Preview again to see the current plan/);
-  const notice = tree(v).find((e) => e.className.includes('settings-landing') && e.focused);
-  assert.equal(notice.attrs.role, 'group');
-  assert.equal(notice.attrs['aria-label'], 'Settings recovery');
+  const heading = tree(v).find((e) => e.className.includes('settings-landing') && e.focused);
+  assert.equal(heading.tagName, 'h2');
+  assert.equal(heading.textContent, 'Settings recovery');
   assert.ok(tree(v).includes(announcer), 'the error live region is not reinserted');
   assert.match(announcer.textContent, /settings changed since the preview.*Preview again/);
   assert.ok(tree(v).filter((e) => e.className === 'settings-out').every((e) => !e.attrs['aria-live']));

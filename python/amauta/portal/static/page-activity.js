@@ -119,18 +119,21 @@ const eventsLine = (o) => h("p", { class: o.dropped_events ? "muted warn" : "mut
     : t("usage.droppedNone") }));
 // An empty range says so once and offers the wider ranges; choosing one changes the Range filter and the page redraws.
 const WIDER = [["90", "range.last90"], ["3650", "range.all"]];
+function returnToFilter(id) {
+  syncFilterFold();
+  ($("filters-fold").open ? $(id) : $("filters-summary")).focus();
+  render();
+}
 function rangeEmpty() {
   const days = Number($("days").value) || 30;
-  const choose = (d) => () => { $("days").value = d; syncFilterFold(); rerender(); };
+  const choose = (d) => () => { $("days").value = d; returnToFilter("days"); };
   const wider = WIDER.filter(([d]) => Number(d) > days).map(([d, k]) => h("button", { type: "button", onclick: choose(d) }, t(k)));
   const { project, runtime } = filters();
   const scope = [project, runtime && RUNTIME_KEYS[runtime] && t(RUNTIME_KEYS[runtime])].filter(Boolean);
   const key = project && runtime ? "range.clearBoth" : project ? "range.clearProject" : "range.clearRuntime";
   if (scope.length) wider.unshift(h("button", { type: "button", onclick: () => {
     $("project").value = ""; $("runtime").value = "";
-    syncFilterFold();
-    const target = $("filters-fold").open ? $(project ? "project" : "runtime") : $("filters-summary");
-    target.focus(); render();
+    returnToFilter(project ? "project" : "runtime");
   } }, t(key)));
   const scoped = days >= 3650 ? "range.nothingScopedEver" : "range.nothingScoped";
   const reason = scope.length ? t(scoped, { n: fmt(days), scope: scope.join(" · ") })

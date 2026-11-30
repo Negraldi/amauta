@@ -356,7 +356,7 @@ async function render() {
 const byName = (list, key = (x) => x) => [...list].sort((a, b) => String(key(a)).localeCompare(String(key(b)), undefined, { sensitivity: "base" }));
 function paintProjectSelect() {
   const cur = $("project").value;
-  $("project").replaceChildren(h("option", { value: "" }, t("filters.allProjects")), ...byName(state.projectNames).map((name) => h("option", { value: name }, name)));
+  $("project").replaceChildren(h("option", { value: "" }, t("filters.projectAny")), ...byName(state.projectNames).map((name) => h("option", { value: name }, name)));
   $("project").value = cur;
 }
 async function loadProjects() {
@@ -369,7 +369,7 @@ async function loadProjects() {
 
 // ---- language: the static text of index.html is filled from the dictionary by id; everything else is built with t() when a route renders ----
 const STATIC_TEXT = [["skip", "chrome.skip"], ["view-loading", "chrome.loading"], ["display-open", "chrome.display"], ["nav-toggle", "chrome.menu"], ["nav-close", "chrome.closeMenu"], ["search-text", "chrome.search"],
-  ["range-label", "filters.range"], ["opt-7", "filters.d7"], ["opt-30", "filters.d30"], ["opt-90", "filters.d90"], ["opt-365", "filters.d365"], ["opt-3650", "filters.d3650"], ["opt-all-projects", "filters.allProjects"], ["project-label", "filters.project"],
+  ["range-label", "filters.range"], ["opt-7", "filters.d7"], ["opt-30", "filters.d30"], ["opt-90", "filters.d90"], ["opt-365", "filters.d365"], ["opt-3650", "filters.d3650"], ["opt-all-projects", "filters.projectAny"], ["project-label", "filters.project"],
   ["runtime-label", "filters.runtime"], ["opt-all-runtimes", "filters.allRuntimes"], ["opt-claude", "filters.claude"], ["opt-codex", "filters.codex"],
   ["refresh", "chrome.refresh"], ["theme-label", "chrome.theme"], ["theme-edit", "chrome.editThemes"], ["lang-label", "chrome.language"], ["palette-hint", "palette.hint"]];
 const STATIC_ATTR = [["search-open", "aria-label", "chrome.search"], ["sidebar", "aria-label", "chrome.wiki"], ["filters", "aria-label", "chrome.filters"], ["prefs", "aria-label", "chrome.appearance"], ["palette", "aria-label", "chrome.search"],

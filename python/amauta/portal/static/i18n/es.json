@@ -79,6 +79,7 @@
  "feature.empty": "Los documentos de funcionalidades aparecen aquí cuando un proyecto conocido tiene odd/tasks/*.md. Los proyectos provienen de --repo, de Configuración y de sus sesiones.",
  "feature.tasksDone": "{done}/{total} tareas hechas",
  "filters.allProjects": "Todos los proyectos",
+ "filters.projectAny": "Todos",
  "filters.d30": "30 días",
  "filters.d365": "1 año",
  "filters.d3650": "Todo",

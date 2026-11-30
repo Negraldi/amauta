@@ -24,6 +24,7 @@ test('choosing a wider range changes the Range filter and redraws', async () => 
   tree(view(env)).find((e) => e.tagName === 'button' && e.textContent === 'All time').click();
   await tick();
   assert.equal(env.document.getElementById('days').value, '3650');
+  assert.equal(env.document.getElementById('days').focused, true);
   assert.ok(!buttons(env).includes('All time'), 'the widest range offers nothing wider');
 });
 
