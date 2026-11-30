@@ -84,6 +84,7 @@ architecture, layout and interaction patterns across the full portal. A new them
 | `v0.8.0`, separate design and technical reviews | 28/40 | 3 / 4 / 4 / 3 | 4 / 4 / 3 |
 | Round 1, independent reviewers | 30/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
 | Round 2 confirmation, `a64ec45`, after the provider recovered | 31/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
+| Round 3 confirmation, `df5c860`, independent samples | 29/40 | 4 / 4 / 3 / 3 | 4 / 4 / 4 |
 
 Round 2 confirmed both Today panels in the first viewport at 390, 1024 and 1440 px using a synthetic fixture. The
 technical reviewer found no page overflow in its sample and one Impeccable advisory on a transient popover shadow,
@@ -93,5 +94,11 @@ large installations, real 200% zoom and Firefox were not covered systematically.
 Both reviewers found the mobile sort focus bug. Follow-up changes restore focus to the selector and remove clipped
 sort headers from Tab order; Guide contents follow the title and match the selector's numbering. The Settings preview
 now sits by the action that started it and explains why managed files may be included. Do not infer a new score from
-these fixes. Remaining items include locale startup cost, mobile sort direction parity, and the wider detail-route
-and accessibility matrix. The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.
+these fixes.
+
+Round 3 confirmed bidirectional mobile sorting and focus retention, and English startup fetched only its own catalog.
+The lower design score reflects a stale Settings preview that could still be confirmed after editing and issues in help,
+recovery and narrow-screen reading. The technical review also found a transient sidebar focus stop on resize.
+Round 4 changes address those observations; their independent confirmation is pending. The broader detail-route,
+assistive technology, native zoom, dense-data and matched performance checks remain open. The 40/40 and 5/5 targets
+are not met; do not mark this redesign release-ready as a whole.

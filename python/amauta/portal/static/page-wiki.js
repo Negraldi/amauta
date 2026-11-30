@@ -150,12 +150,14 @@ async function fetchWikiPage(kind, id, source) {
     throw err;
   }
 }
-function noPage(kind, id) {
+function noPage(kind, id, source) {
   const title = `notfound.${kind}` in I.dict.en ? t(`notfound.${kind}`) : t("page.none", { kind: kindLabel(kind).toLowerCase() });
-  const hint = HINTS.includes(kind) ? t(`hint.${kind}`) : "";
-  if (kind === "memory") return [pageHead(title, t("page.nothingStored", { id })), h("p", null, hint),
-    h("p", null, link("memory", "", t("common.backMemory")))];
-  return [teach(title, t("page.nothingStored", { id }), hint)];
+  if (kind === "memory") {
+    const store = source === "engram" ? "Engram" : t("mem.own");
+    const back = R.routeHash({ kind: "memory", source });
+    return [pageHead(title, t("mem.notFoundIn", { id, store })), h("p", null, h("a", { href: back }, t("common.backMemory")))];
+  }
+  return [teach(title, t("page.nothingStored", { id }), HINTS.includes(kind) ? t(`hint.${kind}`) : "")];
 }
 // "a|b|c" may break after each bar (an argument hint), never one character per line.
 const breakAfterBars = (v) => String(v).split(/(?<=\|)/).flatMap((part, i) => (i ? [h("wbr"), part] : [part]));
@@ -191,7 +193,7 @@ function commandBlock(pg) {
 }
 async function viewWikiPage(kind, id, source) {
   const pg = await fetchWikiPage(kind, id, source);
-  if (!pg) return noPage(kind, id);
+  if (!pg) return noPage(kind, id, source);
   // Every item's crumb is its title, never its raw id (a memory's "709"); a session's is its short id, as the session tables
   // show it, since its title is the whole label (project, first prompt or model and count, date).
   state.pageTitle = pg.kind === "session" ? String(pg.id).slice(0, 8) : pg.title || null;

@@ -25,12 +25,17 @@ test('both languages have exactly the guide pages', async () => {
   for (const lang of Object.keys(SECTIONS)) assert.deepEqual((await readdir(path.join(dir, lang))).sort(), want, lang);
 });
 
-test('every page has a title, the five sections in order and at least one diagram', async () => {
+test('component articles follow the five-section format; Activity is a short task guide', async () => {
   for (const slug of await slugs()) {
     for (const [lang, names] of Object.entries(SECTIONS)) {
       const md = await readFile(path.join(dir, lang, `${slug}.md`), 'utf8');
       assert.match(md, /^# \S/, `${lang}/${slug}: title`);
       const h2 = [...md.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
+      if (slug === 'activity') {
+        assert.equal(h2.length, 3, `${lang}/${slug}: find work, interpret and recover`);
+        assert.match(md, /\[Portal\]\(#\/guide\/portal\)/);
+        continue;
+      }
       assert.deepEqual(h2.filter((x) => names.includes(x)), names, `${lang}/${slug}: sections`);
       assert.ok(extractFences(md).length >= 1, `${lang}/${slug}: a diagram`);
       assert.ok(md.length > 2500, `${lang}/${slug}: substance (${md.length} chars)`);

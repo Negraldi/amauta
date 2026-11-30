@@ -17,7 +17,7 @@ function picker(index, page) {
 }
 // The Guide page that explains a hub, linked from its head (0.8.1: help where the question arises).
 const GUIDE_FOR = { project: "odd", pipelines: "pipelines", memory: "kernel", memfile: "kernel", lint: "kernel", node: "kernel",
-  usage: "portal", session: "portal", tool: "portal", mcp: "portal", component: "install", settings: "install" };
+  usage: "activity", session: "activity", tool: "activity", mcp: "portal", component: "install", settings: "install" };
 function addGuideLink(page, kind) {
   const head = page.find((n) => n && /\bpage-head\b/.test(String(n.className || "")));
   if (head && GUIDE_FOR[kind]) head.append(h("a", { class: "guide-link", href: `#/guide/${GUIDE_FOR[kind]}` }, t("guide.about")));

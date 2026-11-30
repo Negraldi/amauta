@@ -291,6 +291,7 @@ function crumbBar(route) {
   const name = (c, i) => (c.key ? t(c.key) : i === end && state.pageTitle ? state.pageTitle : c.text); // an item says its own title
   const labels = full.map(name);
   const trail = full.filter((c, i) => i === end || labels[i] !== labels[i + 1]); // a group named like its only page is said once
+  if (trail.length < 2 && R.hubOf(route.kind) === "usage") return null; // Activity is already named by its heading
   const last = trail.length - 1;
   const crumb = (c, i) => {
     const label = labels[full.indexOf(c)];

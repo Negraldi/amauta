@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "guide"
 SLUGS = ("overview", "kernel", "install", "odd", "portal", "data-security", "code-security", "pipelines", "siblings",
-         "extras")
+         "extras", "activity")
 LANGS = ("en", "es")
 
 

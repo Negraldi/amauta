@@ -155,6 +155,30 @@ test('Undo previews what reverting changes, asks for confirmation, then posts th
   assert.doesNotMatch(view(env).textContent, /Restored \d+ file/);
 });
 
+test('editing after preview removes the old plan and invalidates even an open confirmation', async () => {
+  const { env, posts } = await boot();
+  choose(env, 'set-telemetry', 'off');
+  button(env, 'Preview changes').click(); await tick();
+  button(env, 'Apply changes').click();
+  const staleConfirm = button(env, 'Yes, apply now');
+  choose(env, 'set-telemetry', 'on');
+  assert.ok(!button(env, 'Yes, apply now'));
+  assert.match(view(env).textContent, /Preview discarded/);
+  staleConfirm.click(); await tick();
+  assert.equal(posts.filter((p) => p.path === 'apply').length, 0);
+});
+
+test('a preview that resolves after a draft edit stays discarded', async () => {
+  let complete;
+  const { env } = await boot({ '/api/settings/preview': () => new Promise((resolve) => { complete = resolve; }) });
+  choose(env, 'set-telemetry', 'off');
+  button(env, 'Preview changes').click();
+  choose(env, 'set-persona', 'neutral');
+  complete(PLAN); await tick();
+  assert.ok(!button(env, 'Apply changes'));
+  assert.equal(button(env, 'Preview changes').attrs.disabled, undefined);
+});
+
 test('Cancel on the confirmation sends nothing', async () => {
   const { env, posts } = await boot();
   choose(env, 'set-persona', 'neutral');
@@ -203,7 +227,7 @@ test('the preview shows the Codex changes when Codex is a target, and says so pl
   const withCodex = await boot({ '/api/settings/preview': async () => CODEX_PLAN });
   choose(withCodex.env, 'set-persona', 'neutral');
   button(withCodex.env, 'Preview changes').click(); await tick();
-  assert.match(view(withCodex.env).textContent, /Codex: files written: 2\. Removed: 0\. Kept because you edited them: 0\./);
+  assert.match(view(withCodex.env).textContent, /Codex: files to create or change: 2\. To remove: 0\. To keep because you edited them: 0\./);
   assert.match(view(withCodex.env).textContent, /AGENTS\.md/);
   const without = await boot();
   choose(without.env, 'set-persona', 'neutral');

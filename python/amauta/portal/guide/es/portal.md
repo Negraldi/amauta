@@ -4,6 +4,8 @@ El portal es una wiki local sobre todo lo que el harness sabe: memorias, skills,
 
 ## De qué está hecho
 
+En pantallas estrechas, deslice la tabla hacia un lado para leer la última columna.
+
 | Parte | Dónde | Papel |
 | --- | --- | --- |
 | Lanzador y CLI | `src/portal/` (`cli.js`, `launch.js`, `launcher.js`, `windows.js`) | `amauta portal`, `portal launch`, `portal install-launcher` |

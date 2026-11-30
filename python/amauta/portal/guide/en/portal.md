@@ -4,6 +4,8 @@ The portal is a local wiki over everything the harness knows: memories, skills, 
 
 ## What it is made of
 
+On narrow screens, scroll the table sideways to read the **Role** column.
+
 | Part | Where | Role |
 | --- | --- | --- |
 | Launcher and CLI | `src/portal/` (`cli.js`, `launch.js`, `launcher.js`, `windows.js`) | `amauta portal`, `portal launch`, `portal install-launcher` |

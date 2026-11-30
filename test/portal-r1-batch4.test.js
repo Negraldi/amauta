@@ -8,7 +8,7 @@ test('hub pages link to the Guide page that explains them', async () => {
   for (const [hash, routes, slug] of [['#/project', { '/api/projects': { projects: [{ name: 'repo', path: '/r', origin: ['cli'], odd: { features: 0, done: 0, total: 0, percent: 0 },
       sessions: 0, last: null, memories: 0, graph: { mirrored: false } }], folders: [], siblings: [] } }, 'odd'],
     ['#/memory', { '/api/memories': { available: true, items: [], types: [] } }, 'kernel'],
-    ['#/usage', { '/api/overview': { available: false }, '/api/costs': { enabled: false } }, 'portal']]) {
+    ['#/usage', { '/api/overview': { available: false }, '/api/costs': { enabled: false } }, 'activity']]) {
     const env = await boot(hash, routes);
     const head = tree(view(env)).find((e) => /\bpage-head\b/.test(e.className || ''));
     assert.ok(tree(head).some((e) => e.tagName === 'a' && e.attrs.href === `#/guide/${slug}`), hash);
@@ -16,8 +16,12 @@ test('hub pages link to the Guide page that explains them', async () => {
 });
 
 test('a missing memory offers an explicit recovery link to the memory list', async () => {
-  const env = await boot('#/memory/missing');
-  assert.ok(tree(view(env)).some((e) => e.tagName === 'a' && e.attrs.href === '#/memory' && e.textContent === 'Back to Memory'));
+  for (const source of ['', '?source=engram']) {
+    const env = await boot(`#/memory/missing${source}`);
+    assert.match(view(env).textContent, source ? /not found in Engram/ : /not found in amauta memory/);
+    assert.ok(tree(view(env)).some((e) => e.tagName === 'a' && e.attrs.href === `#/memory${source}`));
+    assert.doesNotMatch(view(env).textContent, /\[\[topic\]\]/);
+  }
 });
 
 test('an unknown address offers search next to the way back to Today', async () => {

@@ -91,11 +91,33 @@ const planOutput = () => h("div", { class: "settings-out", "aria-live": "polite"
 const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) }));
 const backupNote = (d) => d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup"));
 
+// A preview (including a pending response and its confirmation) belongs to exactly one draft.
+function previewVersion(out) {
+  let version = 0, active = false;
+  return {
+    start() { active = true; return ++version; },
+    current(id) { return active && id === version; },
+    clear(announce = false) {
+      if (announce && active) out.replaceChildren(h("p", { class: "muted" }, t("set.previewDiscarded")));
+      active = false;
+    },
+  };
+}
+
+function optionGroup(title, items, lead) {
+  return h("section", { class: "option-group" }, h("h2", null, t(title)), lead ? h("p", { class: "muted" }, t(lead)) : null, ...items);
+}
+async function settingsPost(action, body) {
+  try { return await postJson(`/api/settings/${action}`, body); }
+  catch (err) { return { ok: false, status: 0, data: { error: netError(err) } }; }
+}
+
 async function preferencesTab() {
   let info = await api("settings");
-  let draft = null;
+  let draft = null, checking = false;
   const formBox = h("div", null), preferenceOut = planOutput(), repairOut = planOutput();
   let out = preferenceOut;
+  const preview = previewVersion(preferenceOut);
   const marks = new Map(), controls = new Map();
   let previewBtn = null, repairBtn = null;
   const copy = (c) => ({ ...c, modules: { ...c.modules } });
@@ -103,7 +125,7 @@ async function preferencesTab() {
   const refreshMarks = () => {
     const changes = R.settingsChanges(info.current, draft);
     for (const [key, el] of marks) { const c = changes.find((x) => x.key === key); el.textContent = c ? "◆ " + t("set.changed", { from: valueLabel(c.from) }) : ""; }
-    if (previewBtn) setDisabled(previewBtn, changes.length === 0);
+    if (previewBtn) setDisabled(previewBtn, checking || changes.length === 0);
   };
   const option = (key, id, label, choices, value, help) => {
     const mark = h("span", { class: "changed" });
@@ -113,12 +135,10 @@ async function preferencesTab() {
     select.addEventListener("change", (e) => {
       const v = e.target.value;
       if (key.startsWith("module:")) draft.modules[key.slice(7)] = v; else draft[key] = v;
-      refreshMarks();
+      preview.clear(true); refreshMarks();
     });
     return h("div", { class: "option" }, h("label", { for: id }, t(label)), select, h("span", { class: "current" }, t("set.now", { value: valueLabel(value) })), mark, h("p", { id: `${id}-help`, class: "option-help muted" }, t(help)));
   };
-  const optionGroup = (title, items, lead) => h("section", { class: "option-group" }, h("h2", null, t(title)),
-    lead ? h("p", { class: "muted" }, t(lead)) : null, ...items);
   const prefOption = (key) => {
     const [, label, choices, help] = SETTING_OPTIONS.find((o) => o[0] === key);
     return option(key, `set-${key.replace("_", "-")}`, label, choices, info.current[key], help);
@@ -144,23 +164,27 @@ async function preferencesTab() {
   const busy = (key) => { out.replaceChildren(h("p", { role: "status", class: "muted" }, t(key))); };
   const fail = (res, retry) => failNote(out, res, retry);
   async function runPreview(repair) {
-    const body = R.settingsBody(info.current, draft, repair);
+    if (checking) return;
+    checking = true;
+    const body = R.settingsBody(info.current, draft, repair), id = repair ? null : preview.start();
+    if (repair) preview.clear();
     out.replaceChildren();
     out = repair ? repairOut : preferenceOut;
     setDisabled(previewBtn, true); setDisabled(repairBtn, true);
     busy("set.checking");
-    let res;
-    try { res = await postJson("/api/settings/preview", body); } catch (err) { res = { ok: false, status: 0, data: { error: netError(err) } }; }
-    setDisabled(repairBtn, false); refreshMarks();
+    const res = await settingsPost("preview", body);
+    checking = false; setDisabled(repairBtn, false); refreshMarks();
+    if (!repair && !preview.current(id)) return;
     if (!res.ok) return fail(res, () => runPreview(repair));
-    showPlan(res.data, repair);
+    showPlan(res.data, repair, id);
   }
-  function showPlan(plan, repair) {
+  function showPlan(plan, repair, id) {
     const confirmBox = h("div", null);
     const apply = h("button", { type: "button", class: "primary" }, t("set.apply"));
     apply.addEventListener("click", () => {
       setDisabled(apply, true);
-      confirmBox.replaceChildren(askConfirm(t("set.applyConfirm"), t("set.applyYes"), () => runApply(plan), () => { setDisabled(apply, false); confirmBox.replaceChildren(); }));
+      const commit = () => { if (repair || preview.current(id)) { preview.clear(); runApply(plan); } };
+      confirmBox.replaceChildren(askConfirm(t("set.applyConfirm"), t("set.applyYes"), commit, () => { setDisabled(apply, false); confirmBox.replaceChildren(); }));
     });
     const cancel = h("button", { type: "button" }, t("set.discard"));
     cancel.addEventListener("click", () => discardPreview(repair));
@@ -170,13 +194,12 @@ async function preferencesTab() {
   // Discard drops the draft: the form goes back to the saved values and focus returns to the first control that had been changed.
   function discardPreview(repair) {
     const first = R.settingsChanges(info.current, draft)[0];
-    out.replaceChildren(); buildForm();
+    preview.clear(); out.replaceChildren(); buildForm();
     (repair || !first ? repairBtn : controls.get(first.key)).focus();
   }
   async function runApply(plan) {
     busy("set.applying");
-    let res;
-    try { res = await postJson("/api/settings/apply", { apply_token: plan.apply_token, confirm: true }); } catch (err) { res = { ok: false, status: 0, data: { error: netError(err) } }; }
+    const res = await settingsPost("apply", { apply_token: plan.apply_token, confirm: true });
     if (!res.ok) return fail(res, () => runPreview(false));
     const d = res.data;
     const undo = d.undo_available ? h("button", { type: "button" }, t("set.undo")) : null;
@@ -190,8 +213,7 @@ async function preferencesTab() {
   }
   async function runUndoPreview() {
     busy("set.checkingUndo");
-    let res;
-    try { res = await postJson("/api/settings/undo/preview", {}); } catch (err) { res = { ok: false, status: 0, data: { error: netError(err) } }; }
+    const res = await settingsPost("undo/preview", {});
     if (!res.ok) return fail(res, () => runUndoPreview());
     const plan = res.data, confirmBox = h("div", null);
     const revert = h("button", { type: "button", class: "primary" }, t("set.revert"));
@@ -206,8 +228,7 @@ async function preferencesTab() {
   }
   async function runUndo(plan) {
     busy("set.undoing");
-    let res;
-    try { res = await postJson("/api/settings/undo", { apply_token: plan.apply_token, confirm: true }); } catch (err) { res = { ok: false, status: 0, data: { error: netError(err) } }; }
+    const res = await settingsPost("undo", { apply_token: plan.apply_token, confirm: true });
     if (!res.ok) return fail(res, () => runUndoPreview());
     const d = res.data;
     out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.undone")), writtenNote(d),

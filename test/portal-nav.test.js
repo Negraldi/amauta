@@ -141,12 +141,13 @@ test('an item page opens with a breadcrumb (text only, last item current) above 
   assert.ok(last, 'the last crumb is the current page');
 });
 
-test('list pages show the breadcrumb, the title, then the tabs of their hub (T8 j: one page-head pattern)', async () => {
+test('Activity omits the redundant breadcrumb and links directly to its own Guide article', async () => {
   const { env } = await boot('#/session');
   const kids = view(env).children;
-  assert.equal(kids[0], crumbNav(env));
-  assert.equal(kids[1].tagName, 'header');
-  const tabs = kids[2];
+  assert.ok(!crumbNav(env));
+  assert.equal(kids[0].tagName, 'header');
+  assert.ok(hrefs(kids[0]).includes('#/guide/activity'));
+  const tabs = kids[1];
   assert.equal(tabs.className, 'tabs');
   assert.deepEqual(hrefs(tabs), ['#/usage', '#/session', '#/tool']);
   assert.match(tabs.textContent, /Tools and skills/);
