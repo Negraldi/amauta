@@ -1,0 +1,30 @@
+# Portal review rubric v4
+
+Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f0d9e` from the [cycle 40 v3 close](portal-review-rubric-v3.md#cycle-40-frozen-outcome-b3f0d9e). [v3](portal-review-rubric-v3.md) still defines the six core journeys, rating axes, fixed views, and evidence protocol except for the clarifications below. Review criteria at cycle 50 after closing under v4. Do not start cycle 51.
+
+## Checkpoint decisions
+
+| Decision | Why |
+| --- | --- |
+| **Keep** all six journeys, Nielsen and quality ratings, the ≤10% process-to-usable threshold, and independent release gates | A 6/6 reference sample and 33/40 diagnose different things. Neither substitutes for repeatable safety, compatibility, AT or CI evidence. |
+| **Revise** the Settings and recovery matrices | Test clean Repair, Repair with an unsaved draft, opportunistic repair during Apply, scoped destructive removal, and writes after drift separately. Compare actual payload to declared scope and distinguish disclosed, surprising intent from unexplained writes. Measure search entry into a result separately from returning from a missing source. |
+| **Add** timing and interaction-state rows | Report browser navigation to the same ready marker separately from process startup, with fixed and dense rows. Add explicit settled, natural-pending and held-pending trusted discard; record stale/repeat, clean reopen, browse-caret/early key bursts and whether speech was queued by a live region or by focus/caret. Add the last beyond-cap model and a latest-run terminal tail that is not the root cause as stress probes. |
+| **Combine** adjacent focus evidence under the same landing, preserving raw measures | Report DOM/AX target, inset hits, complete focus outline, control label visibility, and any clipped panel border separately. Do not count decorative border clipping as a focus obstruction or pool probe repeats with independent cells. |
+| **Retire** a single aggregate timing or speech figure as shorthand for readiness | A faster process can hide slower browser render; DOM and AX can hide silent speech. Keep actual old measurements, report all components, and mark unverified rows rather than assuming a pass. |
+
+## Comparable readings from the bridge
+
+| v4 field on `b3f0d9e` | Cycle 40 evidence (scored only under v3) |
+| --- | --- |
+| Workflows and diagnostics | Fixed 6/6; Nielsen 33/40; visual 4/4/3/3; technical 4/4.5/3.5. Native recovery heading stayed fully painted and top notice border returned 0/2 → 2/2. Clear 35/35 and widen 42/42 in the paired sample. |
+| Settings scope | 16/16 stale-target confirmations rejected without writes in the scoped sample. Clean/dirty Repair both reach the same registered target; dirty Repair includes the explicitly previewed draft despite ambiguous entry copy. |
+| Real AT | Exactly once: matched discard 7/20 → 20/20, stale recovery 26/26, held progress 48/48. Two unmatched early browse-caret overlaps are stress evidence, not an additional paired denominator. Search failures held; successful-count speech remains variable. |
+| Startup vs browser navigation | Process-to-usable vs v0.8.0: Today +7.7% fixed, +5.6% dense; browser navigation-to-same-marker +14.1%, +10.35%. Guide text −2.4% process. Six alternating pairs each; no claim that a Settings diff caused the timing differences. |
+| Requested Guide work | 0/6 eager Mermaid requests. Candidate opt-in 979,846 B, median 310.6/266.2 ms to visible flowchart/sequence, with median 115/80 ms long tasks. No matched opt-in in v0.8.0. |
+
+## Validating the final candidate
+
+- Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
+- Closed-dialog search replies must stay silent and not replace hidden content. For stale Settings and discard, record exact once-only reason/remedy or invalidation text and the next focus/retry. For progress, use short pairs (no late announcement) and held pairs (one pending announcement); track unpaired stress separately. Positive controls and queue evidence are required to claim an AT behavior; no blanket conformance claim.
+- Keep write-scope, backward compatibility, no known serious accessibility barrier, and loopback/Host/Origin/token defenses as gates. Record the exact commit for full local tests, Linux and macOS CI and the portable Windows job. Linux-only portable results, synthetic npm and report-only smoke tests are not substitutes. Separate expected backup/audit state from payload. Do not exercise user runtime directories.
+- At cycle 50, close under v4 and take a last criteria checkpoint. If the exact candidate passes release checks, publish `v0.8.1` on GitHub with limitations and upgrade notes; otherwise record precisely what prevented publication without extending the cycle series.

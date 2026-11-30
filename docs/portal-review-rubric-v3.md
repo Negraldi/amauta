@@ -93,6 +93,13 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - Firefox/Orca: exactly one localized stale reason and remedy **0/26 → 26/26** (two per baseline case); two repetitions focused the heading without speaking its separate title. Held progress queued once while pending **19/48 → 48/48**; no obsolete queued progress in the candidate natural sample. Search controls held. Keyboard discard acted correctly and kept focus but speech held **0/12** on the matched sample.
 - Full suite: 1,363 Node passed; 1,109 Python run, two skipped. No new whole-portal ratings or platform CI promotion.
 
+## Cycle 40 frozen outcome (`b3f0d9e`)
+
+- Fixed browser sample **6/6**; Nielsen **33/40**, visual **4/4/3/3**, technical **4/4.5/3.5**. Clear **35/35** and widen **42/42** held, native notice top border **0/2 → 2/2**. The real installer rejected all **16/16** stale target confirmations in scope. No unexplained payload in those tested workflows.
+- Private Firefox/Orca: matched discard **7/20 → 20/20**, stale error **26/26** and held progress **48/48** held. Two unmatched early browse-caret overlaps and variable search result-count speech are open stress evidence. No other AT claim.
+- Process-to-usable vs v0.8.0: Today **+7.7% fixed / +5.6% dense** passed, while browser navigation was **+14.1% / +10.35%**. Guide text process **−2.4%**. Guide activation still transferred **979,846 B** and medians of **115/80 ms** long tasks. Existing threshold unchanged. Local full suite passed 1,363 Node and 1,109 Python run, two skipped; no hosted platform verdict.
+- Cycle 40 is closed under v3. [Rubric v4](portal-review-rubric-v4.md) starts cycle 41 on the same frozen evidence; do not reinterpret these scores.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
