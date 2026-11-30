@@ -18,6 +18,16 @@ amauta install && amauta status
 
 From then on `amauta upgrade` is the new one. Rollback: `git -C <amauta checkout> checkout main && amauta install`.
 
+## From 0.7.0 to 0.8.0
+
+Once `v0.8.0` is published, preview with `amauta upgrade --to v0.8.0 --dry-run`, then upgrade and run `amauta status`.
+
+- The installed instruction blocks choose a workflow per request. Existing ODD tasks, notes and manifests need no migration.
+- If a launcher command uses `--port 0`, omit the flag instead. Direct `amauta portal --port 0` still works.
+- Sync preserves divergent personal skill copies. If a copy conflicts, compare its changes with the source before replacing it.
+- Rollback: reinstall from the previously working branch or tag. Use `amauta version` and the install checkout to identify
+  that revision before upgrading; a package version is not necessarily a published tag.
+
 ## From 0.6.0 to 0.7.0
 
 ```bash
