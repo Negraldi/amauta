@@ -94,14 +94,19 @@ function sessionModelList(usage) {
 function modelPanel(models) {
   return [modelBars(models), h("p", { class: "muted" }, t("usage.shareNote"))];
 }
+let costEvidenceOpen = false;
 function costPanel(c) {
   if (c.error) return panel(t("cost.title"), h("p", { class: "warn" }, ts(c.error)));
   if (!c.enabled) return null;
-  return panel(t("cost.title"), h("p", { class: "warn" }, ts(c.label)),
-    c.invalid_prices && c.invalid_prices.length ? h("p", { class: "warn" }, t("cost.invalid", { models: c.invalid_prices.join(", ") })) : null,
+  const priced = c.models.filter((m) => m.cost != null).length;
+  const summary = t("cost.coverage", { priced: fmt(priced), total: fmt(c.models.length) });
+  const details = h("details", { class: "cost-evidence", open: costEvidenceOpen }, h("summary", null, t("cost.breakdown"), " · ", summary),
+    h("p", { class: "muted" }, ts(c.label)), h("p", null, t("cost.total"), " ", h("strong", null, R.fmtDecimal(c.total || 0, 2))),
+    c.invalid_prices?.length ? h("p", { class: "warn" }, t("cost.invalid", { models: c.invalid_prices.join(", ") })) : null,
     table("cost", [{ key: "model", label: t("col.model"), render: modelName }, { key: "cost", label: t("cost.estimated"), num: true,
-      render: (v) => (v == null ? t("cost.noPrice") : R.fmtDecimal(v, 2)) }], c.models),
-    h("p", null, t("cost.total"), " ", h("strong", null, R.fmtDecimal(c.total || 0, 2))));
+      render: (v) => (v == null ? t("cost.noPrice") : R.fmtDecimal(v, 2)) }], c.models));
+  details.addEventListener("toggle", () => { costEvidenceOpen = details.open; });
+  return details;
 }
 
 // Telemetry is counted over all time, whatever the filters say: it closes the page, labelled, never under the scoped figures.
@@ -136,13 +141,13 @@ async function viewOverview() {
   const runtimeCols = [{ key: "runtime", label: t("col.runtime"), render: runtimeBadge }, { key: "sessions", label: t("nav.session"), num: true },
     { key: "messages", label: t("col.messages"), num: true }, ...KINDS.map(([k, l]) => ({ key: k, label: t(l), num: true }))];
   return [
-    h("p", { class: "lead" }, usageSentence(o.totals, o.cache_hit_ratio, c)),
+    h("p", { class: "lead" }, usageSentence(o.totals, o.cache_hit_ratio, c)), costPanel(c),
     panel(t("usage.tokensPerDay"), usageChart(o.daily)),
     panel(t("usage.sessionsPerDay"), o.daily.length ? table("sessday", [{ key: "day", label: t("col.day") },
       { key: "sessions", label: t("nav.session"), num: true }, { key: "messages", label: t("col.messages"), num: true }], o.daily) : empty(t("usage.noSessionsRange"))),
     panel(t("usage.modelSplit"), ...modelPanel(o.models)),
     o.runtimes && o.runtimes.length > 1 ? panel(t("usage.byRuntime"), table("runtimes", runtimeCols, o.runtimes)) : null,
-    costPanel(c), eventsLine(o),
+    eventsLine(o),
   ].filter(Boolean);
 }
 

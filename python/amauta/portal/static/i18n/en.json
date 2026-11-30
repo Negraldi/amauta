@@ -61,6 +61,8 @@
  "common.saving": "Saving.",
  "common.yes": "yes",
  "cost.estimated": "Estimated cost",
+ "cost.breakdown": "Show cost breakdown",
+ "cost.coverage": "{priced} of {total} models priced",
  "cost.invalid": "Invalid prices (those models are not costed): {models}",
  "cost.noPrice": "no price",
  "cost.title": "Cost estimate",

@@ -36,7 +36,13 @@ test('Usage leads with one plain sentence about what was spent in the filtered r
   const lead = tree(view(env)).find((e) => e.tagName === 'p' && e.className === 'lead');
   assert.equal(lead.textContent, 'You spent 160 input and 85 output tokens in 3 messages across 2 sessions; the cache served 50.0% of the input.');
   const cost = await boot('#/usage', { '/api/costs': { enabled: true, label: 'Estimate', models: [{ model: 'm', cost: 1.5 }], total: 1.5 } });
-  assert.match(tree(view(cost)).find((e) => e.className === 'lead').textContent, /Estimated cost: 1\.50\.$/);
+  const costNodes = tree(view(cost));
+  assert.match(costNodes.find((e) => e.className === 'lead').textContent, /Estimated cost: 1\.50\.$/);
+  const evidence = costNodes.find((e) => e.tagName === 'details' && e.className === 'cost-evidence');
+  assert.ok(evidence);
+  assert.ok(costNodes.indexOf(evidence) < costNodes.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Model split'));
+  assert.match(evidence.textContent, /1 of 1 models priced/);
+  assert.equal(evidence.attrs.open, undefined);
 });
 
 // T8 final polish (3): the filter bar is the one statement of the filters; the page head no longer repeats it in words.
