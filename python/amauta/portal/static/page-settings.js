@@ -90,6 +90,7 @@ function failNote(out, res, retry, announce) {
     res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null,
     h("p", null, advice), adv.again ? h("button", { type: "button", onclick: retry }, t("set.previewAgain")) : null);
   showSettingsOutput(out, note, title);
+  keepFocusClear(note, true);
   announce(`${reason}. ${advice}`);
 }
 // A question with the accent button and Go back, in the row of the thing it confirms.
@@ -114,12 +115,15 @@ function confirmSetting(box, trigger, text, yes, commit, plan) {
 function settingsAnnouncements() {
   const make = (role, live) => h("p", { class: "visually-hidden", role, "aria-live": live, "aria-atomic": "true" });
   const status = make("status", "polite"), alert = make("alert", "assertive");
-  let timer;
+  let timer, discardTimer;
   const stop = () => clearTimeout(timer);
+  const warn = (text) => { clearTimeout(discardTimer); alert.textContent = text; };
   return {
-    nodes: [status, alert], stop,
-    status(text) { stop(); status.textContent = text; },
-    alert(text) { alert.textContent = text; },
+    nodes: [status, alert], stop, alert: warn,
+    discard(text) {
+      stop(); status.textContent = ""; warn("");
+      discardTimer = setTimeout(() => warn(text), 350);
+    },
     progress(text) { stop(); timer = setTimeout(() => { status.textContent = text; }, 750); },
   };
 }
@@ -134,7 +138,7 @@ const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d
 const backupNote = (d) => d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup"));
 
 // A preview (including a pending response and its confirmation) belongs to exactly one draft.
-function previewVersion(out, announceStatus) {
+function previewVersion(out, announceDiscard) {
   let version = 0, active = false;
   return {
     start() { active = true; return ++version; },
@@ -143,7 +147,7 @@ function previewVersion(out, announceStatus) {
       if (announce && active) {
         const text = t("set.previewDiscarded");
         out.replaceChildren(h("p", { class: "muted" }, text));
-        announceStatus(text);
+        announceDiscard(text);
       }
       active = false;
     },
@@ -168,7 +172,7 @@ async function preferencesTab() {
   const formBox = h("div", null), preferenceOut = planOutput(), repairOut = planOutput();
   let out = preferenceOut;
   const announce = settingsAnnouncements();
-  const preview = previewVersion(preferenceOut, announce.status);
+  const preview = previewVersion(preferenceOut, announce.discard);
   const marks = new Map(), controls = new Map();
   let previewBtn = null, repairBtn = null;
   const copy = (c) => ({ ...c, modules: { ...c.modules } });

@@ -205,7 +205,10 @@ test('editing after preview removes the old plan and invalidates even an open co
   choose(env, 'set-telemetry', 'on');
   assert.ok(!button(env, 'Yes, apply now'));
   assert.ok(tree(view(env)).includes(status));
-  assert.match(status.textContent, /Preview discarded/);
+  assert.equal(status.textContent, '', 'discard must not share the pending progress channel');
+  const alert = tree(view(env)).find((e) => e.attrs['aria-live'] === 'assertive');
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.match(alert.textContent, /Preview discarded/);
   staleConfirm.click(); await tick();
   assert.equal(posts.filter((p) => p.path === 'apply').length, 0);
 });
