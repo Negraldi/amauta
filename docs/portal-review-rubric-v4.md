@@ -33,6 +33,12 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Vs v0.8.0, six quiet alternating pairs per shape measured Today fixed **+8.45%** process / **+18.42%** navigation and dense **+5.40% / +7.52%**. This process block passed but does not erase cycle 41's fixed miss. In two disposable prototypes, removing immediate route focus moved the same layout into the first-frame overflow check, without consistent benefit at the usable marker. Do not adopt either. The trusted-key probe reproduced a separate Skip link hash collision on unmodified and prototype builds.
 - Full suite: 1,365 Node passed; 1,109 Python run, two skipped. No new global or platform ratings.
 
+## Cycle 43 outcome (`cb63c6d`)
+
+- Settled Skip preserved route/history and reached a usable action **0/56 → 56/56** in Chrome and Firefox; alias ingress **32/32** and menu restore **5/5** held. A held `boot.js` still caused a hash collision **21/21** on each pin. Holding only dictionaries let the candidate preserve route/history **21/21**, but the exact task's initial render took focus back in **3/3** task cells.
+- Reject the Today containment prototype: 326 → 236 dirty layout objects did not consistently shorten elapsed time from response to usable action; the short dense desktop lost six links from the initial Chromium accessibility tree and rendered them after scrolling. Keep route focus and overflow semantics; retest final startup rather than tuning this path without a traceable user benefit.
+- Full suite: 1,366 Node passed; 1,109 Python run, two skipped. No updated global ratings or final platform promotion.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
