@@ -64,7 +64,7 @@ architecture, layout and interaction patterns across the full portal. A new them
 4. **Independent review.** A reviewer runs Impeccable `critique` and scores the ten Nielsen heuristics; a separate
    reviewer runs browser accessibility, responsive, performance and Impeccable `audit`/detector checks without seeing
    the first score. Record route, fixture, device, failure, severity and evidence. Fix priority issues together and
-   recheck the same scenarios after each batch. Keep the rubric fixed through cycle 10. If a cycle finds no actionable
+   recheck the same scenarios after each batch. Keep the rubric fixed within each ten-cycle block. If a cycle finds no actionable
    improvement, record the limit of the evidence rather than re-running an unchanged review.
 
 | Dimension | Proposed exit gate |
@@ -76,18 +76,19 @@ architecture, layout and interaction patterns across the full portal. A new them
 | Performance and reliability | No more than 10% regression on the median usable-render time of the reference fixture, same browser and machine across at least five runs; report dense fixture results separately. No silent caps, no accidental writes, no blockers or high-severity UI defects. |
 | Release | Old links and settings still work; no weaker host/origin/token checks or extra permissions. Relevant portal tests, full `npm test`, Linux/macOS CI and the portable Windows job pass. |
 
-## Rubric checkpoint after cycle 10
+## Rubric review every ten cycles
 
-The checkpoint is complete. Use [rubric v2](portal-review-rubric-v2.md) from cycle 11.
+Review the rubric after cycles **10, 20, 30, and every ten cycles thereafter**. Cycle 10 established [rubric v2](portal-review-rubric-v2.md).
+The cycle 20 checkpoint was not held; the next scheduled review follows cycle 30. Do not reinterpret past scores retroactively.
 
-Close cycle 10 against the original rubric and publish its score, changes from cycle 9, and coverage gaps before
-changing the criteria. Use the evidence from cycles 1–10 to retain, revise, add, retire, or merge criteria; explain
-which findings and workflows justify each change. Keep safety, compatibility and release gates separate from ratings.
-
-From cycle 11, give the revised rubric a version and baseline it on the cycle 10 candidate. Carry forward unchanged
-measures; for changed measures, show the old and new results side by side where evidence permits. Unmeasured states
-stay unverified. Do not equate a higher score from changed criteria with a product improvement. Continue independent
-review and corrections under the revised rubric and report movements, regressions and open blockers after each cycle.
+1. Close the milestone cycle under the current rubric. Record its score, comparable changes from the preceding cycle, and coverage gaps.
+2. Use evidence from the preceding ten cycles to decide which criteria to keep, revise, add, retire, or merge. Explain the reasons.
+   Keep safety, compatibility and release gates separate from ratings.
+3. If the criteria change, version the new rubric and use the same milestone candidate as its baseline. Carry forward unchanged
+   measures and show old and new results side by side where evidence permits. If no criteria change, record why. Unmeasured states
+   stay unverified; a higher score under different criteria does not demonstrate a product improvement.
+4. Continue independent review and corrections under the resulting rubric. Report improvements, regressions, and open blockers
+   after each cycle.
 
 ## Observed review results
 

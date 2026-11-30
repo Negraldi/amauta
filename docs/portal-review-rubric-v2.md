@@ -1,6 +1,6 @@
 # Portal review rubric v2
 
-**Use from cycle 11.** The comparison anchor is `5adce17`, the last cycle measured under [the original rubric](portal-0.8.1-redesign-plan.md). This revision adds workflow evidence and separates release gates from ratings. It does not change any historical score or make unresolved publishing conditions optional.
+**Use from cycle 11.** The comparison anchor is `5adce17`, the last cycle measured under [the original rubric](portal-0.8.1-redesign-plan.md). This revision adds workflow evidence and separates release gates from ratings. It does not change any historical score or make unresolved publishing conditions optional. The next [ten-cycle rubric review](portal-0.8.1-redesign-plan.md#rubric-review-every-ten-cycles) follows cycle 30.
 
 ## What changed after ten cycles
 
