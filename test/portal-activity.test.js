@@ -37,13 +37,15 @@ test('Usage leads with one plain sentence about what was spent in the filtered r
   assert.equal(lead.textContent, 'You spent 160 input and 85 output tokens in 3 messages across 2 sessions; the cache served 50.0% of the input.');
   const cost = await boot('#/usage', { '/api/costs': { enabled: true, label: 'Estimate', models: [{ model: 'm', cost: 1.5 }], total: 1.5 } });
   const costNodes = tree(view(cost));
-  assert.match(costNodes.find((e) => e.className === 'lead').textContent, /Estimated cost: 1\.50\.$/);
+  assert.doesNotMatch(costNodes.find((e) => e.className === 'lead').textContent, /Estimated cost/);
   const evidence = costNodes.find((e) => e.tagName === 'details' && e.className === 'cost-evidence');
   assert.ok(evidence);
+  assert.ok(costNodes.indexOf(evidence) < costNodes.findIndex((e) => e.className === 'lead'), 'cost evidence precedes verbose usage copy');
   assert.ok(costNodes.indexOf(evidence) < costNodes.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Model split'));
   assert.match(evidence.textContent, /1 of 1 models priced/);
   assert.equal(evidence.attrs.open, undefined);
   const summary = tree(evidence).find((e) => e.tagName === 'summary');
+  assert.match(summary.textContent, /Estimated cost: 1\.50/);
   assert.ok(summary.listeners.focus?.length, 'the native zoom focus ring must clear sticky chrome');
 });
 

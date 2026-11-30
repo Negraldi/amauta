@@ -2,12 +2,11 @@
 // Activity pages: what was spent (#/usage), sessions (#/session), and tools and skills (#/tool).
 // Part of the portal UI split by page (plan N11); shares the globals of app.js, loaded before boot.js.
 
-// Usage opens with one sentence answering "what did I spend" for the filtered range (impeccable critique, plan N12f).
-function usageSentence(tot, hit, c) {
+// One sentence answers what was used in the filtered range.
+function usageSentence(tot, hit) {
   const p = { messages: tn("usage.messagesN", tot.messages, { n: fmt(tot.messages) }),
     sessions: tn("usage.sessionsN", tot.sessions, { n: fmt(tot.sessions) }), input: short(tot.input), output: short(tot.output), hit: pct(hit) };
-  const cost = c && c.enabled && c.total != null ? " " + t("usage.costLead", { cost: R.fmtDecimal(c.total, 2) }) : "";
-  return t(hit == null ? "usage.summaryNoCache" : "usage.summary", p) + cost;
+  return t(hit == null ? "usage.summaryNoCache" : "usage.summary", p);
 }
 
 // Every calendar day from the first to the last one with data, empty days as zeros: the date axis never skips a day.
@@ -100,7 +99,8 @@ function costPanel(c) {
   if (!c.enabled) return null;
   const priced = c.models.filter((m) => m.cost != null).length;
   const coverage = t("cost.coverage", { priced: fmt(priced), total: fmt(c.models.length) });
-  const summary = protectFocus(h("summary", null, t("cost.breakdown"), " · ", coverage));
+  const estimate = t("cost.breakdown", { cost: R.fmtDecimal(c.total || 0, 2) });
+  const summary = protectFocus(h("summary", null, estimate, " · ", coverage));
   const details = h("details", { class: "cost-evidence", open: costEvidenceOpen }, summary,
     h("p", { class: "muted" }, ts(c.label)), h("p", null, t("cost.total"), " ", h("strong", null, R.fmtDecimal(c.total || 0, 2))),
     c.invalid_prices?.length ? h("p", { class: "warn" }, t("cost.invalid", { models: c.invalid_prices.join(", ") })) : null,
@@ -145,7 +145,7 @@ async function viewOverview() {
   const runtimeCols = [{ key: "runtime", label: t("col.runtime"), render: runtimeBadge }, { key: "sessions", label: t("nav.session"), num: true },
     { key: "messages", label: t("col.messages"), num: true }, ...KINDS.map(([k, l]) => ({ key: k, label: t(l), num: true }))];
   return [
-    h("p", { class: "lead" }, usageSentence(o.totals, o.cache_hit_ratio, c)), costPanel(c),
+    costPanel(c), h("p", { class: "lead" }, usageSentence(o.totals, o.cache_hit_ratio)),
     panel(t("usage.tokensPerDay"), usageChart(o.daily)),
     panel(t("usage.sessionsPerDay"), o.daily.length ? table("sessday", [{ key: "day", label: t("col.day") },
       { key: "sessions", label: t("nav.session"), num: true }, { key: "messages", label: t("col.messages"), num: true }], o.daily) : empty(t("usage.noSessionsRange"))),
