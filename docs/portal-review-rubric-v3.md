@@ -39,6 +39,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 | Startup and opt-in | Today −24.1% fixed and −12.9% dense versus v0.8.0 with a common landmark checkpoint. Guide opt-in 979,846 B and median long tasks 117 ms flow, 82 ms sequence. |
 | Platform | Local full, scoped and portable Linux checks passed. Final required macOS and Windows CI not established. |
 
+## Cycle 31 outcome (`3721b73` vs `7a955d2`)
+
+- The independent workflow sample exercised 18 disposable real-installer fixtures and eight Chrome Settings flows. Aligned default and custom targets passed; wrong-root residual links fell **21 → 0** in each of the two mismatched-launch configurations. Stale registered-target confirmations rejected without writes **0/4 → 4/4**, covering Apply and Undo. The separate technical sample was **0/2 → 2/2**; do not pool overlapping conditions.
+- Settings focus/hit geometry held **28/28** on each ref. Complete outline paint improved **25/28 → 28/28**; three readings at 390 px shared one clipped confirmation row. Negative guards held **20/20**. Full suite: 1,359 Node passed; 1,108 Python run, two skipped. No fresh whole-portal scores or performance timings.
+- **Release hold:** a pre-existing missing managed Codex link at the correct default target was silently recreated by both refs and remained after Undo. The candidate also showed that omission at the correct custom target. Correct target selection is not the same as complete write disclosure. Other workflows, wider native AT and final hosted CI were not rerun.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
