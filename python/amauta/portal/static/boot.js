@@ -138,7 +138,16 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && navOpen()) setNav(false, true);
   else if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); openPalette(); }
   else if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openPalette(); }
+  else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) goShortcut(e);
 });
+// Two-key shortcuts to the hubs (0.8.1): G, then a letter within a second. Named in the palette hint.
+const GO = { h: "#/", p: "#/project", m: "#/memory", a: "#/usage", c: "#/component", s: "#/settings" };
+let goAt = 0;
+function goShortcut(e) {
+  const k = String(e.key || "").toLowerCase(), now = Date.now();
+  if (goAt && now - goAt < 1000 && GO[k]) { e.preventDefault(); location.hash = GO[k]; goAt = 0; return; }
+  goAt = k === "g" ? now : 0;
+}
 
 // The phone menu: the Menu button toggles it; Esc and a tap on the scrim close it and give focus back to the button. While it
 // is open, focus starts on its first link and the page behind it (content, filters, the rest of the top bar) is inert.
