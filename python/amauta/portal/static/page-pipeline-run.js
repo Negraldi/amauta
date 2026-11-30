@@ -151,6 +151,7 @@ function followRun(pr, p, run, parts, live = true) {
   const mine = (parts.token = (parts.token || 0) + 1); // a newer follow on this card, or leaving the page, ends this one
   const current = () => parts.token === mine && parts.card?.isConnected !== false;
   if (live) actions.replaceChildren(cancelButton(pr, run, actions));
+  parts.selectHistory?.(live ? null : run);
   items.forEach((li) => { li.setStatus("idle"); li.setSeconds(null); });
   // A step by its id (the pipeline may have been reordered since an old run); by its index for runs without ids.
   const itemFor = (e) => (e.id && items.find((li) => li.getAttribute("data-id") === e.id)) || items[e.step];

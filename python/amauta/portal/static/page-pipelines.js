@@ -134,8 +134,8 @@ function modePicker(p, apply) {
   return h("label", { class: "pipe-mode" }, `${t("pipe.mode")} `, pick);
 }
 
-// Recent runs as marks, oldest first; a mark replays that run in the console.
-function historyStrip(p, open) {
+// Status and date are visible before a run is replayed; the selected archive remains identifiable.
+function historyStrip(p, open, parts) {
   if (!p.history || !p.history.length) return null;
   const describe = (r) => t("pipe.histLabel", { status: t(`pipe.s.${r.status}`), at: R.fmtDateTime(r.started),
     seconds: r.seconds == null ? "?" : R.fmtDecimal(r.seconds, 1), trigger: t(`pipe.t.${r.trigger}`) })
@@ -143,13 +143,19 @@ function historyStrip(p, open) {
   const marks = [...p.history].reverse().map((r) => {
     const label = describe(r);
     const attrs = { type: "button", class: "hist-mark", "data-status": r.status, "aria-label": label, title: label };
-    const b = h("button", attrs, STEP_MARK[r.status] || "?");
-    b.addEventListener("click", () => open(r.run));
-    return h("li", null, b);
+    const status = t(`pipe.s.${r.status}`), at = R.fmtDateTime(r.started);
+    const button = h("button", attrs, h("span", { "aria-hidden": "true" }, STEP_MARK[r.status] || "?"), ` ${status} · ${at}`);
+    button.addEventListener("click", () => open(r.run));
+    button.addEventListener("focus", () => keepFocusClear(button));
+    return { run: r.run, button };
   });
+  parts.selectHistory = (run) => {
+    parts.historyRun = run;
+    for (const m of marks) m.button.setAttribute("aria-pressed", String(m.run === run));
+  };
+  parts.selectHistory(parts.historyRun);
   return h("div", { class: "pipe-history" }, h("span", { class: "muted" }, `${t("pipe.history")}: `),
-    h("ol", { "aria-label": t("pipe.history") }, marks),
-    h("span", { class: "muted" }, ` ${t("pipe.histLatest", { run: describe(p.history[0]) })}`));
+    h("ol", { "aria-label": t("pipe.history") }, marks.map(({ button }) => h("li", null, button))));
 }
 
 function lastDetails(p) {
@@ -181,7 +187,7 @@ function checkButton(pr, p, result) {
 // What a finished run changes: schedules' state, the first failure, outputs and the history marks. `parts.refresh`
 // reloads them from the server when the live run the card follows ends.
 function recentSection(pr, p, parts) {
-  const recentOf = (q) => [...scheduleLines(q), ...lastDetails(q), historyStrip(q, (run) => followRun(pr, p, run, parts, false))];
+  const recentOf = (q) => [...scheduleLines(q), ...lastDetails(q), historyStrip(q, (run) => followRun(pr, p, run, parts, false), parts)];
   const box = h("div", { class: "pipe-recent" }, recentOf(p));
   let asked = 0;
   parts.refresh = async () => {

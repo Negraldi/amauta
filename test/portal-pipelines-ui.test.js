@@ -114,7 +114,8 @@ const shown = (view) => cards(view).filter((c) => !c.hidden).map((c) => tree(c).
 
 test('category pills with counts and a search narrow the cards', async () => {
   const { view } = await boot();
-  const pills = tree(view).filter((e) => e.tagName === 'button' && e.attrs['aria-pressed']);
+  const group = tree(view).find((e) => e.attrs.role === 'group' && /\bsegmented\b/.test(e.className));
+  const pills = tree(group).filter((e) => e.tagName === 'button' && e.attrs['aria-pressed']);
   assert.deepEqual(pills.map((b) => b.textContent), ['All (3)', 'Finance (1)', 'Sales (1)']);
   assert.equal(pills[0].attrs['aria-pressed'], 'true');
   pills[1].click();
@@ -176,6 +177,8 @@ test('history marks, the first failure, step types and durations, outputs and th
   const marks = tree(hist).filter((e) => e.tagName === 'button');
   assert.equal(marks.length, 2);
   assert.match(marks[1].attrs['aria-label'], /failed/, 'newest on the right');
+  assert.match(marks[1].textContent, /failed.*2026-11-08/, 'status and date are visible without a tooltip');
+  assert.equal(marks[1].attrs['aria-pressed'], 'false');
   assert.match(weekly.textContent, /connection lost/);
   assert.match(weekly.textContent, /Python/);
   assert.match(weekly.textContent, /1\.2 s/);
@@ -187,6 +190,8 @@ test('history marks, the first failure, step types and durations, outputs and th
   assert.match(monthly.textContent, /day 1 of each month at 06:00/);
   assert.ok(tree(monthly).some((e) => e.tagName === 'code' && e.textContent === 'amauta pipeline schedule-hint monthly'));
   marks[0].click();
+  assert.equal(marks[0].attrs['aria-pressed'], 'true');
+  assert.equal(marks[1].attrs['aria-pressed'], 'false');
   await tick(60);
   assert.equal(polled.at(-1), 'weekly-0.jsonl', 'a mark opens that run in the console');
   marks[1].click(); // weekly-0 never ends in this fixture: opening another run stops its loop
