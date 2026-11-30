@@ -4,6 +4,13 @@
 // in page-*.js and boot.js starts everything (plan N11).
 const token = document.querySelector('meta[name="portal-token"]').content;
 const $ = (id) => document.getElementById(id);
+let skipHash;
+$("skip").addEventListener("click", (event) => {
+  event.preventDefault(); // #view is a document target, not a portal route.
+  skipHash = location.hash;
+  $("view").focus({ preventScroll: true }); window.scrollTo?.(0, 0);
+});
+$("skip").hidden = false;
 const SVGNS = "http://www.w3.org/2000/svg";
 const R = globalThis.AmautaRoute, MD = globalThis.AmautaMarkdown, TH = globalThis.AmautaTheme, I = globalThis.AmautaI18n; // i18n.js, theme.js, markdown.js and wikiroute.js load first (see index.html)
 const { t, tn, ts } = I; // t(key, params): portal chrome; tn(key, n, params): plural; ts(text): English text sent by the server (see i18n.js)
@@ -358,13 +365,6 @@ function paintProjectSelect() {
   const cur = $("project").value;
   $("project").replaceChildren(h("option", { value: "" }, t("filters.projectAny")), ...byName(state.projectNames).map((name) => h("option", { value: name }, name)));
   $("project").value = cur;
-}
-async function loadProjects() {
-  try {
-    const s = await api("sessions", { days: 3650, limit: 1 });
-    state.projectNames = s.projects.map((p) => p.project);
-    paintProjectSelect();
-  } catch (_) { /* optional */ }
 }
 
 // ---- language: the static text of index.html is filled from the dictionary by id; everything else is built with t() when a route renders ----

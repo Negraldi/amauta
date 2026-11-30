@@ -263,6 +263,9 @@ function protectFocus(control, context) {
 }
 const focusRouteKey = (r) => JSON.stringify([r.kind, r.id, r.source || r.query?.source, r.query?.task, r.query?.pipe]);
 function focusRoute(route, title) {
+  const skip = skipHash !== undefined && (R.redirectOf(skipHash) || skipHash) === location.hash && document.activeElement === $("view");
+  skipHash = undefined;
+  if (skip) return;
   if (jumpToTask(route)) return;
   const pipe = route.kind === "pipelines" && route.query?.pipe && document.querySelector(".pipe-target");
   if (pipe) { pipe.focus({ preventScroll: true }); pipe.scrollIntoView({ block: "start" }); return; }
@@ -286,11 +289,13 @@ function jumpToTask(route) {
 }
 // A route change closes the search palette and the Display popover (its Edit themes link navigates).
 function closeDisplay() { const p = $("prefs"); if (typeof p.hidePopover === "function" && p.matches(":popover-open")) p.hidePopover(); }
-$("skip").addEventListener("click", (event) => {
-  event.preventDefault(); // #view is a document target, not a portal route.
-  $("view").focus({ preventScroll: true });
-  window.scrollTo?.(0, 0);
-});
+async function loadProjects() {
+  try {
+    const s = await api("sessions", { days: 3650, limit: 1 });
+    state.projectNames = s.projects.map((p) => p.project);
+    paintProjectSelect();
+  } catch (_) { /* optional */ }
+}
 window.addEventListener("hashchange", () => { closePalette(); closeDisplay(); readRoute(); render(); });
 readRoute();
 // The dictionaries load first (plan N11b); a failed load still starts the page, in English keys at worst.

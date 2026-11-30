@@ -127,6 +127,19 @@ test('Skip focuses the main region without replacing the active hash', async () 
   assert.equal(env.location.hash, hash);
 });
 
+test('Skip during loading keeps main focus when the original route finishes', async () => {
+  let finish;
+  const { env } = await boot('#/memory', { '/api/memories': () => new Promise((resolve) => { finish = resolve; }) });
+  const main = view(env);
+  main.focus = () => { env.document.activeElement = main; };
+  env.document.getElementById('skip').listeners.click[0]({ preventDefault() {} });
+  finish(routes()['/api/memories']); await tick();
+  assert.equal(env.document.activeElement, main);
+  const heading = tree(main).find((el) => el.tagName === 'h1');
+  assert.ok(heading);
+  assert.notEqual(heading.focused, true);
+});
+
 test('the sidebar renders the groups from R.NAV, Guide and Settings in a separate foot, and marks the hub', async () => {
   const { env } = await boot('#/session/abc');
   const nav = env.document.getElementById('nav');
