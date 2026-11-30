@@ -114,6 +114,9 @@ test('Preview changes posts only the changed keys with the token and a JSON cont
   assert.ok(tree(v).some((e) => e.textContent === XSS), 'a hostile file name is text');
   assert.equal(tree(v).filter((e) => e.tagName === 'img').length, 0);
   assert.ok(button(env, 'Apply changes'));
+  const title = tree(v).find((e) => e.textContent === 'Preview: what would change' && e.tagName === 'h2');
+  assert.equal(title.className, 'settings-landing');
+  assert.equal(title.focused, true);
 });
 
 test('Apply needs a second, explicit confirmation, then posts the one-time token and shows the backup with an Undo button', async () => {
@@ -131,6 +134,7 @@ test('Apply needs a second, explicit confirmation, then posts the one-time token
   const apply = posts.find((p) => p.path === 'apply');
   assert.deepEqual(apply.body, { apply_token: 'TOK-1', confirm: true });
   assert.match(view(env).textContent, /Applied\./);
+  assert.ok(tree(view(env)).some((e) => e.tagName === 'h2' && e.textContent === 'Applied.' && e.focused));
   assert.match(view(env).textContent, /Backup: 20261016T101500Z/);
   assert.ok(button(env, 'Undo this change'));
 });
@@ -147,11 +151,13 @@ test('Undo previews what reverting changes, asks for confirmation, then posts th
   assert.equal(posts.filter((p) => p.path === 'undo').length, 0, 'a preview alone changes nothing');
   assert.match(view(env).textContent, /Persona: Neutral → Gentleman/);
   assert.match(view(env).textContent, /re-runs the installer/);
+  assert.ok(tree(view(env)).some((e) => e.tagName === 'h2' && e.className === 'settings-landing' && e.focused));
   button(env, 'Revert these changes').click(); await tick();
   assert.equal(posts.filter((p) => p.path === 'undo').length, 0, 'the first click only asks');
   button(env, 'Yes, undo').click(); await tick();
   assert.deepEqual(posts.find((p) => p.path === 'undo').body, { apply_token: 'UNDO-1', confirm: true });
   assert.match(view(env).textContent, /Undone\./);
+  assert.ok(tree(view(env)).some((e) => e.tagName === 'h2' && e.textContent === 'Undone.' && e.focused));
   assert.match(view(env).textContent, /Backup: 20261016T103000Z/);
   assert.doesNotMatch(view(env).textContent, /Restored \d+ file/);
 });
@@ -222,7 +228,7 @@ test('a stale preview (409) says what happened, what to do, and offers a fresh p
   const v = view(env);
   assert.match(v.textContent, /settings changed since the preview/);
   assert.match(v.textContent, /Preview again to see the current plan/);
-  assert.ok(tree(v).some((e) => e.attrs.role === 'alert'));
+  assert.ok(tree(v).some((e) => e.attrs.role === 'alert' && e.className.includes('settings-landing') && e.focused));
   assert.ok(button(env, 'Preview again'));
 });
 

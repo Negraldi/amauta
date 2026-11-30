@@ -62,22 +62,28 @@ function settingLabel(key) {
   return labels[key] ? t(labels[key]) : key;
 }
 
-// A plan's result panel: its heading takes focus and is scrolled into view, so the buttons below it are reachable (T15 E3).
+const settingsLanding = { class: "settings-landing", tabindex: -1 };
+const settingsHeading = (key) => h("h2", settingsLanding, t(key));
+function showSettingsOutput(out, result, target) {
+  out.replaceChildren(result);
+  target.focus({ preventScroll: true });
+  target.scrollIntoView?.({ block: "start" });
+}
+// The shell-aware heading leads into the plan actions.
 function showPlanPanel(out, titleKey, plan, valid, buttons, confirmBox, scope) {
-  const title = h("h2", { tabindex: -1 }, t(titleKey));
-  out.replaceChildren(h("section", { class: "panel" }, title, scope ? h("p", { class: "muted" }, scope) : null,
-    planBlock(plan), h("p", { class: "muted" }, valid),
-    h("div", { class: "actions" }, ...buttons), confirmBox));
-  title.focus();
-  if (title.scrollIntoView) title.scrollIntoView({ block: "start" });
+  const title = settingsHeading(titleKey);
+  showSettingsOutput(out, h("section", { class: "panel" }, title, scope ? h("p", { class: "muted" }, scope) : null,
+    planBlock(plan), h("p", { class: "muted" }, valid), h("div", { class: "actions" }, ...buttons), confirmBox), title);
 }
 
 // A request that failed: the reason, what to do next and, when a new preview can help, the button for it.
 function failNote(out, res, retry) {
   const adv = R.settingsAdvice(res.status);
-  out.replaceChildren(h("div", { class: "notice warn", role: "alert" }, h("p", null, `▲ ${res.data && res.data.error ? ts(res.data.error) : t("common.requestFailed", { status: res.status })}`),
-    res.data && res.data.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null, h("p", null, t(adv.key)),
-    adv.again ? (() => { const b = h("button", { type: "button" }, t("set.previewAgain")); b.addEventListener("click", () => retry()); return b; })() : null));
+  const reason = res.data?.error ? ts(res.data.error) : t("common.requestFailed", { status: res.status });
+  const note = h("div", { ...settingsLanding, class: "notice warn settings-landing", role: "alert" }, h("p", null, `▲ ${reason}`),
+    res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null, h("p", null, t(adv.key)),
+    adv.again ? h("button", { type: "button", onclick: retry }, t("set.previewAgain")) : null);
+  showSettingsOutput(out, note, note);
 }
 // A question with the accent button and Go back, in the row of the thing it confirms.
 function askConfirm(text, yes, onYes, onNo) {
@@ -215,13 +221,13 @@ async function preferencesTab() {
     if (!res.ok) return fail(res, () => runPreview(false));
     const d = res.data;
     const undo = d.undo_available ? h("button", { type: "button" }, t("set.undo")) : null;
-    const result = h("section", { class: "panel", role: "status" }, h("h2", null, t("set.applied")),
+    const title = settingsHeading("set.applied"), result = h("section", { class: "panel", role: "status" }, title,
       writtenNote(d), backupNote(d), ...codexDone(d.codex),
       d.skipped.length ? h("p", { class: "muted" }, tn("set.keptEdited", d.skipped.length, { n: fmt(d.skipped.length) })) : null,
       d.impeccable && d.impeccable.engine === "failed" ? h("p", { class: "warn" }, "▲ " + t("set.engineFailed", { detail: d.impeccable.detail || t("set.npmFailed") })) : null,
       h("div", { class: "actions" }, undo));
     if (undo) undo.addEventListener("click", () => runUndoPreview(restoreResult(out, result, undo)));
-    out.replaceChildren(result); await reload();
+    showSettingsOutput(out, result, title); await reload();
   }
   async function runUndoPreview(restore) {
     busy("set.checkingUndo");
@@ -241,9 +247,9 @@ async function preferencesTab() {
     const res = await settingsPost("undo", { apply_token: plan.apply_token, confirm: true });
     if (!res.ok) return fail(res, () => runUndoPreview(restore));
     const d = res.data;
-    out.replaceChildren(h("section", { class: "panel", role: "status" }, h("h2", null, t("set.undone")), writtenNote(d),
-      backupNote(d), ...codexDone(d.codex), h("p", { class: "muted" }, t("set.undoneNote"))));
-    await reload();
+    const title = settingsHeading("set.undone");
+    showSettingsOutput(out, h("section", { class: "panel", role: "status" }, title, writtenNote(d),
+      backupNote(d), ...codexDone(d.codex), h("p", { class: "muted" }, t("set.undoneNote"))), title); await reload();
   }
   async function reload() {
     try { info = await api("settings"); buildForm(); } catch (_) { /* the page keeps what it shows */ }
