@@ -57,6 +57,7 @@ const reviewAssess = async (v, io) => {
   if (v.json) io.stdout.write(`${JSON.stringify(r, null, 2)}\n`);
   else {
     io.stdout.write(`risk: ${r.risk}\nreview due: ${r.review_due} (${r.review_due_reason})\nchanged: ${r.changed_paths.length} path(s), ${r.changed_lines} line(s)\n`);
+    if (r.untracked_excluded_count > 0) io.stdout.write(`not assessed: ${r.untracked_excluded_count} untracked file(s)\n`);
     for (const x of r.reasons) io.stdout.write(`  ${x.code}${x.path ? ` ${x.path}` : ''}${x.detail ? ` (${x.detail})` : ''}\n`);
   }
 };

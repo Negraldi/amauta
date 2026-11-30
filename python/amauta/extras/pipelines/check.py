@@ -6,24 +6,25 @@ may create it. Nothing runs and nothing is written.
 
 import os
 import shutil
-from pathlib import Path
-
 from . import config, proc
 
 PROGRAMS = {"r": "Rscript", "notebook": "jupyter"}
 
 
-def _program(name, repo, cwd):
+def _program(name, cwd):
     if os.sep in name or "/" in name:
-        p = Path(name) if Path(name).is_absolute() else Path(repo) / cwd / name
-        return p.is_file()
+        return (cwd / name).is_file()
     return shutil.which(name) is not None
 
 
 def _step(repo, step, python):
     """[(level, message)] for one step."""
     out = []
-    if not (Path(repo) / step["cwd"]).is_dir():
+    try:
+        cwd = proc.inside(repo, step["cwd"])
+    except proc.Escape as e:
+        return [("error", str(e))]
+    if not cwd.is_dir():
         return [("error", f"cwd {step['cwd']} is not a folder")]
     source = step.get("script") or step.get("path")
     if source:  # resolved exactly as the runner does: from the project root, never outside it
@@ -38,11 +39,14 @@ def _step(repo, step, python):
         program = step.get("interpreter") or python
     else:
         program = step.get("interpreter") or PROGRAMS[step["type"]]
-    if program and not _program(program, repo, step["cwd"]):
+    if program and not _program(program, cwd):
         out.append(("error", f"{program} was not found (not on PATH, not a file)"))
     for rel in step["outputs"]:
-        if not (Path(repo) / rel).parent.is_dir():
-            out.append(("note", f"the folder of {rel} does not exist yet; the step must create it"))
+        try:
+            if not proc.inside(repo, rel).parent.is_dir():
+                out.append(("note", f"the folder of {rel} does not exist yet; the step must create it"))
+        except proc.Escape as e:
+            out.append(("error", str(e)))
     return out
 
 

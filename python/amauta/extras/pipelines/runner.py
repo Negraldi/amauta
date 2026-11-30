@@ -66,7 +66,7 @@ class _Events:
 def _snapshot(repo, step):
     def state(rel):
         try:
-            st = (Path(repo) / rel).stat()
+            st = proc.inside(repo, rel).stat()
             return (st.st_size, st.st_ino, st.st_mtime_ns)
         except OSError:
             return None
@@ -77,7 +77,7 @@ def _check_outputs(i, step, repo, before, ev):
     """[{path, bytes, modified}] when the step wrote or changed every output; None (after saying why) otherwise."""
     found = []
     for rel in step["outputs"]:
-        f = Path(repo) / rel
+        f = proc.inside(repo, rel)
         if not f.is_file():
             ev.line(i, step, f"{rel} was not written")
             return None
@@ -148,8 +148,10 @@ def _schedule(pipeline, ctx, only, mode):
                 if st["id"] in status:
                     continue
                 needs = [status.get(n) for n in st["needs"]]
-                if any(n is not None and n not in DONE for n in needs) or (ctx["cancel"].exists() and only is None):
-                    settle(i, st, "needs" if not ctx["cancel"].exists() else "cancelled")
+                if ctx["cancel"].exists():
+                    settle(i, st, "cancelled")
+                elif any(n is not None and n not in DONE for n in needs):
+                    settle(i, st, "needs")
                 elif all(n in DONE for n in needs):
                     reason = _skip_reason(i, st, only, mode)  # a skipped step takes no slot
                     if reason:

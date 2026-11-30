@@ -4,7 +4,7 @@ read line by line in a thread; its processes stopped on timeout, cancel and at i
 A step owns its processes: a process group on POSIX, a job object on Windows (winjob.py), together `_Tree`. Once the
 main process ends, what it left running in the tree is stopped. A process that left the tree (its own session) and
 still holds the output is given up on after GRACE seconds, with a line saying so; it keeps running.
-Scripts and notebooks resolve from the project root and may not lead outside it; `cwd` only sets the working folder.
+Scripts, notebooks and working folders resolve from the project root and may not lead outside it.
 Steps get the caller's environment with the user's own PYTHONPATH (amauta's module folder removed).
 """
 
@@ -135,18 +135,19 @@ GRACE = 2  # seconds the output may stay open after the step's processes ended o
 
 def run(step, repo, python, env, cancel, on_line):
     """Run one attempt of a step; "ok", "failed", "timeout" or "cancelled". Each output line goes to `on_line`."""
-    cwd = Path(repo) / step["cwd"]
+    try:
+        cwd = inside(repo, step["cwd"])
+        argv = argv_for(step, repo, python)
+    except Escape as e:
+        on_line(str(e))
+        return "failed"
     if not cwd.is_dir():
         on_line(f"cwd {step['cwd']} is not a folder")
         return "failed"
     try:
-        argv = argv_for(step, repo, python)
         flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x08000000} if WINDOWS else {"start_new_session": True}
         proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **flags)
-    except Escape as e:
-        on_line(str(e))
-        return "failed"
     except OSError as e:
         on_line(f"cannot start {argv[0]}: {e.strerror or e}")
         return "failed"
@@ -175,10 +176,12 @@ def run(step, repo, python, env, cancel, on_line):
 def _read(proc, on_line, gone, done):
     """Pass each output line on until the output closes, or until the step has been given up on (`gone`)."""
     try:
-        for raw in proc.stdout:
-            if gone.is_set():
-                return
-            on_line(raw)
+        # The reader owns the pipe: closing it from another thread can block on a detached writer.
+        with proc.stdout as stream:
+            for raw in stream:
+                if gone.is_set():
+                    return
+                on_line(raw)
     except (OSError, ValueError):
         pass
     finally:

@@ -15,7 +15,8 @@ fail open; an empty stdout is a no-op.
   produced a candidate that `review assess` marks as due, blocks the stop once per candidate.
   The switch is off by default; clone-local `off` (in `.git/amauta-rdd-mode`) wins over global. SessionStart keeps the
   baseline only for an explicit `resume`/`compact`; `startup`, `clear`, a missing or an unknown `source` start from the
-  current state.
+  current state. Working-tree assessments report how many untracked files they excluded, without reading or listing
+  them; this notice does not change the tracked candidate's risk or the Stop policy.
 - `privacy` (UserPromptSubmit, and PreToolUse on `Read|NotebookRead|NotebookEdit` in Claude Code): asks before a data
   file is read (CSV, TSV, Excel, Parquet, SPSS, Stata, SAS, R data, JSON Lines, SQLite and Access files outside
   `test`, `fixture`, `example` and `sample` folders, plus anything under the paths in `<state dir>/privacy.json`,

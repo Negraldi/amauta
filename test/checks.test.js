@@ -58,6 +58,19 @@ test('each safe checker reports a syntax error with its line', async () => {
   assert.deepEqual(checkersFor(path.join(dir, 'notes.txt'), SAFE_CHECKERS).map((c) => c.name), ['secrets'], 'any text file: secrets only (plan D7)');
 });
 
+test('shell syntax diagnostics request a locale-independent line marker', { skip: process.platform === 'win32' }, async () => {
+  const dir = await tempDir('localized-shell-');
+  const fake = path.join(dir, 'bash');
+  await writeFile(fake, '#!/bin/sh\nif [ "$LC_ALL" = C ]; then marker=line; else marker=línea; fi\nprintf "%s: %s 3: invalid syntax\\n" "$2" "$marker" >&2\nexit 2\n', { mode: 0o755 });
+  const mod = new URL('../src/checks/safe.js', import.meta.url).href;
+  const code = `import { sh } from ${JSON.stringify(mod)}; console.log(JSON.stringify(await sh.run('bad.sh', {})));`;
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+    encoding: 'utf8', env: { ...process.env, PATH: dir, LC_ALL: 'es_EC.UTF-8' },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout), [{ line: 3, col: 1, message: 'invalid syntax' }]);
+});
+
 test('the edit hook blocks with the new errors only, and stays silent for old errors, other tools and clean files', async () => {
   const dir = await repo();
   const file = await write(dir, 'conf.json', '{"a": 1,}\n'); // broken in HEAD already

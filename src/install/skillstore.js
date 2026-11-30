@@ -6,7 +6,7 @@ import { renderSddText } from './sdd.js';
 import { renderImpeccableFiles } from './impeccable.js';
 import { renderArchifyFiles } from './archify.js';
 import { shellQuote } from './servers.js';
-import { writeFileAtomic } from '../core/fsatomic.js';
+import { copyDigests, COPY_MARKER, readPersonalRecord, skillDigest, writePersonalRecord } from './personal-skill-state.js';
 import { linkType } from '../core/platform.js';
 
 /**
@@ -61,8 +61,6 @@ export const namesOf = (rendered) => [...new Set([...rendered.keys()].filter(isS
 export const lstatOrNull = (p) => lstat(p).then((s) => s, () => null);
 const readlinkOrNull = (p) => readlink(p).then((s) => s, () => null);
 
-/** Marker inside a skill directory that amauta copied because a link could not be made (plan N8b). */
-export const COPY_MARKER = '.amauta-copy';
 /** The store path a marked copy came from, or null for any other directory. */
 const copyOrigin = (dir) => readFile(path.join(dir, COPY_MARKER), 'utf8').then((s) => s.trim(), () => null);
 
@@ -179,27 +177,6 @@ export async function removeLinks(skillsDir, recorded = {}) {
 }
 
 // ---- personal skills --------------------------------------------------------------------------------------------------
-const recordFile = (stateDir) => path.join(stateDir, 'personal-skills.json');
-const asMap = (v) => (v !== null && typeof v === 'object' && !Array.isArray(v) ? v : {});
-
-/** `{links, copies}`, each {dest: target}; an old record has only `links`, so it still reads as links. */
-async function readRecord(stateDir) {
-  try {
-    const rec = JSON.parse(await readFile(recordFile(stateDir), 'utf8'));
-    return { links: asMap(rec?.links), copies: asMap(rec?.copies) };
-  } catch {
-    return { links: {}, copies: {} };
-  }
-}
-
-async function writeRecord(stateDir, rec) {
-  if (Object.keys(rec.links).length === 0 && Object.keys(rec.copies).length === 0) await rm(recordFile(stateDir), { force: true });
-  else {
-    const out = Object.keys(rec.copies).length > 0 ? rec : { links: rec.links };
-    await writeFileAtomic(recordFile(stateDir), `${JSON.stringify(out, null, 2)}\n`);
-  }
-}
-
 async function personalIn(dir, managed) {
   let entries;
   try {
@@ -217,21 +194,33 @@ async function personalIn(dir, managed) {
   return out.sort();
 }
 
-/** True when `a` and `b` hold the same files with the same bytes (the copy marker aside). */
-async function sameTree(a, b) {
-  const list = async (d) => ((await filesUnder(d)) ?? []).map(posix).filter((f) => f !== COPY_MARKER).sort();
-  const [fa, fb] = [await list(a), await list(b)];
-  if (fa.length !== fb.length || fa.some((f, i) => f !== fb[i])) return false;
-  for (const f of fa) {
-    const [x, y] = await Promise.all([readFile(path.join(a, f)).catch(() => null), readFile(path.join(b, f)).catch(() => null)]);
-    if (x === null || y === null || !x.equals(y)) return false;
+async function reconcileCopy(dest, target, before, { dryRun, removed, copied, conflicts }) {
+  if ((await copyOrigin(dest)) !== target) return null;
+  const now = await copyDigests(dest, target);
+  if (now.source !== null && now.source === now.peer) return now; // safe to adopt a legacy copy
+  if (now.peer === null || now.peer !== before?.peer) {
+    conflicts.push(path.basename(dest)); // a divergent legacy copy has no baseline either
+    return before ?? {};
   }
-  return true;
+  if ((await lstatOrNull(target)) === null) {
+    removed.push(path.basename(dest));
+    if (!dryRun) await rm(dest, { recursive: true, force: true });
+    return null;
+  }
+  if (now.source !== null && now.source !== before.source) {
+    copied.push(path.basename(dest));
+    if (!dryRun) {
+      await copyWithMarker(target, dest);
+      return { source: now.source, peer: await skillDigest(dest) };
+    }
+  }
+  return before;
 }
 
-/** Drop recorded entries that are gone or no longer ours, remove those whose real directory is gone, refresh stale copies. */
-async function reconcileRecord(record, { dryRun, removed, copied }) {
-  const next = { links: { ...record.links }, copies: { ...record.copies } };
+/** Drop entries that are gone or no longer ours, and refresh untouched stale copies. */
+async function reconcileRecord(record, context) {
+  const { dryRun, removed } = context;
+  const next = { links: { ...record.links }, copies: {}, copyState: {} };
   for (const [dest, target] of Object.entries(record.links)) {
     if ((await readlinkOrNull(dest)) !== target) delete next.links[dest]; // gone or no longer ours
     else if ((await lstatOrNull(target)) === null) {
@@ -241,14 +230,10 @@ async function reconcileRecord(record, { dryRun, removed, copied }) {
     }
   }
   for (const [dest, target] of Object.entries(record.copies)) {
-    if ((await copyOrigin(dest)) !== target) delete next.copies[dest]; // gone, or the marker is not ours any more
-    else if ((await lstatOrNull(target)) === null) {
-      removed.push(path.basename(dest));
-      if (!dryRun) await rm(dest, { recursive: true, force: true });
-      delete next.copies[dest];
-    } else if (!(await sameTree(target, dest))) {
-      copied.push(path.basename(dest));
-      if (!dryRun) await copyWithMarker(target, dest);
+    const state = await reconcileCopy(dest, target, record.copyState[dest], context);
+    if (state !== null) {
+      next.copies[dest] = target;
+      next.copyState[dest] = state;
     }
   }
   return next;
@@ -262,9 +247,9 @@ async function reconcileRecord(record, { dryRun, removed, copied }) {
  * and reports new entries as `linked`. Returns { linked, copied, removed, conflicts }.
  */
 export async function syncPersonalSkills({ stateDir, sides, managed = new Set(), dryRun = false, symlink: linkFn = symlink }) {
-  const record = await readRecord(stateDir);
+  const record = await readPersonalRecord(stateDir);
   const [linked, copied, removed, conflicts] = [[], [], [], []];
-  const next = await reconcileRecord(record, { dryRun, removed, copied });
+  const next = await reconcileRecord(record, { dryRun, removed, copied, conflicts });
   for (const from of sides) {
     for (const name of await personalIn(from.dir, managed)) {
       for (const to of sides) {
@@ -281,6 +266,7 @@ export async function syncPersonalSkills({ stateDir, sides, managed = new Set(),
           if (kind === 'copy') {
             copied.push(name);
             next.copies[dest] = target;
+            next.copyState[dest] = await copyDigests(dest, target);
           } else {
             linked.push(name);
             next.links[dest] = target;
@@ -291,22 +277,27 @@ export async function syncPersonalSkills({ stateDir, sides, managed = new Set(),
       }
     }
   }
-  if (!dryRun && JSON.stringify(next) !== JSON.stringify(record)) await writeRecord(stateDir, next);
+  if (!dryRun && JSON.stringify(next) !== JSON.stringify(record)) await writePersonalRecord(stateDir, next);
   return { linked, copied: [...new Set(copied)], removed, conflicts: [...new Set(conflicts)].sort() };
 }
 
 /** Remove the personal links and copies this tool made inside `skillsDir` (a copy only while its marker still names the target). */
 export async function removePersonalLinks({ stateDir, skillsDir }) {
-  const record = await readRecord(stateDir);
-  const next = { links: {}, copies: {} };
-  const ours = { links: async (d, t) => (await readlinkOrNull(d)) === t, copies: async (d, t) => (await copyOrigin(d)) === t };
+  const record = await readPersonalRecord(stateDir);
+  const next = { links: {}, copies: {}, copyState: {} };
+  const ours = {
+    links: async (d, t) => (await readlinkOrNull(d)) === t,
+    copies: async (d, t) => (await copyOrigin(d)) === t && (await skillDigest(d)) === record.copyState[d]?.peer,
+  };
   for (const kind of ['links', 'copies']) {
     for (const [dest, target] of Object.entries(record[kind])) {
-      if (path.dirname(dest) !== skillsDir) next[kind][dest] = target;
-      else if (await ours[kind](dest, target)) await rm(dest, { recursive: true, force: true });
+      if (path.dirname(dest) !== skillsDir) {
+        next[kind][dest] = target;
+        if (kind === 'copies' && record.copyState[dest]) next.copyState[dest] = record.copyState[dest];
+      } else if (await ours[kind](dest, target)) await rm(dest, { recursive: true, force: true });
     }
   }
-  if (JSON.stringify(next) !== JSON.stringify(record)) await writeRecord(stateDir, next);
+  if (JSON.stringify(next) !== JSON.stringify(record)) await writePersonalRecord(stateDir, next);
 }
 
 export async function readJsonFile(file) {
