@@ -66,7 +66,7 @@ async function api(path, params = {}) {
   const r = await fetch(`/api/${path}${q.toString() ? "?" + q : ""}`, { headers: { Accept: "application/json" } })
     .catch((err) => { throw Object.assign(new Error(netError(err)), { net: true }); }); // never the browser's own "Failed to fetch"
   const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.error ? ts(body.error) : t("common.http", { status: r.status }));
+  if (!r.ok) throw Object.assign(new Error(body.error ? ts(body.error) : t("common.http", { status: r.status })), { status: r.status });
   return body;
 }
 

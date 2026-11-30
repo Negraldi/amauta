@@ -1,8 +1,9 @@
-"""Home data: recent activity grouped by day (main column), a compact spending summary and harness health (right rail). Read-only."""
+"""Home data: the focus (resume work, blocked tasks), recent activity grouped by day, a compact spending summary and harness
+health. Read-only."""
 from __future__ import annotations
 
 from .. import extensions
-from . import wiki
+from . import wiki, wikifocus
 
 DAYS_SHOWN = 14
 FETCH = 100
@@ -60,4 +61,5 @@ def health(portal):
 def home(portal, q):
     impact = extensions.call("home.impact", portal)  # the skill_impact extra, when present
     days, cut = activity(portal)
-    return {"activity": days, "activity_cut": cut, "spending": spending(portal), "health": health(portal), "impact": impact}
+    return {"focus": wikifocus.focus(portal), "activity": days, "activity_cut": cut, "spending": spending(portal),
+            "health": health(portal), "impact": impact}

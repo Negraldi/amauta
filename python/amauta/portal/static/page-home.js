@@ -81,15 +81,80 @@ function impactRankBlock(rk) {
     list(t("home.lowerError"), rk.best), list(t("home.higherError"), rk.worst),
     h("p", { class: "muted" }, t("home.rankFoot", { ranked: fmt(rk.ranked), tracked: fmt(rk.tracked), days: fmt(rk.days) }) + " " + ts(rk.note)));
 }
+// ---- the focus (0.8.1): "Needs attention" and "Resume work" share the first viewport, on every width ----
+const FAILED = ["failed", "timeout", "abandoned"];
+const warnItem = (...kids) => h("li", { class: "focus-item" }, h("span", { class: "focus-mark", "aria-hidden": "true" }, "▲"),
+  h("span", null, ...kids));
+function pipelineAlerts(d) {
+  if (d.error) return [warnItem(t("focus.pipesFailed"), " ", h("span", { class: "muted tok" }, plainReason(d.error)), " ",
+    link("pipelines", "", t("pipe.open")))];
+  if (!d.available) return [];
+  const out = [];
+  for (const pr of d.projects || []) for (const p of pr.pipelines) {
+    const name = `${p.name || p.id} (${pr.name})`;
+    const open = () => link("pipelines", "", t("focus.openRun"));
+    const failed = p.last && FAILED.includes(p.last.status);
+    if (failed) out.push(warnItem(t("focus.runFailed", { name, status: t(`pipe.s.${p.last.status}`) }), " ", open()));
+    if ((p.schedules || []).some((sc) => sc.state === "missed")) out.push(warnItem(t("focus.missed", { name }), " ", open()));
+  }
+  return out;
+}
+// The harness itself: a runtime where amauta is installed but its instruction blocks are missing, or disabled components.
+function harnessAlerts(comps) {
+  if (!comps) return [];
+  const rt = comps.runtimes || {}, out = [];
+  for (const key of ["claude", "codex"]) {
+    const r = rt[key];
+    if (r && r.installed && (key === "claude" || r.found) && !(r.blocks || []).length) {
+      out.push(warnItem(t("focus.noBlocks", { runtime: t(RUNTIME_KEYS[key]) }), " ", link("harness", "", t("focus.openHarness"))));
+    }
+  }
+  const off = Array.isArray(comps.groups) ? disabledCount(comps) : 0;
+  if (off) out.push(warnItem(tn("harness.health.attention", off, { n: fmt(off) }), " ", link("harness", "", t("focus.openHarness"))));
+  return out;
+}
+function blockedAlerts(f) {
+  const rows = f.blocked.map((b) => warnItem(t("focus.blocked"), " ", link("feature", b.feature, b.title),
+    h("span", { class: "muted" }, ` · ${b.feature_title} (${b.project})`)));
+  const more = f.blocked_total - f.blocked.length;
+  return more > 0 ? [...rows, h("li", { class: "muted" }, tn("focus.blockedMore", more, { n: fmt(more) }))] : rows;
+}
+function attentionPanel(f, pipes, comps) {
+  const items = [...harnessAlerts(comps), ...pipelineAlerts(pipes), ...blockedAlerts(f)];
+  const clear = h("p", { class: "focus-clear" }, h("span", { "aria-hidden": "true" }, "✓ "), t("focus.clear"));
+  return h("section", { class: "focus-panel focus-attention", "aria-labelledby": "focus-attention" },
+    h("h2", { id: "focus-attention" }, t("focus.attention")), items.length ? h("ul", { class: "focus-list" }, items) : clear);
+}
+function resumeItem(r) {
+  const n = r.next;
+  const next = n ? h("p", null, t("focus.next"), " ", link("feature", n.feature, n.title),
+    h("span", { class: "muted" }, ` · ${t("focus.progress", { done: fmt(n.done), total: fmt(n.total) })}`)) : null;
+  const sess = r.session ? h("p", { class: "muted" }, t("focus.lastSession"), " ", link("session", r.session.id, r.session.title)) : null;
+  return h("li", { class: "focus-project" }, h("p", { class: "focus-name" }, link("project", r.project, r.project),
+    r.last ? h("span", { class: "muted" }, ` · ${t("focus.lastActive", { at: R.fmtDateTime(r.last) })}`) : null), next, sess);
+}
+function resumePanel(f) {
+  const more = f.resume_total - f.resume.length;
+  return h("section", { class: "focus-panel focus-resume", "aria-labelledby": "focus-resume" },
+    h("h2", { id: "focus-resume" }, t("focus.resume")),
+    f.resume.length ? h("ol", { class: "focus-list" }, f.resume.map(resumeItem)) : h("p", { class: "muted" }, t("focus.resumeEmpty")),
+    more > 0 ? h("p", null, link("project", "", tn("focus.allProjects", more, { n: fmt(more) }))) : null);
+}
+const NO_FOCUS = { resume: [], resume_total: 0, blocked: [], blocked_total: 0 }; // an older server sends none
+const focusBlock = (f, pipes, comps) => h("div", { class: "focus" }, attentionPanel(f || NO_FOCUS, pipes, comps),
+  resumePanel(f || NO_FOCUS));
+
 // The rail comes first in the DOM: one column under 72rem shows spending before the long feed; wide screens put it on the
-// right (style.css .page.home).
+// right (style.css .page.home). The focus sits above both.
 async function viewHome() {
-  const [hm, pipes, parts] = await Promise.all([api("wiki/home"), pipelinesRail(), STATUS_PARTS()]); // all five requests start together
+  const [hm, loaded, parts] = await Promise.all([api("wiki/home"), loadPipelines(), STATUS_PARTS()]); // all five requests start together
+  const pipes = await pipelinesRail(loaded);
   const status = await homeStatus(hm.health, parts);
   const stamps = hm.activity.flatMap((d) => d.items.map((i) => i.ts)); // the filter bar, and its line, is not on Today
   const newest = stamps.filter(Boolean).sort().at(-1);
   const asOf = newest ? h("p", { class: "muted data-at" }, t("data.asOf", { at: R.fmtDateTime(newest) })) : null;
-  return [h("header", { class: "page-head" }, h("h1", null, t("home.title")), status, asOf), h("div", { class: "page home" },
+  const head = h("header", { class: "page-head" }, h("h1", null, t("home.title")), status, asOf);
+  return [head, focusBlock(hm.focus, loaded, (await parts)[1]), h("div", { class: "page home" },
     h("aside", { class: "rail", "aria-label": t("home.railLabel") }, railBlock(t("nav.pipelines"), pipes),
       railBlock(t("nav.spending"), spendingBlock(hm.spending)), railBlock(t("home.skillImpact"), impactRankBlock(hm.impact))),
     h("article", { class: "doc" }, h("h2", null, t("home.recent")), activityBlock(hm.activity, hm.activity_cut)))];

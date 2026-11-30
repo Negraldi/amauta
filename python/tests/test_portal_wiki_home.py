@@ -27,7 +27,7 @@ class HomeTest(WikiBase):
 
     def test_shape(self):
         h = self.home()
-        self.assertEqual(set(h), {"activity", "activity_cut", "spending", "health", "impact"})
+        self.assertEqual(set(h), {"focus", "activity", "activity_cut", "spending", "health", "impact"})
 
     def test_activity_is_grouped_by_day_newest_first_with_links_data(self):
         days = self.home()["activity"]

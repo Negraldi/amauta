@@ -1,0 +1,86 @@
+// 0.8.1 Today: "Needs attention" and "Resume work" share the first viewport, right under the page head, on every width.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { boot, tree, view, ES } from './helpers/t15w3.js';
+
+const css = readFileSync(new URL('../python/amauta/portal/static/style.css', import.meta.url), 'utf8');
+const FOCUS = {
+  resume: [{ project: 'repo', last: '2026-11-08T10:00:00Z', session: { id: 's1', title: 'repo · Fix the build' },
+    next: { feature: 'repo/feat', feature_title: 'feat', title: 'T2 Open thing', done: 2, total: 3, blocked: false } }],
+  resume_total: 1,
+  blocked: [{ project: 'repo', feature: 'repo/new', feature_title: 'new', title: 'N1 Waiting on access' }], blocked_total: 3,
+};
+const home = (focus) => ({ focus, activity: [], activity_cut: false, spending: { available: false }, impact: null, health: { installed: false } });
+const PIPES = { available: true, projects: [{ name: 'repo', path: '/r', trusted: true, pipelines: [
+  { id: 'weekly', name: 'Weekly report', steps: [], last: { status: 'failed', started: '2026-11-08T09:00:00Z' }, schedules: [] },
+  { id: 'nightly', name: 'Nightly', steps: [], last: { status: 'ok', started: '2026-11-08T09:00:00Z' }, schedules: [{ at: '02:00', state: 'missed' }] },
+  { id: 'fine', name: 'Fine', steps: [], last: { status: 'ok', started: '2026-11-08T09:00:00Z' }, schedules: [] }] }] };
+const cls = (e) => e.className || '';
+const panel = (env, name) => tree(view(env)).find((e) => e.tagName === 'section' && cls(e).includes(`focus-${name}`));
+const hrefs = (el) => tree(el).filter((e) => e.tagName === 'a').map((a) => a.attrs.href);
+
+test('the focus comes right after the page head, before the feed and the rail', async () => {
+  const env = await boot('#/', { '/api/wiki/home': home(FOCUS), '/api/pipelines': PIPES });
+  const top = view(env).children.filter((e) => !/crumbs/.test(cls(e)));
+  assert.deepEqual(top.slice(0, 2).map(cls), ['page-head', 'focus']);
+  assert.ok(panel(env, 'attention') && panel(env, 'resume'));
+  assert.match(css, /\.focus \{[^}]*display: grid;/);
+});
+
+test('Needs attention names each failed run, missed schedule and blocked task, with a link to act on it', async () => {
+  const env = await boot('#/', { '/api/wiki/home': home(FOCUS), '/api/pipelines': PIPES });
+  const p = panel(env, 'attention');
+  assert.match(p.textContent, /Needs attention/);
+  assert.match(p.textContent, /Weekly report \(repo\): the last run failed/);
+  assert.match(p.textContent, /Nightly \(repo\): a scheduled run did not happen/);
+  assert.match(p.textContent, /Blocked: N1 Waiting on access/);
+  assert.match(p.textContent, /2 more blocked tasks/);
+  assert.doesNotMatch(p.textContent, /Fine/);
+  assert.ok(hrefs(p).includes('#/pipelines'));
+  assert.ok(hrefs(p).some((h) => h.startsWith('#/feature/') && h.includes('new')));
+});
+
+test('Resume work names the project, its next open task with progress and its newest session', async () => {
+  const env = await boot('#/', { '/api/wiki/home': home(FOCUS), '/api/pipelines': PIPES });
+  const p = panel(env, 'resume');
+  assert.match(p.textContent, /Resume work/);
+  assert.match(p.textContent, /Next: T2 Open thing/);
+  assert.match(p.textContent, /2 of 3 tasks done/);
+  assert.match(p.textContent, /Fix the build/);
+  const links = hrefs(p);
+  assert.ok(links.includes('#/project/repo'));
+  assert.ok(links.some((h) => h.startsWith('#/feature/') && h.includes('feat')));
+  assert.ok(links.some((h) => h.startsWith('#/session/')));
+});
+
+test('with nothing to show, each panel says what it checked and how items get there, in Spanish too', async () => {
+  const none = { resume: [], resume_total: 0, blocked: [], blocked_total: 0 };
+  const env = await boot('#/', { '/api/wiki/home': home(none), '/api/pipelines': { available: true, projects: [] } });
+  assert.match(panel(env, 'attention').textContent, /No failed runs, missed schedules or blocked ODD tasks\./);
+  assert.match(panel(env, 'resume').textContent, /Projects with recent sessions or open ODD tasks appear here\./);
+  const es = await boot('#/', { '/api/wiki/home': home(none), '/api/pipelines': { available: true, projects: [] } }, ES);
+  assert.match(panel(es, 'attention').textContent, /Requiere atención/);
+  assert.match(panel(es, 'resume').textContent, /Retomar trabajo/);
+});
+
+test('an older server without focus data still shows both panels, and a pipelines failure is named in Needs attention', async () => {
+  const env = await boot('#/', { '/api/wiki/home': home(undefined), '/api/pipelines': { __status: 500, error: 'boom' } });
+  assert.ok(panel(env, 'resume'));
+  assert.match(panel(env, 'attention').textContent, /could not be loaded/i);
+});
+
+test('a runtime with amauta installed but no instruction blocks needs attention, with a link to the overview', async () => {
+  const comps = { total: 0, pending: 0, groups: [], runtimes: { claude: { installed: true, blocks: [] }, codex: { found: false } } };
+  const env = await boot('#/', { '/api/wiki/home': home(FOCUS), '/api/pipelines': PIPES, '/api/harness/components': comps });
+  const p = panel(env, 'attention');
+  assert.match(p.textContent, /Claude Code: amauta is installed but its instruction blocks are missing\./);
+  assert.ok(hrefs(p).includes('#/harness'));
+});
+
+test('an install without the pipelines extra (404) is not a failure: nothing needs attention', async () => {
+  const none = { resume: [], resume_total: 0, blocked: [], blocked_total: 0 };
+  const env = await boot('#/', { '/api/wiki/home': home(none) });
+  assert.match(panel(env, 'attention').textContent, /No failed runs/);
+  assert.doesNotMatch(view(env).textContent, /could not be loaded/i);
+});

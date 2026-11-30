@@ -30,10 +30,14 @@ function pipeSummary(projects) {
   return h("p", { class: "pipe-summary", role: "status" }, pipeSummaryText(projects));
 }
 
+// Today reads the pipelines once for its focus and its rail: the answer, or { error } when the request failed.
+// A 404 means this install has no pipelines extra: "not available", never a failure.
+const loadPipelines = () => api("pipelines").catch((error) => (error.status === 404 ? { available: false } : { error }));
+const pipelinesRetry = () => pipelinesRail(); // Retry asks again; the focus keeps the answer it was drawn from
 // The home page's rail: the same summary with a link, when any project has pipelines (null otherwise).
-async function pipelinesRail() {
-  let d;
-  try { d = await api("pipelines"); } catch (err) { return errorNote(err, t("part.pipelines"), pipelinesRail); } // a failure is not "no pipelines"
+async function pipelinesRail(loaded) {
+  const d = loaded || (await loadPipelines()), err = d.error;
+  if (err) return errorNote(err, t("part.pipelines"), pipelinesRetry); // a failure is not "no pipelines"
   if (!d || !d.available || !d.projects.length) return null;
   return h("div", null, h("p", null, pipeSummaryText(d.projects)), h("a", { href: "#/pipelines", class: "rail-link" }, t("pipe.open")));
 }
