@@ -248,6 +248,7 @@ async function plan(opts, projection) {
 }
 
 async function personalSkills(opts, t, managedNames, dryRun = false) {
+  if (opts.personalSync === false) return { linked: [], copied: [], removed: [], conflicts: [] };
   const cs = resolveClaudeSource(opts);
   const sides = [{ dir: path.join(cs.claudeHome, 'skills'), create: (await statOrNull(cs.claudeHome)) !== null }, { dir: t.codexSkillsDir }];
   return syncPersonalSkills({ stateDir: t.stateDir, managed: managedNames, dryRun, sides });
@@ -274,12 +275,11 @@ export async function installCodex(opts = {}, projection) {
   const stateText = toJson(p.makeState(backup));
   const stateChanged = await needsWrite(statePath, stateText);
   if (stateChanged) await writeFileAtomic(statePath, stateText);
-  const recordText = toJson({ fingerprint: await sourceFingerprint(opts) }); // what the next SessionStart check compares with
-  if (await needsWrite(syncRecordOf(t.stateDir), recordText)) await writeFileAtomic(syncRecordOf(t.stateDir), recordText);
+  const recordText = opts.personalSync === false ? null : toJson({ fingerprint: await sourceFingerprint(opts) });
+  if (recordText && await needsWrite(syncRecordOf(t.stateDir), recordText)) await writeFileAtomic(syncRecordOf(t.stateDir), recordText);
   const linkedAny = personal.linked.length + personal.copied.length + personal.removed.length > 0;
   const result = { dryRun: false, changed: touches || stateChanged || !prev || linkedAny, files, removed, skipped, legacy, backup, mirror, personal };
   if (impeccable) {
-    // The engine is one shared store: whichever runtime installs the module prepares it (after the state is written, so a failed run is retried).
     result.impeccable = await ensureEngine({ stateDir: t.stateDir, version: engine, searchPath: opts.searchPath });
     if (result.impeccable.engine === 'installed') result.changed = true;
   }

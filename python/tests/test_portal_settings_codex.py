@@ -57,6 +57,8 @@ class CodexTargetsTest(SettingsBase):
         self.assertEqual(status, 200, res)
         self.assertEqual(res["codex"]["backup"], "20261113T000000Z-001")
         self.assertIn("--codex-home", self.argv_of(False))
+        self.assertIn("--no-personal-sync", self.argv_of(True))
+        self.assertIn("--no-personal-sync", self.argv_of(False))
         entry = json.loads((self.state_dir / "portal-settings.log").read_text().splitlines()[-1])
         self.assertEqual(entry["codex_backup"], "20261113T000000Z-001")
         status, uprev, _ = self.post("/api/settings/undo/preview", {})
@@ -119,6 +121,18 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                 return json.loads(subprocess.check_output([*cmd, *flags], text=True))
 
             install()
+            record = state / "state.json"
+            record.write_text(json.dumps({**json.loads(record.read_text()), "impeccable": True}))
+            engine = state / "impeccable"
+            engine.mkdir()
+            witness = engine / "synthetic-engine"
+            witness.write_text("offline fixture")
+            engine_removal = f"{engine} (entire engine directory)"
+            preview = install("--without-impeccable", "--dry-run")
+            self.assertIn(engine_removal, preview["removed"])
+            self.assertTrue(witness.is_file())
+            self.assertIn(engine_removal, install("--without-impeccable")["removed"])
+            self.assertFalse(engine.exists())
             for prefix in ("with", "without"):
                 flags = [f"--{prefix}-{name}" for name in ("sdd", "archify", "rea", "context7")]
                 if prefix == "without":
@@ -148,6 +162,10 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
             subprocess.run(cmd, env=sandbox, check=True, capture_output=True)
             agents_before = (codex / "AGENTS.md").read_bytes()
             skills_before = sorted(x.name for x in skills.iterdir())
+            personal = codex / "skills" / "local-synthetic"
+            personal.mkdir()
+            (personal / "SKILL.md").write_text("personal, not managed")
+            local_peer = home / "skills" / personal.name
             missing = skills / skills_before[0]
             if missing.is_symlink():
                 missing.unlink()
@@ -184,6 +202,7 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                     self.assertIn(repair, res["codex"]["files"])
                     self.assertTrue(missing.is_dir())
                     self.assertFalse(fallback.exists(), "Apply must not create a second skill target")
+                    self.assertFalse(local_peer.exists(), "preference changes must not sync personal skills")
                     self.assertTrue((state / "backups" / res["codex"]["backup"]).is_dir())
                     st, uprev, _ = http_call(port, "POST", "/api/settings/undo/preview", hdr, "{}")
                     self.assertEqual(st, 200, uprev)
@@ -201,7 +220,8 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                     st, undone, _ = http_call(port, "POST", undo_url, hdr, json.dumps({"apply_token": uprev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, undone)
                     self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes())
-                    self.assertEqual(sorted(x.name for x in skills.iterdir()), skills_before)
+                    self.assertEqual(sorted(x.name for x in skills.iterdir()), sorted([*skills_before, personal.name]))
+                    self.assertFalse(local_peer.exists(), "Undo must not sync personal skills")
                     self.assertFalse(fallback.exists(), "Undo must not leave unpreviewed skills")
                     self.assertEqual(json.loads((state / "codex-state.json").read_text())["codex_skills_dir"], str(skills))
                 finally:

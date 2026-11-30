@@ -49,6 +49,7 @@
 .settings summary { cursor: pointer; }
 .settings .notice { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: var(--s2) var(--s3); }
 .settings .notice.warn { border-color: var(--warn); color: var(--ink); }
+.settings-out > .notice { margin-block-start: var(--s2); }
 .settings .confirm { border: 1px solid var(--line); border-radius: 6px; padding: var(--s2) var(--s3); background: var(--surface); }
 /* A Remove confirm opens in its own row (page-siblings.js rowRemove): wide enough to read, wrapping inside the cell. */
 .row-action .confirm { min-inline-size: min(22rem, 70vw); white-space: normal; }

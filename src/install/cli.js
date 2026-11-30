@@ -20,6 +20,7 @@ const OPTIONS = {
   'no-privacy': { type: 'boolean', default: false },
   'no-checks': { type: 'boolean', default: false },
   'no-mirror-mcp': { type: 'boolean', default: false }, // Codex: do not copy the other Claude MCP servers
+  'no-personal-sync': { type: 'boolean', default: false },
   'with-sdd': { type: 'boolean', default: false },
   'with-rea': { type: 'boolean', default: false },
   'with-impeccable': { type: 'boolean', default: false },
@@ -60,6 +61,7 @@ function parse(args) {
     privacy: !values['no-privacy'],
     checks: !values['no-checks'],
     mirrorMcp: values['no-mirror-mcp'] ? false : undefined,
+    personalSync: !values['no-personal-sync'],
     withSdd: tri('sdd'),
     withRea: tri('rea'),
     withImpeccable: tri('impeccable'),

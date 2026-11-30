@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { readFile, rm, mkdir } from 'node:fs/promises';
+import { readFile, rm, mkdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
 import { assetPath, listFiles, readAssetBuffer } from './assets.js';
 import { findOnPath } from '../core/platform.js';
@@ -63,6 +63,12 @@ export async function ensureEngine({ stateDir, version, searchPath }) {
   const got = await engineVersion(stateDir);
   if (got !== version) return { engine: 'failed', detail: `npm finished but impeccable ${got ?? 'is missing'} (expected ${version})` };
   return { engine: 'installed', version };
+}
+
+export async function installedEngineDir(stateDir) {
+  const { dir } = enginePaths(stateDir);
+  try { await lstat(dir); return dir; }
+  catch (err) { if (err.code !== 'ENOENT') throw err; return null; }
 }
 
 export const removeEngine = (stateDir) => rm(enginePaths(stateDir).dir, { recursive: true, force: true });

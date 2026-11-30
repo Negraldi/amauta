@@ -155,7 +155,8 @@ class Settings:
     # ---- installer ------------------------------------------------------------------------
     def _argv(self, desired: dict, *, dry_run: bool, targets=None) -> list:
         targets = self._targets() if targets is None else targets
-        argv = [*self._installer_prefix(), "install", "--json", *targets, "--persona", desired["persona"], "--review-mode", desired["review_mode"]]
+        argv = [*self._installer_prefix(), "install", "--json", *targets, "--no-personal-sync",
+                "--persona", desired["persona"], "--review-mode", desired["review_mode"]]
         if dry_run:
             argv.append("--dry-run")
         argv += [f"--no-{k}" for k in ("telemetry", "privacy", "checks") if desired[k] == "off"]
@@ -197,7 +198,6 @@ class Settings:
             raise SettingsError(502, "the installer printed something unexpected")
         return data
 
-    # ---- preview ---------------------------------------------------------------------------
     def _issue(self, kind: str, desired: dict, extra: str, plan: dict, state_hash: str, changes: list) -> dict:
         token = secrets.token_urlsafe(32)
         view = _plan_view(plan)

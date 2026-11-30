@@ -75,7 +75,7 @@
    "long": 10
   },
   "python/amauta/portal/settings.py": {
-   "long": 10
+   "long": 9
   },
   "python/amauta/portal/static/app.js": {
    "long": 20
@@ -239,7 +239,7 @@
   },
   "src/install/codex.js": {
    "lines": 451,
-   "long": 23,
+   "long": 22,
    "fn": 93,
    "noHeader": true
   },

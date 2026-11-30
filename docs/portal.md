@@ -137,7 +137,8 @@ Changing that recorded directory is a CLI install operation, not a preference ch
 a sandboxed portal keeps its default Codex paths inside the sandbox.
 
 1. **Preview** runs `amauta install --dry-run --json` and shows the files and managed skill paths that would be written, removed or kept.
-   A managed skill path can be a link or a fallback copy, depending on the filesystem.
+   A managed skill path can be a link or a fallback copy, depending on the filesystem. Disabling Impeccable lists removal of
+   its entire engine directory when present. Settings does not reconcile personal skills; ordinary CLI installs and sync still do.
 2. **Apply** needs the one-time token from that preview (valid 5 minutes) plus explicit confirmation. Before Apply or Undo runs,
    the portal checks the installation state and targets and reruns the dry run. A changed plan requires a fresh preview.
    The installer backs up first and reports the backup id. This check does not lock out changes made by other programs.

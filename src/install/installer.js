@@ -22,7 +22,7 @@ import {
 } from './servers.js';
 import { renderSddFiles } from './sdd.js';
 import { archifyCli } from './archify.js';
-import { engineVersion, ensureEngine, removeEngine } from './impeccable.js';
+import { engineVersion, ensureEngine, installedEngineDir, removeEngine } from './impeccable.js';
 import {
   applyLinks, isOurSkillDir, isSkillKey, namesOf, planManagedLinks, pruneEmptyTree, readJsonFile, removeDanglingLinks, removeLinks,
   removePersonalLinks, renderSkillFile, renderSkillSet, storeDirOf, storePathOf, syncPersonalSkills
@@ -144,7 +144,6 @@ async function resolveOptions(opts, manifest, prev, settings, currentServers) {
   const persona = opts.persona ?? 'gentleman';
   if (!manifest.personas[persona]) throw new Error(`unknown persona: ${persona} (expected gentleman or neutral)`);
   if (opts.rddMode !== undefined && !RDD_MODES.includes(opts.rddMode)) throw new Error(`unknown review mode: ${opts.rddMode} (expected on or off)`);
-  // An explicit `false` (--without-*) turns a module off.
   const sticky = (flag, key) => (flag === false ? false : flag === true || prev?.[key] === true);
   // Opt-in MCP servers, sticky like sdd. A state that predates the opt-in (no key at all) registered both servers by
   // default: keep each one that is still exactly what we wrote (carry-over); an edited entry is the user's.
@@ -300,7 +299,6 @@ async function plan(opts) {
     skillsDir: abs(t.claudeHome, 'skills'), stateDir: t.stateDir, rendered, prevLinks: prev?.skill_links ?? {},
     prevHashes: prev?.managed_files ?? {}, skipped: managed.skipped, force: opts.force === true,
   });
-  // CLAUDE.md sections; retired ids are dropped too, so a missing or reset state.json still converges.
   const mdFile = abs(t.claudeHome, 'CLAUDE.md');
   const md = await planInstructionBlocks({
     rel: 'CLAUDE.md', file: mdFile, sections: await renderSections(manifest, o.persona),
@@ -331,6 +329,8 @@ export async function install(opts = {}, onPreview = () => {}) {
   const p = await plan(opts);
   const { t, prev, writes, removes, skipped, legacy, impeccable, manifest, stateChanges, linkPlan, managedNames } = p;
   const report = { ...skillPathChanges(writes, removes, linkPlan), skipped, legacy, state_changes: stateChanges };
+  const engineDir = p.impeccableWas && !impeccable && await installedEngineDir(t.stateDir);
+  if (engineDir) report.removed.push(`${engineDir} (entire engine directory)`);
   const wanted = manifest.impeccable?.engine.version, touches = touchesDisk(p) || p.rddChanged;
   if (opts.dryRun) {
     onPreview(p);
@@ -346,13 +346,13 @@ export async function install(opts = {}, onPreview = () => {}) {
   const stateChanged = await needsWrite(statePath, stateText);
   if (stateChanged) await writeFileAtomic(statePath, stateText);
   const result = { dryRun: false, changed: touches || stateChanged || !prev, ...report, backup };
-  if ((await statOrNull(path.join(t.stateDir, 'codex-state.json'))) !== null) {
+  if (opts.personalSync !== false && (await statOrNull(path.join(t.stateDir, 'codex-state.json'))) !== null) {
     const sides = [{ dir: abs(t.claudeHome, 'skills') }, { dir: resolveCodexTargets(opts).codexSkillsDir }];
     const personal = await syncPersonalSkills({ stateDir: t.stateDir, managed: managedNames, sides });
     if (personal.linked.length + personal.copied.length + personal.removed.length > 0) result.changed = true;
     result.personal = personal;
   }
-  if (p.impeccableWas && !impeccable) await removeEngine(t.stateDir);
+  if (engineDir) await removeEngine(t.stateDir);
   if (impeccable) {
     // After the state is written, so a failed or offline npm run is retried by the next install.
     result.impeccable = await ensureEngine({ stateDir: t.stateDir, version: wanted, searchPath: opts.searchPath });

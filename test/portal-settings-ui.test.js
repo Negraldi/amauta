@@ -245,6 +245,25 @@ test('a stale preview (409) says what happened, what to do, and offers a fresh p
   assert.match(v.textContent, /Preview again to see the current plan/);
   assert.ok(tree(v).some((e) => e.attrs.role === 'alert' && e.className.includes('settings-landing') && e.focused));
   assert.ok(button(env, 'Preview again'));
+  assert.ok(button(env, 'Preview changes').listeners.focus?.length, 'reverse Tab needs shell clearance');
+});
+
+test('a Codex-only repair still shows changes, and a stale confirmation retries as repair', async () => {
+  const requests = [];
+  const { env } = await boot({
+    '/api/settings/preview': async ({ body }) => {
+      const { repair } = JSON.parse(body);
+      requests.push(repair);
+      return { ...PLAN, repair, changes: [], plan: { changed: false, codex: { changed: true, files: ['skills/example'] } } };
+    },
+    '/api/settings/apply': async () => ({ __status: 409 }),
+  });
+  button(env, 'Preview repair').click(); await tick();
+  assert.doesNotMatch(view(env).textContent, /applying changes nothing/);
+  button(env, 'Apply changes').click(); await tick();
+  button(env, 'Yes, apply now').click(); await tick();
+  button(env, 'Preview again').click(); await tick();
+  assert.deepEqual(requests, [true, true]);
 });
 
 test('without an install the page says so, and no DOM node gets raw HTML', async () => {

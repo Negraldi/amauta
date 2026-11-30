@@ -40,7 +40,7 @@ function planBlock(res) {
     res.changes.length ? h("ul", { class: "plain-list" }, res.changes.map((c) => h("li", null, `${settingLabel(c.key)}: ${valueLabel(c.from)} → ${valueLabel(c.to)}`)))
       : h("p", null, res.repair ? t("plan.noChangesRepair") : t("plan.noChanges")),
     h("p", null, t("plan.counts", { written: fmt(files.length), removed: fmt(removed.length), kept: fmt(skipped.length) })),
-    p.changed === false ? h("p", { class: "muted" }, t("plan.inPlace")) : null,
+    p.changed === false && (!p.codex || p.codex.changed === false) ? h("p", { class: "muted" }, t("plan.inPlace")) : null,
     p.impeccable && p.impeccable.engine === "would-install" ? h("p", null, t("plan.npm")) : null,
     list(t("plan.filesWritten"), files), list(t("plan.filesRemoved"), removed), list(t("plan.kept"), skipped), codexPlan(p.codex, list));
 }
@@ -167,7 +167,7 @@ async function preferencesTab() {
   const buildForm = () => {
     draft = copy(info.current);
     marks.clear(); controls.clear();
-    previewBtn = h("button", { type: "button", disabled: true }, t("set.preview"));
+    previewBtn = protectFocus(h("button", { type: "button", disabled: true }, t("set.preview")));
     previewBtn.addEventListener("click", () => runPreview(false));
     repairBtn = protectFocus(h("button", { type: "button" }, t("set.previewRepair")));
     repairBtn.addEventListener("click", () => runPreview(true));
@@ -203,7 +203,7 @@ async function preferencesTab() {
     const confirmBox = h("div", null);
     const apply = h("button", { type: "button", class: "primary" }, t("set.apply"));
     apply.addEventListener("click", () => {
-      const commit = () => { if (repair || preview.current(id)) { preview.clear(); runApply(plan); } };
+      const commit = () => { if (repair || preview.current(id)) { preview.clear(); runApply(plan, repair); } };
       confirmSetting(confirmBox, apply, "set.applyConfirm", "set.applyYes", commit);
     });
     const cancel = h("button", { type: "button" }, t("set.discard"));
@@ -217,10 +217,10 @@ async function preferencesTab() {
     preview.clear(); out.replaceChildren(); buildForm();
     (repair || !first ? repairBtn : controls.get(first.key)).focus();
   }
-  async function runApply(plan) {
+  async function runApply(plan, repair) {
     busy("set.applying");
     const res = await settingsPost("apply", { apply_token: plan.apply_token, confirm: true });
-    if (!res.ok) return fail(res, () => runPreview(false));
+    if (!res.ok) return fail(res, () => runPreview(repair));
     const d = res.data;
     const undo = d.undo_available ? h("button", { type: "button" }, t("set.undo")) : null;
     const title = settingsHeading("set.applied"), result = h("section", { class: "panel", role: "status" }, title,
