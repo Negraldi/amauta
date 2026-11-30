@@ -30,10 +30,14 @@ test('a phone Guide exposes a readable outline before requesting the Mermaid eng
   assert.match(root.textContent, /Read the ledger/);
   const button = tree(root).find((e) => e.tagName === 'button' && e.textContent === 'Show the diagram');
   assert.ok(button);
+  const phoneOrder = () => tree(root);
+  assert.ok(phoneOrder().indexOf(button) < phoneOrder().findIndex((e) => e.className === 'flow-list'));
   assert.equal(runInContext('mermaidReady === null', env.__ctx), true);
   env.document.head = env.document.createElement('head');
   button.click();
   assert.equal(tree(env.document.head).filter((e) => e.src === '/static/mermaid.min.js').length, 1);
+  assert.equal(button.textContent, 'Show as a list');
+  assert.ok(phoneOrder().includes(button), 'async content replaces only the diagram body, not the focused control');
 });
 
 test('the phone menu has a Close button inside it that returns focus to Menu', async () => {

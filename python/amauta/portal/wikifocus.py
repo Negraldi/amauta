@@ -38,11 +38,12 @@ def project_tasks(repo):
     for doc in _docs(repo):
         tasks = _tasks(doc)
         ref = {"feature": wiki.feature_id(Path(repo), doc), "feature_title": doc.stem}
-        open_ = [t for t in tasks if not t["done"]]
+        open_ = [{**t, "task": n} for n, t in enumerate(tasks, 1) if not t["done"]]
         if nxt is None and open_:
             ready = next((t for t in open_ if not t["blocked"]), open_[0])
-            nxt = {**ref, "title": ready["title"], "done": len(tasks) - len(open_), "total": len(tasks), "blocked": ready["blocked"]}
-        blocked += [{**ref, "title": t["title"]} for t in open_ if t["blocked"]]
+            nxt = {**ref, "title": ready["title"], "task": ready["task"], "done": len(tasks) - len(open_),
+                   "total": len(tasks), "blocked": ready["blocked"]}
+        blocked += [{**ref, "title": t["title"], "task": t["task"]} for t in open_ if t["blocked"]]
     return nxt, blocked
 
 

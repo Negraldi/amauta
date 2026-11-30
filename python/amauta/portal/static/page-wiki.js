@@ -27,11 +27,17 @@ function refList(refs, total) {
 }
 function railBlock(title, body) { return body ? h("section", { class: "rail-block" }, h("h2", null, title), body) : null; }
 
+function focusTaskLink(task) {
+  return h("a", { href: R.routeHash({ kind: "feature", id: task.feature, query: { task: task.task } }) }, task.title);
+}
+const taskTarget = (index, enabled) => enabled ? { id: `feature-task-${index}`, tabindex: -1 } : null;
 function sectionBlock(s) {
   // Item labels that link to a page, or are user content (ODD task titles), stay as written; only the fixed token-row labels are translated.
   const label = (it) => (CHROME_ITEMS.includes(s.heading) ? ts(it.label) : it.label);
   const heading = s.relation ? relationHeading(s.relation, s.direction) : ts(s.heading);
-  return h("section", { class: "page-section" }, h("h2", null, heading), h("ul", { class: "items" }, s.items.map((it) => h("li", null,
+  const tasks = s.heading === "Tasks";
+  return h("section", { class: "page-section" }, h("h2", taskTarget("all", tasks), heading),
+    h("ul", { class: "items" }, s.items.map((it, index) => h("li", taskTarget(index + 1, tasks),
     it.kind && it.id ? link(it.kind, it.id, it.label, null, it.source) : h("span", null, label(it)),
     it.value == null ? null : s.relation ? h("span", { class: "muted" }, ` ${nodeKind(it.value)}`)
       : isStatus(it.value) ? statusChip(it.value) : h("span", { class: "muted" }, ` ${groupDigits(ts(R.fmtMeta(it)))}`)))));
@@ -69,7 +75,8 @@ function progressBlock(pg) {
   const label = t("progress.label", { done: fmt(pg.progress.done), total: fmt(pg.progress.total) });
   return h("section", { class: "progress-block", "aria-label": t("progress.aria") },
     h("progress", { max: Math.max(pg.progress.total, 1), value: pg.progress.done, "aria-label": label }),
-    h("p", null, h("strong", null, label), ` (${R.fmtPercent(p.percent / 100, 0)})`, statusChip("done"), ` ${fmt(pg.progress.done)}`, statusChip("pending"), ` ${fmt(pending)}`));
+    h("p", null, h("strong", null, label), ` (${R.fmtPercent(p.percent / 100, 0)})`, statusChip("done"), ` ${fmt(pg.progress.done)}`, statusChip("pending"), ` ${fmt(pending)}`),
+    pg.progress.total ? focusTaskLink({ feature: pg.id, task: "all", title: t("progress.jump") }) : null);
 }
 
 function commitsBlock(commits) {

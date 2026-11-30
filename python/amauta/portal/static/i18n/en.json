@@ -285,6 +285,7 @@
  "plan.noChangesRepair": "No option changes. Repair re-applies the current settings.",
  "plan.npm": "npm will download the pinned impeccable engine.",
  "progress.aria": "Task progress",
+ "progress.jump": "Jump to tasks",
  "progress.label": "{done} of {total} done",
  "project.browseNodes": "Explore the graph",
  "project.featureDone": "{name}: {done}/{total} done",

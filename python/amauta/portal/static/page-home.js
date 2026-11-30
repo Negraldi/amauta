@@ -114,7 +114,7 @@ function harnessAlerts(comps) {
   return out;
 }
 function blockedAlerts(f) {
-  const rows = f.blocked.map((b) => warnItem(t("focus.blocked"), " ", link("feature", b.feature, b.title),
+  const rows = f.blocked.map((b) => warnItem(t("focus.blocked"), " ", focusTaskLink(b),
     h("span", { class: "muted" }, ` · ${b.feature_title} (${b.project})`)));
   const more = f.blocked_total - f.blocked.length;
   return more > 0 ? [...rows, h("li", { class: "muted" }, tn("focus.blockedMore", more, { n: fmt(more) }))] : rows;
@@ -127,7 +127,7 @@ function attentionPanel(f, pipes, comps) {
 }
 function resumeItem(r) {
   const n = r.next;
-  const next = n ? h("p", null, t("focus.next"), " ", link("feature", n.feature, n.title),
+  const next = n ? h("p", null, t("focus.next"), " ", focusTaskLink(n),
     h("span", { class: "muted" }, ` · ${t("focus.progress", { done: fmt(n.done), total: fmt(n.total) })}`)) : null;
   const sess = r.session ? h("p", { class: "muted" }, t("focus.lastSession"), " ", link("session", r.session.id, r.session.title)) : null;
   return h("li", { class: "focus-project" }, h("p", { class: "focus-name" }, link("project", r.project, r.project),

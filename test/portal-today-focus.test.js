@@ -7,9 +7,9 @@ import { boot, tree, view, ES } from './helpers/t15w3.js';
 const css = readFileSync(new URL('../python/amauta/portal/static/style.css', import.meta.url), 'utf8');
 const FOCUS = {
   resume: [{ project: 'repo', last: '2026-11-08T10:00:00Z', session: { id: 's1', title: 'repo · Fix the build' },
-    next: { feature: 'repo/feat', feature_title: 'feat', title: 'T2 Open thing', done: 2, total: 3, blocked: false } }],
+    next: { feature: 'repo/feat', feature_title: 'feat', title: 'T2 Open thing', task: 2, done: 2, total: 3, blocked: false } }],
   resume_total: 1,
-  blocked: [{ project: 'repo', feature: 'repo/new', feature_title: 'new', title: 'N1 Waiting on access' }], blocked_total: 3,
+  blocked: [{ project: 'repo', feature: 'repo/new', feature_title: 'new', title: 'N1 Waiting on access', task: 1 }], blocked_total: 3,
 };
 const home = (focus) => ({ focus, activity: [], activity_cut: false, spending: { available: false }, impact: null, health: { installed: false } });
 const PIPES = { available: true, projects: [{ name: 'repo', path: '/r', trusted: true, pipelines: [
@@ -38,7 +38,7 @@ test('Needs attention names each failed run, missed schedule and blocked task, w
   assert.match(p.textContent, /2 more blocked tasks/);
   assert.doesNotMatch(p.textContent, /Fine/);
   assert.ok(hrefs(p).includes('#/pipelines'));
-  assert.ok(hrefs(p).some((h) => h.startsWith('#/feature/') && h.includes('new')));
+  assert.ok(hrefs(p).includes('#/feature/repo%2Fnew?task=1'));
 });
 
 test('Resume work names the project, its next open task with progress and its newest session', async () => {
@@ -50,8 +50,20 @@ test('Resume work names the project, its next open task with progress and its ne
   assert.match(p.textContent, /Fix the build/);
   const links = hrefs(p);
   assert.ok(links.includes('#/project/repo'));
-  assert.ok(links.some((h) => h.startsWith('#/feature/') && h.includes('feat')));
+  assert.ok(links.includes('#/feature/repo%2Ffeat?task=2'));
   assert.ok(links.some((h) => h.startsWith('#/session/')));
+});
+
+test('a feature task deep link has a focusable row and a jump to the complete task list', async () => {
+  const env = await boot('#/feature/repo%2Ffeat?task=2', { '/api/wiki/page': {
+    kind: 'feature', id: 'repo/feat', title: 'Feature', meta: [], links: [], backlinks: [], progress: { done: 1, total: 2 },
+    sections: [{ heading: 'Tasks', items: [{ label: 'First', value: 'done' }, { label: 'Second', value: 'pending' }] }],
+  } });
+  const root = env.document.getElementById('view');
+  const target = tree(root).find((e) => e.attrs.id === 'feature-task-2');
+  assert.equal(target.attrs.tabindex, '-1');
+  assert.match(target.textContent, /Second/);
+  assert.ok(hrefs(root).includes('#/feature/repo%2Ffeat?task=all'));
 });
 
 test('with nothing to show, each panel says what it checked and how items get there, in Spanish too', async () => {

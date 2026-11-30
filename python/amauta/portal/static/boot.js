@@ -225,6 +225,13 @@ function readRoute() {
 // The Display button says whether its popover is open (the popover attribute alone does not set aria-expanded everywhere).
 $("display-open").setAttribute("aria-expanded", "false");
 $("prefs").addEventListener("toggle", (e) => $("display-open").setAttribute("aria-expanded", String(e.newState === "open")));
+function jumpToTask(route) {
+  if (route.kind !== "feature" || !route.query?.task) return false;
+  const target = $(`feature-task-${route.query.task}`) || $("feature-task-all");
+  if (!target) return false;
+  target.focus({ preventScroll: true }); target.scrollIntoView?.({ block: "start" });
+  return true;
+}
 // A route change closes the search palette and the Display popover (its Edit themes link navigates).
 function closeDisplay() { const p = $("prefs"); if (typeof p.hidePopover === "function" && p.matches(":popover-open")) p.hidePopover(); }
 window.addEventListener("hashchange", () => { closePalette(); closeDisplay(); readRoute(); render(); });

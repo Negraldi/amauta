@@ -285,6 +285,7 @@
  "plan.noChangesRepair": "Sin cambios de opciones. La reparación vuelve a aplicar la configuración actual.",
  "plan.npm": "npm descargará el motor fijado de impeccable.",
  "progress.aria": "Avance de tareas",
+ "progress.jump": "Ir a las tareas",
  "progress.label": "{done} de {total} hechas",
  "project.browseNodes": "Explorar el grafo",
  "project.featureDone": "{name}: {done}/{total} hechas",

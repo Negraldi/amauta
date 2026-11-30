@@ -181,17 +181,27 @@ function showFlow(box, entry, src, caption, source, focus) {
     box.replaceChildren(inner, toDiagram);
   }
   if (focus && next.focus) next.focus();
-  if (entry.wantDiagram) {
-    entry.register?.();
-    return drawMermaid(source, entry.target);
-  }
+  if (entry.wantDiagram) return drawMermaid(source, entry.target);
 }
 // Guide text is useful immediately on phones; don't download or measure Mermaid unless requested.
 function textFirstDiagram(src, caption) {
-  const box = h("div", { class: "diagram scroll", "aria-label": caption });
-  const entry = { box, source: src, drawn: true, redraw() { if (entry.target) drawMermaid(src, entry.target); } };
-  entry.register = () => { diagrams = diagrams.filter((d) => d !== entry && !gone(d)).concat(entry); };
-  showFlow(box, entry, src, caption, src);
+  const body = h("div", { class: "outline" }, diagramText(src, caption));
+  const toggle = h("button", { type: "button", class: "link" }, t("diagram.showDiagram"));
+  const box = h("div", { class: "diagram scroll", "aria-label": caption }, h("p", null, toggle), body);
+  const entry = { box, drawn: true, target: null, redraw() { if (entry.target) drawMermaid(src, entry.target); } };
+  toggle.addEventListener("click", () => {
+    if (entry.target) {
+      entry.target = null;
+      toggle.textContent = t("diagram.showDiagram");
+      body.replaceChildren(diagramText(src, caption));
+    } else {
+      toggle.textContent = t("diagram.showList");
+      entry.target = h("div", { role: "img", "aria-label": caption }, t("common.rendering"));
+      body.replaceChildren(entry.target);
+      diagrams = diagrams.filter((d) => d !== entry && !gone(d)).concat(entry);
+      entry.redraw();
+    }
+  });
   return box;
 }
 // Measures candidates until one fits the box, then draws the pick; a stale pick (the box changed meanwhile) draws nothing.

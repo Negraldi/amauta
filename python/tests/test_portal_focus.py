@@ -26,7 +26,7 @@ class FocusTest(WikiBase):
         row = focus["resume"][0]
         self.assertEqual(row["project"], "repo")
         self.assertEqual(row["next"], {"feature": "repo/feat", "feature_title": "feat", "title": "T2 Open thing",
-                                       "done": 2, "total": 3, "blocked": False})
+                                       "task": 2, "done": 2, "total": 3, "blocked": False})
 
     def test_the_newest_document_wins_and_a_ready_task_comes_before_a_blocked_one(self):
         self.write_doc("old", "- [ ] O1 Old open\n", age=3600)
@@ -34,7 +34,7 @@ class FocusTest(WikiBase):
         focus = self.home()["focus"]
         self.assertEqual(focus["resume"][0]["next"]["title"], "N2 Ready now")
         self.assertEqual(focus["blocked_total"], 1)
-        self.assertEqual(focus["blocked"], [{"project": "repo", "feature": "repo/new", "feature_title": "new", "title": "N1 Waiting on access"}])
+        self.assertEqual(focus["blocked"], [{"project": "repo", "feature": "repo/new", "feature_title": "new", "title": "N1 Waiting on access", "task": 1}])
 
     def test_blocked_tasks_are_capped_but_counted(self):
         self.write_doc("many", "".join(f"- [!] B{i} Blocked\n" for i in range(8)))
