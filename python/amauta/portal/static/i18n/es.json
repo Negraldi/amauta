@@ -628,7 +628,7 @@
  "pipe.notify": "Avisos de escritorio",
  "pipe.history": "Ejecuciones recientes",
  "pipe.latestRun": "Última ejecución",
- "pipe.replaying": "Ejecución consultada: {run}",
+ "pipe.replaying": "Ejecución consultada:",
  "pipe.histLabel": "{status}, {at}, {seconds} s, {trigger}",
  "pipe.failedAt": "Falló en {step}: {text}",
  "pipe.outputs": "Salidas:",

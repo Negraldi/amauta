@@ -197,8 +197,9 @@ test('history marks, the first failure, step types and durations, outputs and th
   assert.equal(marks[0].attrs['aria-pressed'], 'true');
   assert.equal(marks[1].attrs['aria-pressed'], 'false');
   const caption = tree(weekly).find((e) => /\bpipe-replay-caption\b/.test(e.className));
-  assert.ok(caption, 'the archive identity stays in a sticky console caption');
+  assert.ok(caption, 'the archive identity stays in a separate console caption');
   assert.match(caption.textContent, /Viewing recorded run.*2026-11-01/);
+  assert.ok(tree(caption).some((e) => e.className === 'run-date' && e.children.some((part) => part.textContent === '2026-11-01')));
   await tick(60);
   assert.equal(polled.at(-1), 'weekly-0.jsonl', 'a mark opens that run in the console');
   marks[1].click(); // weekly-0 never ends in this fixture: opening another run stops its loop
@@ -253,7 +254,16 @@ test('a recorded failure can reveal its step output without guessing that ordina
   jump.getBoundingClientRect = () => ({ top: 799, bottom: 843 });
   for (const focus of jump.listeners.focus ?? []) focus();
   assert.equal(delta, 5, 'the focused button leaves room for all four edges of the outline');
+  const out = tree(view).find((e) => e.tagName === 'pre');
+  let wrapperScrolled;
+  const wrapper = { scrollIntoView: (opts) => { wrapperScrolled = opts.block; } };
+  out.closest = () => wrapper;
+  out.getBoundingClientRect = () => ({ top: 150, height: 250 });
+  out.scrollTop = 0;
+  remedy.getBoundingClientRect = () => ({ top: 400, height: 50 });
   jump.click();
+  assert.equal(wrapperScrolled, 'start', 'page scroll starts at the archive caption');
+  assert.equal(out.scrollTop, 150, 'only the inner scroller positions the diagnostic line');
   assert.equal(remedy.hidden, false);
   assert.equal(remedy.focused, true);
   assert.equal(remedy.attrs['data-level'], 'info');

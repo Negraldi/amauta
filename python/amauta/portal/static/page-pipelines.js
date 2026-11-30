@@ -145,17 +145,16 @@ function historyStrip(p, open, parts) {
     const attrs = { type: "button", class: "hist-mark", "data-status": r.status, "aria-label": label, title: label };
     const status = t(`pipe.s.${r.status}`), at = R.fmtDateTime(r.started);
     const marker = h("span", { "aria-hidden": "true" }, STEP_MARK[r.status] || "?");
-    const date = h("span", { class: "hist-date" }, at.split(" ").flatMap((chunk, i) => [i ? " " : "", h("span", null, chunk)]));
-    const button = h("button", attrs, h("span", null, marker, ` ${status}`), date);
+    const button = h("button", attrs, h("span", null, marker, ` ${status}`), runDate(at));
     button.addEventListener("click", () => open(r.run));
     button.addEventListener("focus", () => keepFocusClear(button));
-    return { run: r.run, button, label: `${status} · ${at}` };
+    return { run: r.run, button, status, at };
   });
   parts.selectHistory = (run) => {
     parts.historyRun = run;
     const selected = run && marks.find((m) => m.run === run);
     for (const m of marks) m.button.setAttribute("aria-pressed", String(m === selected));
-    parts.con.replayLabel(selected?.label);
+    parts.con.replayLabel(selected);
   };
   parts.selectHistory(parts.historyRun);
   return h("div", { class: "pipe-history" }, h("span", { class: "muted" }, `${t("pipe.history")}: `),

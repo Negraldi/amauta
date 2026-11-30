@@ -59,7 +59,7 @@ function consoleTools(out, lines, stepNames) {
     for (const l of lines) l.hidden = Boolean(filter.value) && l.getAttribute("data-step") !== filter.value;
   };
   filter.addEventListener("change", applyFilter);
-  const diagnostic = consoleDiagnostic(first, filter, applyFilter);
+  const diagnostic = consoleDiagnostic(first, filter, applyFilter, out);
   const reset = () => { out.replaceChildren(); lines.length = 0; diagnostic("clear"); };
   clear.addEventListener("click", reset);
   const follow = h("input", { type: "checkbox" });
@@ -69,13 +69,13 @@ function consoleTools(out, lines, stepNames) {
 }
 
 // A recorded failing step is useful even when its output has no error keyword.
-function consoleDiagnostic(button, filter, applyFilter) {
+function consoleDiagnostic(button, filter, applyFilter, out) {
   let error = null, fallback = null;
   button.addEventListener("click", () => {
     const line = error || fallback;
     if (!line) return;
     if (line.hidden) { filter.value = line.getAttribute("data-step"); applyFilter(); }
-    line.setAttribute("tabindex", "-1"); line.focus(); line.scrollIntoView?.({ block: "center" });
+    revealConsoleLine(out, line);
   });
   return (kind, line) => {
     if (kind === "clear") error = fallback = null;
@@ -86,6 +86,16 @@ function consoleDiagnostic(button, filter, applyFilter) {
   };
 }
 
+function revealConsoleLine(out, line) {
+  line.setAttribute("tabindex", "-1"); line.focus({ preventScroll: true });
+  const wrapper = out.getAttribute("aria-live") === "off" && out.closest?.(".pipe-console-log");
+  if (!wrapper) { line.scrollIntoView?.({ block: "center" }); return; }
+  wrapper.scrollIntoView({ block: "start" });
+  const box = out.getBoundingClientRect(), row = line.getBoundingClientRect();
+  out.scrollTop += row.top - box.top - Math.max(0, (box.height - row.height) / 2);
+}
+const runDate = (at) => h("span", { class: "run-date" }, at.split(" ").flatMap((part, i) => [i ? " " : "", h("span", null, part)]));
+
 // The console of one card. `add(e)` appends a line event; `reset()` empties it for another run.
 function pipeConsole(stepNames) {
   const out = h("pre", { class: "console", role: "log", "aria-label": t("pipe.console"), "aria-live": "off" });
@@ -93,7 +103,10 @@ function pipeConsole(stepNames) {
   const { tools, diagnostic, reset, filter, follow } = consoleTools(out, lines, stepNames);
   const caption = h("p", { class: "muted pipe-replay-caption", hidden: true });
   const box = h("div", { class: "pipe-console", hidden: true }, tools, h("div", { class: "pipe-console-log" }, caption, out));
-  const replayLabel = (label) => { caption.hidden = !label; caption.textContent = label ? t("pipe.replaying", { run: label }) : ""; };
+  const replayLabel = (run) => {
+    caption.hidden = !run;
+    caption.replaceChildren(...(run ? [document.createTextNode(`${t("pipe.replaying")} ${run.status} · `), runDate(run.at)] : []));
+  };
   const add = (e) => {
     const level = (LINE_LEVEL.find(([, re]) => re.test(e.text)) || ["info"])[0];
     const span = h("span", { "data-step": String(e.step), "data-level": level });
