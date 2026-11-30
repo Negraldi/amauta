@@ -47,10 +47,15 @@ def memories(portal, q):
     source, conn = portal._memory_conn(q)
     out = {"source": source, "available": False, "items": [], "total": 0, "offset": 0, "facets": {"projects": [], "types": []}}
     if conn is None:
+        if source == "engram":
+            path = portal.cfg.engram_db
+            out["reason"] = "unreadable" if path and path.is_file() else "missing"
         return out
     try:
         if not has_table(conn, "observations") or not _OBS_COLUMNS <= set(columns(conn, "observations")):
-            return out  # not an engram-compatible schema
+            if source == "engram":
+                out["reason"] = "incompatible"
+            return out
         rev = portal._revision_column(conn)
         live = "o.deleted_at IS NULL" if "deleted_at" in columns(conn, "observations") else "1=1"
         limit, offset = _int(q, "limit", LIMIT, 1, MAX_LIMIT), _int(q, "offset", 0, 0, MAX_OFFSET)
@@ -72,6 +77,10 @@ def memories(portal, q):
         out.update(items=[dict(r) for r in rows], total=total, offset=offset,
                    facets={"projects": facet("project", 200), "types": facet("type", 100)})
         out["available"] = True
+    except sqlite3.DatabaseError:
+        if source != "engram":
+            raise
+        out["reason"] = "unreadable"
     finally:
         conn.close()
     return out

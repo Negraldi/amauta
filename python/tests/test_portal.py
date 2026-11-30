@@ -222,11 +222,12 @@ class MemoryViewsTest(ApiBase):
     def test_engram_not_found_or_incompatible_is_graceful(self):
         p = api.Portal(Config(state_dir=self.f["state"], claude_home=self.f["home"], engram_db=self.root / "missing.db"))
         status, body = p.get("/api/memories", {"source": "engram"})
-        self.assertEqual((status, body["available"], body["items"]), (200, False, []))
+        self.assertEqual((status, body["available"], body["items"], body["reason"]), (200, False, [], "missing"))
         odd = self.root / "odd.db"
         sqlite3.connect(odd).execute("CREATE TABLE unrelated (x)").connection.commit()
         p = api.Portal(Config(state_dir=self.f["state"], claude_home=self.f["home"], engram_db=odd))
-        self.assertFalse(p.get("/api/memories", {"source": "engram"})[1]["available"])
+        body = p.get("/api/memories", {"source": "engram"})[1]
+        self.assertEqual((body["available"], body["reason"]), (False, "incompatible"))
 
     def test_unknown_source_is_400(self):
         self.assertEqual(self.portal.get("/api/memories", {"source": "nope"})[0], 400)

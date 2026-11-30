@@ -116,9 +116,10 @@ test('A14: a project page title follows one pattern whatever the project is call
 });
 
 test('B13: a memory store that is missing hides the search box and the type select', async () => {
-  const env = await boot('#/memory?source=engram', { '/api/memories': { available: false, items: [], facets: { types: [] } } });
+  const env = await boot('#/memory?source=engram', { '/api/memories': { available: false, reason: 'missing', items: [], facets: { types: [] } } });
   assert.ok(!tree(view(env)).some((e) => e.tagName === 'select' || (e.tagName === 'input' && e.attrs.type !== 'checkbox')), 'no filters over nothing');
-  assert.match(text(env), /engram/i);
+  assert.match(text(env), /No Engram database was found.*check the database path/);
+  assert.ok(tree(view(env)).some((e) => e.attrs.href === '#/memory' && e.textContent === 'Back to Memory'));
 });
 test('B14: a memory without a project says so on its page', async () => {
   const env = await boot('#/memory/9', { '/api/wiki/page': page('memory', { id: '9', title: 'Loose', meta: [{ label: 'Type', value: 'note' }] }) });

@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `fab5519`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `288ca2a`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -100,6 +100,7 @@ review and corrections under the revised rubric and report movements, regression
 | Round 6 confirmation, `bd587aa`, independent samples | 29/40 | 4 / — / — / 3* | 4.5 / 4 / 4 |
 | Round 7 confirmation, `c1544aa`, independent samples | 27/40 | 4 / 4 / 3 / 3 | 3 / 4 / 4 |
 | Round 8 confirmation, `fab5519`, independent samples | 30/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
+| Round 9 confirmation, `288ca2a`, independent samples | 33/40 | 4 / 4 / 4 / 4 | 4 / 4 / 4 |
 
 *Round 6 used a different visual rubric: hierarchy/composition 4, typography/readability 4, color/cohesion 4,
 responsive/interaction 3 (15/20). Do not treat the differently named axes as a like-for-like trend.
@@ -147,4 +148,10 @@ from a deterministic late font swap without undoing manual scrolling. Diagram pa
 The Guide result was not a universal pass: one reviewer saw a visible label with space below the control; the other
 reproduced a blank initial flowchart at both widths, even with space. Treat the varied diagram geometry as an open
 failure rather than averaging the results. Guide opt-in median long task was 130 ms; startup still made no Mermaid request.
+
+Round 9 confirmed first Name sort parity and clearing an empty scoped Activity view without changing its seven-day
+range. The paired technical sample found 10/12 opens with complete real SVG labels from near the fold vs. 0/12 on
+`fab5519`; both misses were the sequence diagram at native 200%. No initial Mermaid request; opting in still fetched
+979,846 bytes. In that targeted same-session comparison, technical ratings were 3/3/4 → 4/4/4; the historical Round 8
+ratings in the table reflect a different technical sample and are not overwritten.
 The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.

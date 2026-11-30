@@ -10,7 +10,12 @@ function memSourceSwitch(source) {
   return h("nav", { class: "segmented segmented-wrap", "aria-label": t("mem.sourceLabel") }, [["own", t("mem.own")], ["engram", t("mem.engram")]].map(item));
 }
 function memTable(r, source, query) {
-  if (!r.available) return empty(source === "engram" ? t("mem.noEngram") : t("mem.noDb"));
+  if (!r.available) {
+    if (source !== "engram") return empty(t("mem.noDb"));
+    const key = { missing: "mem.engramMissing", incompatible: "mem.engramIncompatible", unreadable: "mem.engramUnreadable" }[r.reason];
+    return h("div", { class: "teach" }, h("p", null, t(key || "mem.noEngram")),
+      h("p", null, link("memory", "", t("common.backMemory"))));
+  }
   if (!r.items.length) return query ? empty(t("mem.noMatch")) : h("div", { class: "teach" }, h("p", null, t("mem.teach")));
   // A title is a link to the memory's wiki page (keyboard and middle-click work); the source rides along for other stores.
   return table("mem", [{ key: "title", label: t("col.title"), href: (row) => R.formatHash("memory", String(row.id), { source }) },
