@@ -37,19 +37,15 @@ async function diffArgs(cwd, { baseRef: rawRef, committedOnly }) {
   return [baseRef ?? (hasHead ? 'HEAD' : EMPTY_TREE)];
 }
 
-/**
- * Classify a change set as passive / medium / high review risk.
- * Candidate: tracked changes (committed range with committedOnly, else base..working tree).
- * Untracked files are not part of the candidate.
- */
-export async function assess({ cwd, baseRef, committedOnly = false } = {}) {
+async function inspectCandidate(cwd, baseRef, committedOnly) {
   const range = await diffArgs(cwd, { baseRef, committedOnly });
   const common = ['diff', '--no-renames', '--no-color', ...range];
   const tail = ['--']; // end of revisions: nothing after this is a ref or option
-  const [numstat, summary, patch] = await Promise.all([
+  const [numstat, summary, patch, untracked] = await Promise.all([
     git(cwd, [...common, '--numstat', ...tail]),
     git(cwd, [...common, '--summary', ...tail]),
     git(cwd, [...common, '-U0', ...tail]),
+    committedOnly ? null : git(cwd, ['ls-files', '--others', '--exclude-standard', '-z', '--', ':/']),
   ]);
 
   const paths = [];
@@ -61,9 +57,10 @@ export async function assess({ cwd, baseRef, committedOnly = false } = {}) {
     if (m[1] !== '-') changedLines += Number(m[1]) + Number(m[2]);
   }
 
-  const reasons = [];
-  const add = (code, path, detail) => reasons.push({ code, path, detail });
+  return { summary, patch, untracked, paths, changedLines };
+}
 
+function findDiffRisks(summary, patch, add) {
   const modeRe = /^(?: create mode (\d+) (.+)| mode change (\d+) => (\d+) (.+))$/;
   for (const line of summary.split('\n')) {
     const m = modeRe.exec(line);
@@ -87,6 +84,14 @@ export async function assess({ cwd, baseRef, committedOnly = false } = {}) {
     }
   }
 
+}
+
+/** Classify tracked changes; for a working-tree review report how many untracked files were excluded. */
+export async function assess({ cwd, baseRef, committedOnly = false } = {}) {
+  const { summary, patch, untracked, paths, changedLines } = await inspectCandidate(cwd, baseRef, committedOnly);
+  const reasons = [];
+  const add = (code, path, detail) => reasons.push({ code, path, detail });
+  findDiffRisks(summary, patch, add);
   for (const p of paths) {
     if (isPassive(p)) continue;
     const token = sensitiveToken(p);
@@ -124,6 +129,7 @@ export async function assess({ cwd, baseRef, committedOnly = false } = {}) {
     reasons: reasons.map((r) => Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined))),
     changed_paths: paths,
     changed_lines: changedLines,
+    ...(untracked === null ? {} : { untracked_excluded_count: untracked.split('\0').length - 1 }),
     review_due: reviewDue,
     review_due_reason: reviewDueReason,
   };

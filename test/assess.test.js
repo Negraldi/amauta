@@ -91,12 +91,15 @@ test('a medium change of 400+ lines reaches the slice budget', async () => {
   await rm(r.dir, { recursive: true });
 });
 
-test('working tree candidate: tracked changes count, untracked files do not', async () => {
+test('working tree review reports excluded untracked files without adding them to the candidate', async () => {
   const r = await makeRepo();
   await r.write('untracked/auth.js', 'x\n');
   let res = await assess({ cwd: r.dir });
   assert.equal(res.risk, 'passive');
   assert.deepEqual(res.changed_paths, []);
+  assert.equal(res.untracked_excluded_count, 1);
+  assert.ok(!JSON.stringify(res).includes('untracked/auth.js'));
+  assert.ok(!Object.hasOwn(await assess({ cwd: r.dir, committedOnly: true }), 'untracked_excluded_count'));
   await r.write('README.md', '# changed\n');
   res = await assess({ cwd: r.dir });
   assert.deepEqual(res.changed_paths, ['README.md']);

@@ -8,6 +8,7 @@ import { installCodex, statusCodex, syncCodex } from '../src/install/codex.js';
 import { install } from '../src/install/installer.js';
 import { sourceFingerprint, syncIfChanged } from '../src/install/fingerprint.js';
 import { desiredHooks } from '../src/install/servers.js';
+import { syncPersonalSkills } from '../src/install/skillstore.js';
 import { readMcpServer } from '../src/core/toml.js';
 import { codexSandbox } from './helpers/codex.js';
 
@@ -73,6 +74,28 @@ test('syncIfChanged is silent and fast when nothing changed, and syncs when a so
   assert.equal((await syncIfChanged(t.all())).ran, true);
   assert.equal(readMcpServer(await t.read('config.toml'), 'late').value.command, 'l');
   assert.equal((await syncIfChanged(t.all())).ran, false);
+});
+
+test('SessionStart refreshes personal fallback copies but preserves peer edits', async () => {
+  const t = await world();
+  const origin = path.join(t.all().claudeHome, 'skills');
+  const source = path.join(origin, 'mine', 'SKILL.md');
+  const peer = path.join(t.skillsDir, 'mine', 'SKILL.md');
+  await mkdir(path.dirname(source), { recursive: true });
+  await writeFile(source, 'first\n');
+  await syncPersonalSkills({ stateDir: t.stateDir, sides: [{ dir: origin }, { dir: t.skillsDir }], symlink: async () => {
+    throw Object.assign(new Error('links unavailable'), { code: 'EPERM' });
+  } });
+  await installCodex(t.all());
+  await writeFile(source, 'second\n');
+  assert.equal((await syncIfChanged(t.all())).ran, true);
+  assert.equal(await readFile(peer, 'utf8'), 'second\n');
+  assert.equal((await syncIfChanged(t.all())).ran, false);
+  await writeFile(peer, 'local edit\n');
+  await writeFile(source, 'third\n');
+  const r = await syncCodex(t.all());
+  assert.ok(r.personal.conflicts.includes('mine'));
+  assert.equal(await readFile(peer, 'utf8'), 'local edit\n');
 });
 
 test('status reports drift until a sync, and keeps the exit code logic of problems', async () => {
