@@ -1010,7 +1010,6 @@
  "explain.h.worth": "Conviene saber",
  "explain.basedOn": "Basado en:",
  "pipe.howTo": "Cómo los define un proyecto",
- "pipe.histLatest": "Última: {run}",
  "project.originLegend": "Encontrado por: «Guardado en Configuración» significa que usted lo agregó en Configuración; «Sus sesiones», encontrado en las carpetas donde se ejecutaron sus sesiones; «Línea de comandos», agregado al iniciar el portal.",
  "impact.sessionsAround.one": "{when}: {before} sesión antes, {after} después",
  "impact.sessionsAround.other": "{when}: {before} sesiones antes, {after} después",

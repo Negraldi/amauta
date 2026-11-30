@@ -85,6 +85,10 @@ test('run asks first, posts only the project and id with the token, then streams
   assert.equal(posts.length, 0, 'a confirmation comes first');
   assert.match(view.textContent, /with your permissions/);
   buttons(view, 'Run now')[0].click();
+  await tick();
+  const openedLog = tree(view).find((e) => e.tagName === 'pre');
+  assert.equal(openedLog.attrs['aria-live'], 'polite');
+  assert.equal(polls.length, 0, 'expose the live region before requesting its first content');
   await tick(1800);
   assert.deepEqual(posts[0].body, { project: '/work/repo', id: 'weekly' });
   assert.equal(posts[0].headers['X-Portal-Token'], 'TOKEN-123');

@@ -1010,7 +1010,6 @@
  "explain.h.worth": "Worth knowing",
  "explain.basedOn": "Based on:",
  "pipe.howTo": "How a project defines them",
- "pipe.histLatest": "Latest: {run}",
  "project.originLegend": "Found by: \"Saved in Settings\" means you added it in Settings; \"Your sessions\" means found in the folders your sessions ran in; \"Command line\" means added when the portal was started.",
  "impact.sessionsAround.one": "{when}: {before} session before, {after} after",
  "impact.sessionsAround.other": "{when}: {before} sessions before, {after} after",

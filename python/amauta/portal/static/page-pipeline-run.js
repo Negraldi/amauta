@@ -157,6 +157,11 @@ function followRun(pr, p, run, parts, live = true) {
   const itemFor = (e) => (e.id && items.find((li) => li.getAttribute("data-id") === e.id)) || items[e.step];
   con.reset(live);
   const began = Date.now();
+  const runningLine = () => {
+    const elapsed = fmtClock((Date.now() - began) / 1000);
+    line.textContent = p.typical ? t("pipe.runningUsual", { elapsed, typical: fmtClock(p.typical) }) : t("pipe.runningFor", { elapsed });
+  };
+  if (live) runningLine();
   let cursor = 0; // a byte offset into the run's events file, returned by the server as `next`
   const poll = async () => {
     if (!current()) return;
@@ -191,11 +196,9 @@ function followRun(pr, p, run, parts, live = true) {
       }
       return;
     }
-    if (live) {
-      const elapsed = fmtClock((Date.now() - began) / 1000);
-      line.textContent = p.typical ? t("pipe.runningUsual", { elapsed, typical: fmtClock(p.typical) }) : t("pipe.runningFor", { elapsed });
-    }
+    if (live) runningLine();
     setTimeout(poll, PIPE_POLL_MS);
   };
-  poll();
+  // Expose the live region before its first records arrive so AT can subscribe to it.
+  if (live) setTimeout(poll, 150); else poll();
 }
