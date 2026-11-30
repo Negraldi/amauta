@@ -1038,5 +1038,7 @@
  "home.noTokens": "No tokens in the last {n} days.",
  "home.openActivity": "Open Activity",
  "home.asOf": "Latest activity {at}; Refresh imports newer activity.",
- "table.sortBy": "Sort by"
+ "table.sortBy": "Sort by",
+ "chrome.closeMenu": "Close menu",
+ "guide.toc": "Contents"
 }

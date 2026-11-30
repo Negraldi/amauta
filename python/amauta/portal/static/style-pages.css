@@ -155,3 +155,11 @@ button.link:disabled { color: var(--ink-muted); text-decoration: none; }
 .flow-list h4 { margin: 0 0 var(--s1); font-size: 0.8125rem; color: var(--ink-muted); }
 .flow-list ul { margin: 0; padding-left: var(--s4); display: grid; gap: var(--s2); }
 .flow-list ul ul { gap: 0; font-size: 0.8125rem; color: var(--ink-muted); }
+
+/* ---- revision diff on a memory page (marks, not color alone) ---- */
+.diff { font: 0.8125rem/1.5 var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: var(--s2) 0;
+  margin: 0 0 var(--s3); overflow: auto; }
+.diff-line { white-space: pre-wrap; padding: 0 var(--s3); }
+.diff-add { color: var(--ok); }
+.diff-del { color: var(--warn); }
+.diff-gap { color: var(--ink-muted); font-style: italic; }

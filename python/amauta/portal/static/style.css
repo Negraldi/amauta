@@ -60,6 +60,8 @@ kbd { font: 0.75rem var(--mono); border: 1px solid var(--line); border-radius: 4
 .sidebar { display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--line);
   padding: var(--s4) var(--s3);
   position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.sidebar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.nav-close { display: none; } /* phones only: the open menu covers Menu */
 .brand { display: block; font: 600 1.125rem/1.6 var(--mono); letter-spacing: -0.02em; color: var(--ink); margin: 0 var(--s2) var(--s4); }
 .brand:hover { text-decoration: none; color: var(--accent); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
@@ -178,6 +180,7 @@ h3 { font: 600 1rem var(--sans); margin: var(--s4) 0 var(--s2); }
    first viewport before the feed. Ruled like a ledger: a hairline above each panel, no boxes. */
 .focus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s6); margin: 0 0 var(--s6);
   max-inline-size: calc(var(--measure) + var(--rail-w) + var(--s7)); }
+@media (width >= 72rem) { .focus { grid-template-columns: minmax(0, var(--measure)) minmax(var(--rail-w), 24rem); column-gap: var(--s7); } }
 .focus-panel { border-top: 2px solid var(--ink); padding-top: var(--s3); min-width: 0; }
 .focus-panel h2 { font: 600 1rem/1.4 var(--sans); margin: 0 0 var(--s2); }
 .focus-list { list-style: none; margin: 0; padding: 0; }
@@ -220,18 +223,12 @@ td > .chip { margin-left: 0; white-space: nowrap; }
 #view p { max-width: 72ch; } /* reading width for prose (plan N12g) */
 .teach p { color: var(--ink-muted); }
 
-/* ---- revision diff (marks, not color alone) ---- */
 .progress-block { margin: 0 0 var(--s5); }
 .progress-block progress { width: 100%; max-width: 28rem; height: 0.625rem; accent-color: var(--ok); }
 table.compact { font-size: 0.8125rem; margin: 0 0 var(--s3); }
 table.compact th, table.compact td { padding: var(--s1) var(--s2); }
 .day:first-of-type { margin-top: 0; border-top: 0; padding-top: 0; }
 .spark { max-width: 28rem; }
-.diff { font: 0.8125rem/1.5 var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: var(--s2) 0; margin: 0 0 var(--s3); overflow: auto; }
-.diff-line { white-space: pre-wrap; padding: 0 var(--s3); }
-.diff-add { color: var(--ok); }
-.diff-del { color: var(--warn); }
-.diff-gap { color: var(--ink-muted); font-style: italic; }
 
 /* ---- prose (memory content, SKILL.md, ODD documents) ---- */
 .prose { font: 1.0625rem/1.6 var(--serif); max-inline-size: var(--measure); }
@@ -337,11 +334,11 @@ details > summary { cursor: pointer; margin: var(--s2) 0; }
 @media (width < 72rem) {
   th, td { padding-inline: var(--s2); } /* narrow column: tighter cells before any sideways scroll */
   .page { grid-template-columns: minmax(0, var(--measure)); gap: var(--s5); }
-  .page.page-wide, .page.home { grid-template-columns: minmax(0, 1fr); }
-  .page.home { max-inline-size: var(--measure); }
+  .page.page-wide { grid-template-columns: minmax(0, 1fr); }
+  .page.home { grid-template-columns: minmax(0, 1fr) 15rem; gap: var(--s5); } /* the rail stays beside the feed down to 52rem */
   .rail { border-top: 1px solid var(--line); padding-top: var(--s4); }
   .page.home > .rail, .page.home > .doc { grid-column: auto; grid-row: auto; }
-  .page.home > .rail { border-top: 0; padding-top: 0; border-bottom: 1px solid var(--line); padding-bottom: var(--s4); }
+  .page.home > .rail { border-top: 0; padding-top: 0; }
 }
 @media (width < 52rem) {
   .shell { grid-template-columns: minmax(0, 1fr); }
@@ -349,10 +346,13 @@ details > summary { cursor: pointer; margin: var(--s2) 0; }
   .shell[data-nav="open"] .sidebar { transform: none; visibility: visible; transition-delay: 0s; }
   .shell[data-nav="open"] .nav-scrim { display: block; } /* a tap outside the menu closes it (boot.js) */
   .nav-toggle { display: inline-block; }
+  .nav-close { display: inline-block; margin: 0 0 var(--s4); }
   .topbar { padding: var(--s2) var(--s4); }
   .page-bar { padding: var(--s2) var(--s4); }
   #view { padding: var(--s4) var(--s4) var(--s6); }
   .focus { grid-template-columns: minmax(0, 1fr); gap: var(--s5); margin-bottom: var(--s5); } /* Today's focus stacks */
+  .page.home { grid-template-columns: minmax(0, 1fr); } /* one column: the rail under the feed */
+  .page.home > .rail { border-top: 1px solid var(--line); padding-top: var(--s4); }
 }
 .sort-by-row { display: none; } /* phones only (below) */
 /* Phones: a data table becomes labelled rows (app.js table() labels each cell), so no column hides behind a sideways scroll.

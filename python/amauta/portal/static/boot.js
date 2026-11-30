@@ -166,6 +166,7 @@ watchOverflow($("view")); // scroll hints and diagram sizes follow the page cont
 const navOpen = () => $("shell").getAttribute("data-nav") === "open";
 $("nav-toggle").addEventListener("click", () => setNav(!navOpen()));
 $("nav-scrim").addEventListener("click", () => setNav(false, true));
+$("nav-close").addEventListener("click", () => setNav(false, true)); // a Close button inside the open menu (0.8.1)
 // Refresh (top bar): imports new usage, then reloads the project list and the current route. Disabled while it runs.
 $("refresh").addEventListener("click", async () => {
   $("status").textContent = t("refresh.running");

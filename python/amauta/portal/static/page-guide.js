@@ -15,6 +15,11 @@ function picker(index, page) {
   return h("div", { class: "guide-pick" }, h("label", { for: "guide-pick" }, t("guide.pick")), select,
     h("span", { class: "muted" }, t("guide.position", { n: at + 1, total: index.pages.length })));
 }
+// The overview opens with the contents: every other page as a link, scannable without opening the selector (0.8.1).
+function contents(index) {
+  const items = index.pages.filter((p) => p.slug !== "overview").map((p) => h("li", null, h("a", { href: `#/guide/${p.slug}` }, p.title)));
+  return h("nav", { class: "guide-toc", "aria-label": t("guide.toc") }, h("h2", null, t("guide.toc")), h("ol", null, items));
+}
 // Previous / next below the article: a small label over the page title; the first and last page have one link.
 function pager(index, page) {
   const at = index.pages.findIndex((p) => p.slug === page.slug);
@@ -43,5 +48,6 @@ async function viewGuide(route) {
     : h("pre", { class: "code" }, h("code", null, src)));
   const body = MD.toDom(MD.parse(page.markdown), document, { known: () => true, mermaid, headingOffset: 0,
     labels: { missing: (kind, id) => t("md.missing", { kind, id }), table: t("table.label") } });
-  return [picker(index, page), h("article", { class: "doc guide-page prose" }, body), pager(index, page)];
+  return [picker(index, page), slug === "overview" ? contents(index) : null, h("article", { class: "doc guide-page prose" }, body),
+    pager(index, page)].filter(Boolean);
 }

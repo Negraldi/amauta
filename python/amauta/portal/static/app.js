@@ -366,7 +366,7 @@ async function loadProjects() {
 }
 
 // ---- language: the static text of index.html is filled from the dictionary by id; everything else is built with t() when a route renders ----
-const STATIC_TEXT = [["skip", "chrome.skip"], ["view-loading", "chrome.loading"], ["display-open", "chrome.display"], ["nav-toggle", "chrome.menu"], ["search-text", "chrome.search"],
+const STATIC_TEXT = [["skip", "chrome.skip"], ["view-loading", "chrome.loading"], ["display-open", "chrome.display"], ["nav-toggle", "chrome.menu"], ["nav-close", "chrome.closeMenu"], ["search-text", "chrome.search"],
   ["range-label", "filters.range"], ["opt-7", "filters.d7"], ["opt-30", "filters.d30"], ["opt-90", "filters.d90"], ["opt-365", "filters.d365"], ["opt-3650", "filters.d3650"], ["opt-all-projects", "filters.allProjects"], ["project-label", "filters.project"],
   ["runtime-label", "filters.runtime"], ["opt-all-runtimes", "filters.allRuntimes"], ["opt-claude", "filters.claude"], ["opt-codex", "filters.codex"],
   ["refresh", "chrome.refresh"], ["theme-label", "chrome.theme"], ["theme-edit", "chrome.editThemes"], ["lang-label", "chrome.language"], ["palette-hint", "palette.hint"]];

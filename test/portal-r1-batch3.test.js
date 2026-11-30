@@ -1,0 +1,37 @@
+// 0.8.1 review round 1, third batch: the Guide overview lists its pages, the phone menu has its own Close button, Today's
+// rail stays beside the feed down to 52rem and the focus columns line up with feed and rail on wide screens.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { boot, tick, tree, view } from './helpers/t15w3.js';
+
+const css = readFileSync(new URL('../python/amauta/portal/static/style.css', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../python/amauta/portal/static/index.html', import.meta.url), 'utf8');
+const INDEX = { pages: [{ slug: 'overview', title: 'Overview' }, { slug: 'odd', title: 'ODD and review' }, { slug: 'portal', title: 'The portal' }] };
+
+test('the Guide overview lists every page as links (contents you can scan)', async () => {
+  const env = await boot('#/guide', { '/api/guide': INDEX, '/api/guide/page': { slug: 'overview', title: 'Overview', markdown: '# Overview\n\nText.' } });
+  const toc = tree(view(env)).find((e) => e.tagName === 'nav' && /\bguide-toc\b/.test(e.className));
+  assert.ok(toc, 'a contents list');
+  assert.deepEqual(tree(toc).filter((e) => e.tagName === 'a').map((a) => a.attrs.href), ['#/guide/odd', '#/guide/portal']);
+});
+
+test('the phone menu has a Close button inside it that returns focus to Menu', async () => {
+  assert.match(html, /<button id="nav-close" class="nav-close" type="button">Close menu<\/button>/);
+  const env = await boot('#/');
+  env.document.getElementById('nav-toggle').click();
+  await tick();
+  assert.equal(env.document.getElementById('shell').getAttribute('data-nav'), 'open');
+  env.document.getElementById('nav-close').click();
+  await tick();
+  assert.equal(env.document.getElementById('shell').getAttribute('data-nav'), 'closed');
+  assert.equal(env.document.getElementById('nav-toggle').focused, true);
+});
+
+test('CSS: Today keeps feed and rail side by side down to 52rem; from 72rem the focus columns match them', () => {
+  const mid = /@media \(width < 72rem\) \{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(mid, /\.page\.home \{ grid-template-columns: minmax\(0, 1fr\) 15rem;/);
+  const narrow = /@media \(width < 52rem\) \{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(narrow, /\.page\.home \{ grid-template-columns: minmax\(0, 1fr\);/);
+  assert.match(css, /@media \(width >= 72rem\) \{ \.focus \{ grid-template-columns: minmax\(0, var\(--measure\)\) minmax\(var\(--rail-w\), 24rem\);/);
+});
