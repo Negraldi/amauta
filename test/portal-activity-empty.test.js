@@ -27,6 +27,20 @@ test('choosing a wider range changes the Range filter and redraws', async () => 
   assert.ok(!buttons(env).includes('All time'), 'the widest range offers nothing wider');
 });
 
+test('an empty selection names its active scope and can clear it without widening the date range', async () => {
+  const env = await boot('#/usage', { '/api/overview': OVERVIEW, '/api/costs': COSTS });
+  const doc = env.document;
+  doc.getElementById('project').value = 'alpha';
+  doc.getElementById('runtime').value = 'codex';
+  doc.getElementById('runtime').listeners.change[0](); await tick();
+  assert.match(view(env).textContent, /alpha.*Codex/);
+  tree(view(env)).find((e) => e.tagName === 'button' && e.textContent === 'Clear project and runtime').click();
+  await tick();
+  assert.equal(doc.getElementById('project').value, '');
+  assert.equal(doc.getElementById('runtime').value, '');
+  assert.equal(doc.getElementById('days').value, '30');
+});
+
 test('Tools and skills with an empty range offers the same way forward', async () => {
   const tools = { available: true, skills: [], tools: [], mcp_servers: [], mcp_tools: [], subagents: [] };
   const env = await boot('#/tool', { '/api/tools': tools });

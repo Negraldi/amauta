@@ -41,7 +41,9 @@ test('the Guide sits in the sidebar foot and opens on the overview, with the lis
 test('a page renders its Markdown, its diagrams and links to other pages; markup stays text', async () => {
   const { view, asked } = await boot('#/guide/kernel');
   assert.deepEqual(asked[0], ['kernel', 'en']);
-  assert.ok(tree(view).some((e) => e.className === 'diagram scroll'), 'a diagram box');
+  const diagram = tree(view).find((e) => e.className === 'diagram');
+  assert.ok(diagram, 'a diagram box');
+  assert.ok(tree(diagram).some((e) => e.tagName === 'button' && e.textContent === 'Show the diagram'));
   assert.equal(tree(view).filter((e) => e.tagName === 'img').length, 0);
   assert.ok(tree(view).some((e) => e.tagName === 'a' && e.getAttribute('href') === '#/guide/kernel'));
 });

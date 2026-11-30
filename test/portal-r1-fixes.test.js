@@ -17,6 +17,7 @@ test('sorting a table keeps keyboard focus on the header that was used', async (
   th().click();
   await tick(60);
   assert.equal(th().focused, true);
+  assert.equal(th().attrs['aria-sort'], 'ascending', 'first text sort uses the same direction as the mobile select');
 });
 
 test('stacked tables keep semantic headers but remove them from keyboard order', async () => {

@@ -29,6 +29,8 @@ function pagedList(rows, page, renderRow, extra, total) {
   return box;
 }
 
+const sortDirection = (column) => (column.num ? -1 : 1);
+const refocus = (id, key) => { state.refocus = { id, key }; };
 // A sort re-renders the page. Preserve the input that initiated the sort, not just its column.
 function refocusSorted(id, key, control) {
   const r = state.refocus;
@@ -50,14 +52,14 @@ function sortSelect(id, columns, s) {
   const sel = h("select", { class: "sort-by", "aria-label": label }, options);
   const update = (key, dir, control) => {
     state.sort[id] = { key, dir };
-    state.refocus = { id, key: control };
+    refocus(id, control);
     render();
   };
   sel.value = s.key;
   refocusSorted(id, null, sel);
   sel.addEventListener("change", () => {
     const c = columns.find((x) => x.key === sel.value) || columns[0];
-    update(c.key, c.num ? -1 : 1, null);
+    update(c.key, sortDirection(c), null);
   });
   const direction = h("button", { type: "button", class: "sort-direction", onclick: () => update(s.key, -s.dir, false) },
     t("table.sortOrder", { order: t(s.dir > 0 ? "table.ascending" : "table.descending") }));

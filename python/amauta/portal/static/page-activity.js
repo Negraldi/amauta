@@ -100,8 +100,15 @@ function rangeEmpty() {
   const days = Number($("days").value) || 30;
   const choose = (d) => () => { $("days").value = d; syncFilterFold(); rerender(); };
   const wider = WIDER.filter(([d]) => Number(d) > days).map(([d, k]) => h("button", { type: "button", onclick: choose(d) }, t(k)));
-  return h("div", { class: "range-empty" }, h("p", null, days >= 3650 ? t("range.nothingEver") : t("range.nothingDays", { n: fmt(days) })),
-    wider.length ? h("p", { class: "controls" }, wider) : null);
+  const { project, runtime } = filters();
+  const scope = [project, runtime && RUNTIME_KEYS[runtime] && t(RUNTIME_KEYS[runtime])].filter(Boolean);
+  const key = project && runtime ? "range.clearBoth" : project ? "range.clearProject" : "range.clearRuntime";
+  if (scope.length) wider.unshift(h("button", { type: "button", onclick: () => {
+    $("project").value = ""; $("runtime").value = ""; syncFilterFold(); rerender();
+  } }, t(key)));
+  const reason = scope.length ? t("range.nothingScoped", { scope: scope.join(" · ") })
+    : days >= 3650 ? t("range.nothingEver") : t("range.nothingDays", { n: fmt(days) });
+  return h("div", { class: "range-empty" }, h("p", null, reason), wider.length ? h("p", { class: "controls" }, wider) : null);
 }
 
 async function viewOverview() {

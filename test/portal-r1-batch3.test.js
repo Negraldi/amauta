@@ -34,7 +34,11 @@ for (const mobile of [true, false]) test(`Guide exposes a readable outline befor
   assert.ok(phoneOrder().indexOf(button) < phoneOrder().findIndex((e) => e.className === 'flow-list'));
   assert.equal(runInContext('mermaidReady === null', env.__ctx), true);
   env.document.head = env.document.createElement('head');
+  env.__ctx.innerHeight = 844;
+  button.getBoundingClientRect = () => ({ bottom: 838 });
+  button.scrollIntoView = (opts) => { button.scrollBlock = opts.block; };
   button.click();
+  assert.equal(button.scrollBlock, 'center', 'opening near the fold makes room for the diagram without moving focus');
   assert.equal(tree(env.document.head).filter((e) => e.src === '/static/mermaid.min.js').length, 1);
   assert.equal(button.textContent, 'Show as a list');
   assert.ok(phoneOrder().includes(button), 'async content replaces only the diagram body, not the focused control');
