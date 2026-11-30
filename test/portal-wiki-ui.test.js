@@ -463,7 +463,7 @@ test('every page opens with its title (impeccable critique P1: one page skeleton
     '/api/graphify': { repos: [] }, '/api/projects': { projects: [] }, '/api/sessions': { available: true, projects: [], sessions: [] },
     '/api/harness': { installed: false }, '/api/archify': { installed: false }, '/api/harness/components': null,
   };
-  for (const [hash, title] of [['#/memory', 'Memory'], ['#/usage', 'Usage'], ['#/session', 'Sessions'], ['#/harness', 'Harness overview'], ['#/home', null]]) {
+  for (const [hash, title] of [['#/memory', 'Memory'], ['#/usage', 'Activity'], ['#/session', 'Activity'], ['#/harness', 'Harness overview'], ['#/home', null]]) {
     const { env } = await boot(hash, stubs);
     assert.doesNotMatch(view(env).textContent, /^Error/, `${hash} rendered the error panel`);
     const first = tree(view(env)).find((e) => /^h[1-6]$/.test(e.tagName)); // the first heading in reading order

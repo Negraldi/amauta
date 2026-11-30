@@ -86,7 +86,7 @@ test('flowOutline: nodes in source order with labels, outgoing edges with their 
 test('a narrow box and a flowchart too wide even at the text floor render the outline, not the diagram', async () => {
   const { box, renders } = await drawn(FLOW, { width: 300, svgWidth: 900 });
   assert.equal(box.getAttribute('role'), undefined, 'a list never sits inside role="img"');
-  assert.equal(box.children[0].children[0].children[0].tagName, 'h4');
+  assert.equal(box.children[0].children[0].children[0].tagName, 'h3'); // 0.8.1: no level skipped under a section h2
   assert.equal(box.children[0].children[0].children[0].textContent, 'Core parts');
   const items = lis(box).map((e) => e.textContent);
   assert.ok(items.some((s) => s.startsWith('Start') && s.includes('→ Middle (go)')), items.join('|'));

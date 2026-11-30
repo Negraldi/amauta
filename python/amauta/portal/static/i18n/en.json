@@ -1034,5 +1034,9 @@
  "palette.count.one": "{n} result",
  "palette.count.other": "{n} results",
  "harness.health.blocks.one": "{n} needs attention (instruction blocks missing)",
- "harness.health.blocks.other": "{n} need attention (instruction blocks missing)"
+ "harness.health.blocks.other": "{n} need attention (instruction blocks missing)",
+ "home.noTokens": "No tokens in the last {n} days.",
+ "home.openActivity": "Open Activity",
+ "home.asOf": "Latest activity {at}; Refresh imports newer activity.",
+ "table.sortBy": "Sort by"
 }

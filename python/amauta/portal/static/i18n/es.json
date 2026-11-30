@@ -1034,5 +1034,9 @@
  "palette.count.one": "{n} resultado",
  "palette.count.other": "{n} resultados",
  "harness.health.blocks.one": "{n} requiere atención (faltan bloques de instrucciones)",
- "harness.health.blocks.other": "{n} requieren atención (faltan bloques de instrucciones)"
+ "harness.health.blocks.other": "{n} requieren atención (faltan bloques de instrucciones)",
+ "home.noTokens": "No hay tokens en los últimos {n} días.",
+ "home.openActivity": "Abrir Actividad",
+ "home.asOf": "Última actividad: {at}; Actualizar importa la actividad más reciente.",
+ "table.sortBy": "Ordenar por"
 }

@@ -155,7 +155,7 @@ function outlineList(src, caption) {
   const edges = (list) => (list.length ? h("ul", null, list.map(edge)) : null);
   const item = (n) => h("li", null, outlineText(n.label), edges(n.edges));
   return h("div", { class: "flow-list", role: "group", "aria-label": caption }, flowOutline(src).map((g) =>
-    h("section", null, g.title ? h("h4", null, outlineText(g.title)) : null, edges(g.edges), h("ul", null, g.nodes.map(item)))));
+    h("section", null, g.title ? h("h3", null, outlineText(g.title)) : null, edges(g.edges), h("ul", null, g.nodes.map(item)))));
 }
 // A flowchart in a narrow box that would not be legible: the outline first, the scrollable diagram on request, and back.
 function showFlow(box, entry, src, caption, source, focus) {

@@ -130,7 +130,7 @@ async function preferencesTab() {
       h("div", { class: "options" }, ...SETTING_GROUPS.map(([title, keys, lead]) => optionGroup(title, keys.map(prefOption), lead)),
         optionGroup("set.modules", SETTING_MODULES.map(([name, label, help]) =>
           option(`module:${name}`, `set-module-${name}`, label, ON_OFF, info.current.modules[name], help)))),
-      h("div", { class: "actions" }, previewBtn),
+      h("div", { class: "actions preview-bar" }, previewBtn),
       h("section", { class: "repair" }, h("h2", null, t("set.repairTitle")),
         h("p", { class: "muted" }, t("set.repairHelp")), h("div", { class: "actions" }, repairBtn))].filter(Boolean));
     refreshMarks();

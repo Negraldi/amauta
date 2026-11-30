@@ -37,3 +37,17 @@ function refocusSorted(id, head) {
   const th = Array.from(head.children).find((x) => x.getAttribute("data-key") === r.key);
   setTimeout(() => th && th.focus && th.focus(), 0);
 }
+
+// Phones sort with one labelled select (the header row is hidden there; style.css): the same columns and the same state.
+function sortSelect(id, columns, s) {
+  const name = (c) => (typeof c.label === "string" ? c.label : c.key);
+  const options = columns.map((c) => h("option", { value: c.key }, name(c)));
+  const sel = h("select", { class: "sort-by", "aria-label": t("table.sortBy") }, options);
+  sel.value = s.key;
+  sel.addEventListener("change", () => {
+    const c = columns.find((x) => x.key === sel.value) || columns[0];
+    state.sort[id] = { key: c.key, dir: c.num ? -1 : 1 };
+    render();
+  });
+  return h("label", { class: "sort-by-row" }, h("span", null, t("table.sortBy")), sel);
+}

@@ -95,9 +95,9 @@ test('Sessions use the shared session columns and no longer carry a projects tab
   assert.doesNotMatch(src, /cache_write", t\("tok\.cache_write"\)/, 'no second copy of the session columns');
 });
 
-test('Tools and skills: the title matches the tab and the segments are links with aria-current, state in ?seg=', async () => {
+test('Tools and skills: the hub title is Activity (0.8.1) and the segments are links with aria-current, state in ?seg=', async () => {
   const env = await boot('#/tool?seg=skills');
-  assert.equal(tree(view(env)).find((e) => e.tagName === 'h1').textContent, 'Tools and skills');
+  assert.equal(tree(view(env)).find((e) => e.tagName === 'h1').textContent, 'Activity');
   const seg = tree(view(env)).find((e) => e.tagName === 'nav' && /^segmented\b/.test(e.className));
   const links = tree(seg).filter((e) => e.tagName === 'a');
   assert.deepEqual(links.map((a) => a.getAttribute('href')), ['#/tool?seg=skills', '#/tool?seg=tools', '#/tool?seg=mcp', '#/tool?seg=mcptools', '#/tool?seg=subagents']);

@@ -201,8 +201,8 @@ function table(id, columns, rows, onRow) {
   const body = sorted.map((r) => h("tr", { role: "row" }, columns.map((c) => h("td", cell(c),
     c.href ? h("a", { href: c.href(r) }, r[c.key]) : c.link && onRow ? h("button", { class: "row-link", type: "button", [c.attr || "data-row"]: "1", onclick: () => onRow(r) }, r[c.key]) : c.render ? c.render(r[c.key], r) : c.num ? fmt(r[c.key]) : R.fmtIso(r[c.key]) ?? "-"))));
   if (!rows.length) return empty(t("table.empty")); // a bare header row reads as a broken table (plan N12g)
-  return scrollBox(h("table", { class: `tbl-${id} stack`, role: "table" }, h("thead", { role: "rowgroup" }, head),
-    h("tbody", { role: "rowgroup" }, body)));
+  return h("div", { class: "table-wrap" }, sortSelect(id, columns, s), scrollBox(h("table", { class: `tbl-${id} stack`, role: "table" },
+    h("thead", { role: "rowgroup" }, head), h("tbody", { role: "rowgroup" }, body))));
 }
 
 // A session's model: the one with the most messages, "+N" when others answered too (the session page lists them all).
@@ -245,7 +245,8 @@ async function renderRoute(route) {
   return [...page.slice(0, after), tabs, ...page.slice(after)];
 }
 // Every page opens with exactly one title (impeccable critique, plan N12b); views that build their own h1 keep it.
-const PAGE_TITLES = { harness: "nav.harnessPage", tool: "nav.toolsSkills", mcp: "nav.toolsSkills", component: "nav.catalog" };
+const PAGE_TITLES = { harness: "nav.harnessPage", component: "nav.catalog", // Activity is one hub: its tabs share its title (0.8.1)
+  usage: "nav.activity", session: "nav.activity", tool: "nav.activity", mcp: "nav.activity" };
 // The one-sentence lead under a title the view does not build itself (0.8.1: no list page opens without one).
 const PAGE_LEADS = { session: "lead.session", tool: "lead.tool", mcp: "lead.tool", node: "lead.node" };
 const isH1 = (n) => String(n.tagName).toLowerCase() === "h1";
@@ -265,7 +266,7 @@ function pageHead(title, intro) {
 
 // The sidebar: one block per job group (R.NAV) with its label; the foot group (Guide, Settings) sits apart at the bottom.
 function renderNav(route) {
-  const hub = R.hubOf(route);
+  const hub = route.kind === "unknown" ? null : R.hubOf(route); // an unknown address is nowhere in the sidebar
   const item = (i) => h("li", null, h("a", { href: i.hash, "aria-current": i.hub === hub ? "page" : false }, t(i.key)));
   const bare = (g) => g.items.length === 1 && t(g.key) === t(g.items[0].key); // "Today" needs no title above "Today"
   const group = (g) => (g.foot || bare(g)

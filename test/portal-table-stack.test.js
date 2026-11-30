@@ -19,9 +19,9 @@ test('table cells carry their column label and the table keeps explicit roles', 
   assert.ok(tree(tbl).filter((e) => e.tagName === 'th').every((th) => th.attrs.role === 'columnheader'));
 });
 
-test('CSS: under 35rem a stacked table shows each cell as label and value, headers wrap as sort controls', () => {
+test('CSS: under 35rem a stacked table shows each cell as label and value; the header row is hidden for the Sort by select', () => {
   const block = /@media \(width < 35rem\) \{([\s\S]*?)\n\}/.exec(css);
   assert.ok(block, 'a 35rem block');
   assert.match(block[1], /table\.stack td::before \{[^}]*content: attr\(data-label\) \/ "";/);
-  assert.match(block[1], /table\.stack thead tr \{[^}]*flex-wrap: wrap;/);
+  assert.match(block[1], /table\.stack thead \{[^}]*position: absolute;/);
 });

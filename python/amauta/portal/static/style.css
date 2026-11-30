@@ -354,13 +354,14 @@ details > summary { cursor: pointer; margin: var(--s2) 0; }
   #view { padding: var(--s4) var(--s4) var(--s6); }
   .focus { grid-template-columns: minmax(0, 1fr); gap: var(--s5); margin-bottom: var(--s5); } /* Today's focus stacks */
 }
+.sort-by-row { display: none; } /* phones only (below) */
 /* Phones: a data table becomes labelled rows (app.js table() labels each cell), so no column hides behind a sideways scroll.
-   The header row stays as wrapping sort controls. Roles in the markup keep the table semantics. */
+   The header row is hidden visually and one Sort by select replaces it (paging.js). Roles in the markup keep the semantics. */
 @media (width < 35rem) {
   table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; }
-  table.stack thead tr { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); border-bottom: 1px solid var(--line); }
-  table.stack thead th { position: static; border: 0; padding: var(--s1) 0; background: none; font-size: 0.8125rem;
-    color: var(--ink-muted); }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* AT keeps it */
+  .sort-by-row { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); font-size: 0.875rem; color: var(--ink-muted); }
+  .sort-by-row select { flex: 1 1 auto; max-inline-size: 16rem; }
   table.stack tbody tr { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
   table.stack td { display: grid; grid-template-columns: minmax(6rem, 38%) minmax(0, 1fr); gap: var(--s2); border: 0;
     padding: var(--s1) 0; text-align: left; white-space: normal; }

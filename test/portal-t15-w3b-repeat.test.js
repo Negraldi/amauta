@@ -133,7 +133,7 @@ test('B7: a memory file page lists its frontmatter keys as details', async () =>
 test('A15: Today says how fresh its data is, like Usage', async () => {
   const item = { kind: 'memory', id: '1', title: 'A', ts: '2026-11-14T10:00:00Z', what: '' };
   const env = await boot('#/', FEED([item, { ...item, id: '2', ts: '2026-11-14T12:30:00Z' }]));
-  assert.match(text(env), /Data as of 2026-11-14 12:30; Refresh imports newer activity\./);
+  assert.match(text(env), /Latest activity 2026-11-14 12:30; Refresh imports newer activity\./); // 0.8.1: the feed's clock, named
 });
 
 test('D7: a node page heading is its readable label with the internal id as small secondary text, once', async () => {

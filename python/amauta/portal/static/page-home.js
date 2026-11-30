@@ -45,6 +45,11 @@ function activityBlock(days, cut) {
 }
 function spendingBlock(sp) {
   if (!sp.available) return h("p", { class: "muted" }, t("home.noSpending"));
+  const longest = sp.windows.at(-1) || {};
+  if (sp.windows.every((w) => KINDS.every(([k]) => !w[k]))) { // zeros read as "spent nothing": say there is nothing in the window
+    return h("div", null, h("p", { class: "muted" }, t("home.noTokens", { n: fmt(longest.days || 30) })),
+      h("p", null, link("usage", "", t("home.openActivity"))));
+  }
   const by = Object.fromEntries(sp.windows.map((w) => [w.days, w]));
   const cols = sp.windows.map((w) => w.days);
   const dayHeads = () => cols.map((d) => h("th", { class: "n" }, t("home.days", { n: fmt(d) })));
@@ -147,7 +152,7 @@ async function viewHome() {
   const status = await homeStatus(hm.health, parts);
   const stamps = hm.activity.flatMap((d) => d.items.map((i) => i.ts)); // the filter bar, and its line, is not on Today
   const newest = stamps.filter(Boolean).sort().at(-1);
-  const asOf = newest ? h("p", { class: "muted data-at" }, t("data.asOf", { at: R.fmtDateTime(newest) })) : null;
+  const asOf = newest ? h("p", { class: "muted data-at" }, t("home.asOf", { at: R.fmtDateTime(newest) })) : null; // the feed's clock
   const head = h("header", { class: "page-head" }, h("h1", null, t("home.title")), status, asOf);
   return [head, focusBlock(hm.focus, loaded, (await parts)[1]), h("div", { class: "page home" },
     h("article", { class: "doc" }, h("h2", null, t("home.recent")), activityBlock(hm.activity, hm.activity_cut)),
