@@ -138,10 +138,10 @@ const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d
 const backupNote = (d) => d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup"));
 
 // A preview (including a pending response and its confirmation) belongs to exactly one draft.
-function previewVersion(out, announceDiscard) {
-  let version = 0, active = false;
+function previewVersion(announceDiscard) {
+  let version = 0, active = false, out;
   return {
-    start() { active = true; return ++version; },
+    start(panel) { out = panel; active = true; return ++version; },
     current(id) { return active && id === version; },
     clear(announce = false) {
       if (announce && active) {
@@ -172,7 +172,7 @@ async function preferencesTab() {
   const formBox = h("div", null), preferenceOut = planOutput(), repairOut = planOutput();
   let out = preferenceOut;
   const announce = settingsAnnouncements();
-  const preview = previewVersion(preferenceOut, announce.discard);
+  const preview = previewVersion(announce.discard);
   const marks = new Map(), controls = new Map();
   let previewBtn = null, repairBtn = null;
   const copy = (c) => ({ ...c, modules: { ...c.modules } });
@@ -221,15 +221,15 @@ async function preferencesTab() {
   async function runPreview(repair) {
     if (checking) return;
     checking = true;
-    const body = R.settingsBody(info.current, draft, repair), id = repair ? null : preview.start();
-    if (repair) preview.clear();
+    const body = R.settingsBody(info.current, draft, repair);
     out.replaceChildren();
     out = repair ? repairOut : preferenceOut;
+    const id = preview.start(out);
     setDisabled(previewBtn, true); setDisabled(repairBtn, true);
     busy("set.checking");
     const res = await post("preview", body);
     checking = false; setDisabled(repairBtn, false); refreshMarks();
-    if (!repair && !preview.current(id)) return;
+    if (!preview.current(id)) return;
     if (!res.ok) return fail(res, () => runPreview(repair));
     showPlan(res.data, repair, id);
   }
@@ -237,7 +237,7 @@ async function preferencesTab() {
     const confirmBox = h("div", null);
     const apply = h("button", { type: "button", class: "primary" }, t("set.apply"));
     apply.addEventListener("click", () => {
-      const commit = () => { if (repair || preview.current(id)) { preview.clear(); runApply(plan, repair); } };
+      const commit = () => { if (preview.current(id)) { preview.clear(); runApply(plan, repair); } };
       confirmSetting(confirmBox, apply, "set.applyConfirm", "set.applyYes", commit, plan);
     });
     const cancel = h("button", { type: "button" }, t("set.discard"));

@@ -193,12 +193,12 @@ test('discarding an Undo preview restores the applied result and focus to Undo',
   assert.equal(posts.filter((p) => p.path === 'undo-preview').length, 2);
 });
 
-test('editing after preview removes the old plan and invalidates even an open confirmation', async () => {
+for (const trigger of ['Preview changes', 'Preview repair']) test(`editing after ${trigger} invalidates even an open confirmation`, async () => {
   const { env, posts } = await boot();
   const status = tree(view(env)).find((e) => e.attrs['aria-live'] === 'polite');
   assert.equal(status.textContent, '');
   choose(env, 'set-telemetry', 'off');
-  button(env, 'Preview changes').click(); await tick();
+  button(env, trigger).click(); await tick();
   assert.equal(status.textContent, '', 'short requests do not enqueue obsolete progress');
   button(env, 'Apply changes').click();
   const staleConfirm = button(env, 'Yes, apply now');
@@ -225,11 +225,11 @@ test('a pending preview announces progress if it has not settled', async () => {
   complete(PLAN); await tick();
 });
 
-test('a preview that resolves after a draft edit stays discarded', async () => {
+for (const trigger of ['Preview changes', 'Preview repair']) test(`${trigger} resolving after a draft edit stays discarded`, async () => {
   let complete;
   const { env } = await boot({ '/api/settings/preview': () => new Promise((resolve) => { complete = resolve; }) });
   choose(env, 'set-telemetry', 'off');
-  button(env, 'Preview changes').click();
+  button(env, trigger).click();
   choose(env, 'set-persona', 'neutral');
   complete(PLAN); await tick();
   assert.ok(!button(env, 'Apply changes'));
