@@ -217,3 +217,12 @@ class StaticCompressionTest(ServerBase):
         self.assertEqual(gzip.decompress(body), raw)
         status, headers, body = self.request("GET", "/static/mermaid.min.js")
         self.assertEqual((status, headers.get("content-encoding"), body), (200, None, raw))
+
+    def test_gzip_is_not_sent_when_the_client_excludes_it(self):
+        raw = (server.STATIC / "app.js").read_bytes()
+        headers = {"Accept-Encoding": "gzip;q=0, *;q=1"}
+        status, received, body = self.request("GET", "/static/app.js", headers=headers)
+        self.assertEqual(status, 200)
+        self.assertIsNone(received.get("content-encoding"))
+        self.assertEqual(body, raw)
+        self.assertEqual(received.get("vary"), "Accept-Encoding")

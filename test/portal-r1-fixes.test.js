@@ -19,6 +19,18 @@ test('sorting a table keeps keyboard focus on the header that was used', async (
   assert.equal(th().focused, true);
 });
 
+test('changing the phone sort select restores focus to the replacement select', async () => {
+  const env = await boot('#/tool', { '/api/tools': TOOLS });
+  const select = () => tree(view(env)).find((e) => e.tagName === 'select' && e.className === 'sort-by');
+  const before = select();
+  before.value = 'count';
+  before.listeners.change[0]();
+  await tick();
+  assert.notEqual(select(), before);
+  assert.equal(select().value, 'count');
+  assert.equal(select().focused, true);
+});
+
 test('the memory list is not inside a live region; the palette results announce their state', () => {
   assert.doesNotMatch(memo, /const mine = h\("div", \{ "aria-live"/);
   assert.match(html, /<p id="palette-status" class="visually-hidden" role="status"><\/p>/);

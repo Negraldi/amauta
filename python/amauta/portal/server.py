@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import gzip
-import hashlib
+from functools import lru_cache
 import hmac
 import json
 import re
@@ -22,17 +22,23 @@ from .api import Portal
 LOOPBACK = "127.0.0.1"  # fixed on purpose: there is no way to bind another interface
 STATIC = Path(__file__).resolve().parent / "static"
 GZIP_MIN = 1024  # bytes: smaller files go out as they are
-_GZ_CACHE: dict = {}
 
 
-def _gzipped(name, body):
-    """The gzip of one static file, cached by name and content hash (a changed file is compressed again)."""
-    key = (name, hashlib.sha256(body).hexdigest())
-    if key not in _GZ_CACHE:
-        if len(_GZ_CACHE) > 64:
-            _GZ_CACHE.clear()
-        _GZ_CACHE[key] = gzip.compress(body, compresslevel=6, mtime=0)
-    return _GZ_CACHE[key]
+@lru_cache(maxsize=32)
+def _gzipped(body):
+    return gzip.compress(body, compresslevel=6, mtime=0)
+
+
+def _accepts_gzip(value):
+    weights = {}
+    for item in value.lower().split(","):
+        encoding, _, params = item.strip().partition(";")
+        key, _, weight = params.strip().partition("=")
+        try:
+            weights[encoding] = float(weight) if key.strip() == "q" else 1.0
+        except ValueError:
+            weights[encoding] = 0.0
+    return 0 < weights.get("gzip", weights.get("*", 0)) <= 1
 JS, WOFF2 = "text/javascript; charset=utf-8", "font/woff2"
 STATIC_FILES = {"app.js": JS, "errors.js": JS, "fit.js": JS, "diagram-layout.js": JS, "paging.js": JS, "labels.js": JS, "page-activity.js": JS, "page-memory.js": JS, "page-harness.js": JS, "page-wiki.js": JS, "page-projects.js": JS, "page-siblings.js": JS, "page-settings.js": JS, "page-themes.js": JS, "page-security.js": JS, "page-pipelines.js": JS, "page-pipeline-run.js": JS, "page-guide.js": JS, "page-home.js": JS, "boot.js": JS, "theme.js": JS, "i18n.js": JS, "markdown.js": JS, "wikiroute.js": JS, "mermaid.min.js": JS, "style.css": "text/css; charset=utf-8",
                 "style-pages.css": "text/css; charset=utf-8",
@@ -153,9 +159,11 @@ class Handler(BaseHTTPRequestHandler):
     def _static(self, name):
         """A whitelisted static file, gzip-compressed when the browser accepts it (compressed once per file version)."""
         body = (STATIC / name).read_bytes()
-        if "gzip" not in (self.headers.get("Accept-Encoding") or "") or len(body) < GZIP_MIN:
-            return self._send(200, body, STATIC_FILES[name])
-        return self._send(200, _gzipped(name, body), STATIC_FILES[name], extra={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+        extra = {"Vary": "Accept-Encoding"}
+        if len(body) >= GZIP_MIN and _accepts_gzip(self.headers.get("Accept-Encoding", "")):
+            body = _gzipped(body)
+            extra["Content-Encoding"] = "gzip"
+        return self._send(200, body, STATIC_FILES[name], extra=extra)
 
     def _json(self, status, data, extra=None):
         self._send(status, json.dumps(data, ensure_ascii=False).encode(), "application/json; charset=utf-8", extra=extra)

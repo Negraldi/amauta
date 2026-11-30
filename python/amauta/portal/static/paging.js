@@ -29,13 +29,12 @@ function pagedList(rows, page, renderRow, extra, total) {
   return box;
 }
 
-// A sort re-renders the page; the header that was used gets the keyboard focus back once the new table is in place.
-function refocusSorted(id, head) {
+// A sort re-renders the page. Preserve the input that initiated the sort, not just its column.
+function refocusSorted(id, key, control) {
   const r = state.refocus;
-  if (!r || r.id !== id) return;
+  if (!r || r.id !== id || r.key !== key) return;
   state.refocus = null;
-  const th = Array.from(head.children).find((x) => x.getAttribute("data-key") === r.key);
-  setTimeout(() => th && th.focus && th.focus(), 0);
+  setTimeout(() => { if (control.isConnected !== false) control.focus(); }, 0);
 }
 
 // Phones sort with one labelled select (the header row is hidden there; style.css): the same columns and the same state.
@@ -44,9 +43,11 @@ function sortSelect(id, columns, s) {
   const options = columns.map((c) => h("option", { value: c.key }, name(c)));
   const sel = h("select", { class: "sort-by", "aria-label": t("table.sortBy") }, options);
   sel.value = s.key;
+  refocusSorted(id, null, sel);
   sel.addEventListener("change", () => {
     const c = columns.find((x) => x.key === sel.value) || columns[0];
     state.sort[id] = { key: c.key, dir: c.num ? -1 : 1 };
+    state.refocus = { id, key: null };
     render();
   });
   return h("label", { class: "sort-by-row" }, h("span", null, t("table.sortBy")), sel);

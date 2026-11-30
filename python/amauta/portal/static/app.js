@@ -194,7 +194,7 @@ function table(id, columns, rows, onRow) {
     onclick: () => { state.sort[id] = { key: c.key, dir: s.key === c.key ? -s.dir : -1 }; state.refocus = { id, key: c.key }; render(); },
     onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },
   }, c.label, s.key === c.key ? (s.dir > 0 ? " ▲" : " ▼") : "")));
-  refocusSorted(id, head);
+  for (const th of head.children) refocusSorted(id, th.getAttribute("data-key"), th);
   // Each cell names its column: a phone shows the table as labelled rows (style.css, table.stack under 35rem).
   const label = (c) => (typeof c.label === "string" ? c.label : "");
   const cell = (c) => ({ class: cellClass(c), role: "cell", "data-label": label(c) });
