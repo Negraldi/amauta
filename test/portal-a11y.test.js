@@ -100,7 +100,7 @@ test('every clickable element built in app.js is a button, link, sortable header
   assert.ok(calls.length > 5);
   for (const [tag, attrs] of calls) {
     if (tag === 'button' || tag === 'a') continue;
-    if (tag === 'th') { assert.match(attrs, /tabindex: 0/); assert.match(app, /onkeydown: \(e\) => \{ if \(e\.key === "Enter" \|\| e\.key === " "\)/, 'sortable headers react to Enter and Space'); continue; }
+    if (tag === 'th') { assert.match(attrs, /tabindex: sortTabIndex\(\)/); assert.match(app, /onkeydown: \(e\) => \{ if \(e\.key === "Enter" \|\| e\.key === " "\)/, 'sortable headers react to Enter and Space when visible'); continue; }
     if (tag === 'div' && /role: "option"/.test(attrs)) continue; // driven by arrow keys and aria-activedescendant on the search input
     assert.fail(`<${tag}> has a click handler but no keyboard route: ${attrs.slice(0, 80)}`);
   }
