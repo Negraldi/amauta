@@ -85,7 +85,7 @@ function graphStats(r) {
   const same = R.fmtDateTime(r.synced_at) === R.fmtDateTime(r.graph_mtime);
   return t(same ? "graph.statsSame" : "graph.stats", { ...graphCounts(r.nodes, r.edges), mirrored: R.fmtDateTime(r.synced_at),
     file: R.fmtDateTime(r.graph_mtime), age: days >= 1 ? `, ${tn("graph.age", days, { days: fmt(days) })}` : "",
-    sql: tn("graph.sqlTables", r.sql_tables || 0, { n: fmt(r.sql_tables || 0) }) });
+    sql: r.sql_tables ? `, ${tn("graph.sqlTables", r.sql_tables, { n: fmt(r.sql_tables) })}` : "" }); // no tables: not news
 }
 
 function graphRepo(r) {
@@ -109,12 +109,13 @@ function graphRepo(r) {
   q.addEventListener("keydown", (e) => { if (e.key === "Enter") load(); });
   const ready = load();
   return { ready, el: h("div", null, h("h2", null, r.name), h("p", { class: "muted" }, graphStats(r)),
-    h("p", { class: "muted" }, semanticLine(r)),
+    semanticLine(r) ? h("p", { class: "muted" }, semanticLine(r)) : null,
     h("div", { class: "controls" }, q, h("button", { type: "button", onclick: load }, t("graph.searchGraph")), ...filters.el), list, near.el) };
 }
 
 // Whether a semantic pass is pending, as a sentence, and when the last one ran.
 function semanticLine(r) {
+  if (!r.semantic_at && !r.semantic_pending) return null; // never run and nothing pending: not news
   const last = r.semantic_at ? t("graph.lastRun", { at: R.fmtDateTime(r.semantic_at), model: r.semantic_model || t("graph.unknownModel") }) : t("common.never");
   return t(r.semantic_pending ? "graph.semanticPending" : "graph.semanticNone", { last });
 }
