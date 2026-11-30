@@ -1,6 +1,6 @@
 # Amauta 0.8.1: redesign the local workspace around the user's questions
 
-Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `c1544aa`.
+Status: candidate implemented in `feat/portal-0.8.1`; latest independent confirmation completed on `fab5519`.
 Follow-up fixes are not covered by those scores. No release decision or publication. Baseline: `v0.8.0` (`06c9c5a`).
 
 The portal should help the owner **resume work, verify its evidence, and resolve an exception** before it asks them
@@ -99,6 +99,7 @@ review and corrections under the revised rubric and report movements, regression
 | Round 5 confirmation, `a66cd32`, independent samples | 31/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
 | Round 6 confirmation, `bd587aa`, independent samples | 29/40 | 4 / — / — / 3* | 4.5 / 4 / 4 |
 | Round 7 confirmation, `c1544aa`, independent samples | 27/40 | 4 / 4 / 3 / 3 | 3 / 4 / 4 |
+| Round 8 confirmation, `fab5519`, independent samples | 30/40 | 4 / 4 / 3 / 3 | 4 / 4.5 / 4 |
 
 *Round 6 used a different visual rubric: hierarchy/composition 4, typography/readability 4, color/cohesion 4,
 responsive/interaction 3 (15/20). Do not treat the differently named axes as a like-for-like trend.
@@ -140,4 +141,10 @@ and that Memory Quality no longer overflowed at 320 px. At native 200%, narrow T
 Resume. Desktop initial Guide transfer dropped 82.5% (about 1.188 MB to 0.208 MB), but the first opt-in flowchart
 opened on an empty patch of a roughly 13,658 × 5,321 px SVG. Broader focus coverage also reproduced two older
 failures: a Memory Quality heading under the sticky bar and cold task jumps displaced by late fonts.
+
+Round 8 verified eight of eight visible Memory Quality headings in the tested keyboard/zoom matrix and recovery
+from a deterministic late font swap without undoing manual scrolling. Diagram panning no longer moved the toggle.
+The Guide result was not a universal pass: one reviewer saw a visible label with space below the control; the other
+reproduced a blank initial flowchart at both widths, even with space. Treat the varied diagram geometry as an open
+failure rather than averaging the results. Guide opt-in median long task was 130 ms; startup still made no Mermaid request.
 The 40/40 and 5/5 targets are not met; do not mark this redesign release-ready as a whole.

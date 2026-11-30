@@ -106,7 +106,8 @@ function rangeEmpty() {
   if (scope.length) wider.unshift(h("button", { type: "button", onclick: () => {
     $("project").value = ""; $("runtime").value = ""; syncFilterFold(); rerender();
   } }, t(key)));
-  const reason = scope.length ? t("range.nothingScoped", { scope: scope.join(" · ") })
+  const scoped = days >= 3650 ? "range.nothingScopedEver" : "range.nothingScoped";
+  const reason = scope.length ? t(scoped, { n: fmt(days), scope: scope.join(" · ") })
     : days >= 3650 ? t("range.nothingEver") : t("range.nothingDays", { n: fmt(days) });
   return h("div", { class: "range-empty" }, h("p", null, reason), wider.length ? h("p", { class: "controls" }, wider) : null);
 }

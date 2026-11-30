@@ -45,6 +45,21 @@ for (const mobile of [true, false]) test(`Guide exposes a readable outline befor
   assert.ok(phoneOrder().some((e) => e.className === 'guide-diagram-viewport' && e.attrs.tabindex === '0'));
 });
 
+test('a diagram anchors on a painted label, without overriding someone who already panned', async () => {
+  const env = await boot('#/');
+  const panner = { scrollLeft: 0, scrollTop: 0, getBoundingClientRect: () => ({ left: 20, top: 200 }) };
+  const labels = [null, { left: 2560, top: 700, width: 110, height: 25 }];
+  const target = { isConnected: true, querySelectorAll: () => labels.map((rect) => ({
+    textContent: rect ? 'First readable label' : '', getBoundingClientRect: () => rect,
+  })) };
+  const reveal = runInContext('revealGuideLabel', env.__ctx);
+  reveal(panner, target, false);
+  assert.deepEqual([panner.scrollLeft, panner.scrollTop], [2524, 484]);
+  panner.scrollLeft = 125;
+  reveal(panner, target, false);
+  assert.equal(panner.scrollLeft, 125);
+});
+
 test('the phone menu has a Close button inside it that returns focus to Menu', async () => {
   assert.match(html, /<button id="nav-close" class="nav-close" type="button">Close menu<\/button>/);
   const env = await boot('#/');

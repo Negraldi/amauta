@@ -297,7 +297,7 @@ input[type="checkbox"] { inline-size: 1.5rem; block-size: 1.5rem; margin: 0; fle
 .sw.f-input { background: var(--c-input); } .sw.f-output { background: var(--c-output); } .sw.f-cache_read { background: var(--c-cache-read); } .sw.f-cache_write { background: var(--c-cache-write); }
 details > summary { cursor: pointer; margin: var(--s2) 0; }
 /* Mermaid draws with the current theme tokens (app.js reads them and redraws on a theme change), so the card is the page itself. */
-.diagram { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: var(--s2); margin: 0 0 var(--s4); } .guide-diagram-viewport { overflow: auto; max-block-size: min(55vh, 28rem); }
+.diagram { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: var(--s2); margin: 0 0 var(--s4); } .guide-diagram-viewport { overflow: auto; max-block-size: min(55vh, 28rem); overflow-anchor: none; }
 .diagram svg { max-width: 100%; height: auto; }
 
 /* ---- loading: skeleton lines, not spinners ---- */

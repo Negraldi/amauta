@@ -189,11 +189,19 @@ async function drawGuideDiagram(src, scroller, target, first) {
   const compact = isSequence(src) ? src : candidates.at(-1);
   await drawMermaid(compact, target);
   if (!first || !target.isConnected) return;
-  const node = target.querySelector("svg .node, svg .actor");
-  if (!node) return;
-  const box = scroller.getBoundingClientRect(), item = node.getBoundingClientRect();
-  scroller.scrollLeft += item.left - box.left - 16;
-  scroller.scrollTop += item.top - box.top - 16;
+  const raf = globalThis.requestAnimationFrame || setTimeout;
+  raf(() => raf(() => revealGuideLabel(scroller, target, isSequence(src))));
+}
+function revealGuideLabel(scroller, target, sequence) {
+  if (!target.isConnected || scroller.scrollLeft || scroller.scrollTop) return;
+  const selector = sequence ? "svg text.actor, svg .actor text" : "svg .nodeLabel";
+  const labels = [...target.querySelectorAll(selector)].filter((el) => el.textContent.trim());
+  const first = labels.map((el) => el.getBoundingClientRect()).filter((rect) => rect.width && rect.height);
+  const item = sequence ? first.sort((a, b) => a.top - b.top || a.left - b.left)[0] : first[0];
+  if (!item) return;
+  const box = scroller.getBoundingClientRect();
+  scroller.scrollLeft = item.left - box.left - 16;
+  scroller.scrollTop = item.top - box.top - 16;
 }
 // Guide text is useful immediately; Mermaid runs only when the reader opens a diagram.
 function textFirstDiagram(src, caption) {

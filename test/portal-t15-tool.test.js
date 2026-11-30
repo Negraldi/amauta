@@ -62,6 +62,6 @@ test('D6: an empty Tools page under the Codex filter says no Codex tool calls we
 });
 
 test('D6: other runtimes keep the plain empty state (0.8.1: it names the range and offers a wider one)', async () => {
-  assert.match(await tools('claude'), /Nothing recorded in the last 30 days\..*Last 90 days/);
+  assert.match(await tools('claude'), /Nothing recorded for Claude Code in the last 30 days\..*Clear runtime.*Last 90 days/);
   assert.match(await tools(''), /Nothing recorded in the last 30 days\./);
 });
