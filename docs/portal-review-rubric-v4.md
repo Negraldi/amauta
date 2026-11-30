@@ -39,6 +39,12 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Reject the Today containment prototype: 326 → 236 dirty layout objects did not consistently shorten elapsed time from response to usable action; the short dense desktop lost six links from the initial Chromium accessibility tree and rendered them after scrolling. Keep route focus and overflow semantics; retest final startup rather than tuning this path without a traceable user benefit.
 - Full suite: 1,366 Node passed; 1,109 Python run, two skipped. No updated global ratings or final platform promotion.
 
+## Cycle 44 outcome (`4762cd1`)
+
+- Early Skip on canonical routes: before its handler it stayed hidden **42/42**; with boot held after the handler, complete route/history/focus/action **0/42 → 42/42**. With dictionaries held, next usable action **36/42 → 42/42**. Settled Skip held **63/63**. Unknown query stripping preserved canonical route/history **6/6**, but still stole task focus **6/6** after an early Skip; normal task ingress without Skip held.
+- Matched v0.8.0 installation/upgrade preserved **20/20** legacy route outcomes, selected preferences, theme, projects and Engram records. Both pins reported the same Codex hook status mismatch and dropped the same legacy MCP alias runtime query; neither was a candidate regression. Defensive **174** focused tests passed. Local portable: 70 Node, 45 Python run, two skipped. The full candidate suite: 1,367 Node, 1,109 Python run, two skipped.
+- Read-only GitHub preflight confirmed no hosted candidate jobs; metadata and upgrade/release notes still need staging. No push, tag or publication.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
