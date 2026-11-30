@@ -288,7 +288,6 @@ async function plan(opts) {
   const currentServers = isObject(claudeJsonIn.data.mcpServers) ? claudeJsonIn.data.mcpServers : {};
   const o = await resolveOptions(opts, manifest, prev, settingsIn.data, currentServers);
 
-  // Managed files (output style, skills, agents) and the skill links into the store.
   const rendered = await renderManagedFiles(manifest, { ...o, stateDir: t.stateDir });
   const codexState = await readJsonFile(path.join(t.stateDir, 'codex-state.json'));
   const managed = await planManagedFiles({
@@ -328,12 +327,13 @@ async function plan(opts) {
   };
 }
 
-export async function install(opts = {}) {
+export async function install(opts = {}, onPreview = () => {}) {
   const p = await plan(opts);
   const { t, prev, writes, removes, skipped, legacy, impeccable, manifest, stateChanges, linkPlan, managedNames } = p;
   const report = { ...skillPathChanges(writes, removes, linkPlan), skipped, legacy, state_changes: stateChanges };
   const wanted = manifest.impeccable?.engine.version, touches = touchesDisk(p) || p.rddChanged;
   if (opts.dryRun) {
+    onPreview(p);
     const dry = { dryRun: true, changed: touches, ...report, backup: null };
     if (impeccable) dry.impeccable = { engine: (await engineVersion(t.stateDir)) === wanted ? 'present' : 'would-install', version: wanted };
     return dry;

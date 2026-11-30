@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { install, uninstall, status, restore } from './installer.js';
 import { runUpgrade } from './upgrade.js';
 import { computeParity, parityLines } from './parity.js';
+import { projectInstall } from './steps.js';
 import { installCodex, parseRuntime, selectRuntimes, statusCodex, syncCodex, uninstallCodex } from './codex.js';
 
 const OPTIONS = {
@@ -127,8 +128,9 @@ function printEngine(eng, io) {
 async function runInstall(opts, io) {
   const { runtimes } = await selectRuntimes(opts);
   const multi = !(runtimes.length === 1 && runtimes[0] === 'claude');
-  const r = runtimes.includes('claude') ? await install(opts) : null;
-  const c = runtimes.includes('codex') ? await installCodex(opts) : null;
+  let projection;
+  const r = runtimes.includes('claude') ? await install(opts, (p) => { projection = projectInstall(p); }) : null;
+  const c = runtimes.includes('codex') ? await installCodex(opts, projection) : null;
   const failed = (r?.impeccable ?? c?.impeccable)?.engine === 'failed' ? 1 : 0;
   if (opts.json) {
     io.stdout.write(`${JSON.stringify({ ...(r ?? {}), ...(c ? { codex: c } : {}) })}\n`);

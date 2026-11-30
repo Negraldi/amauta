@@ -33,14 +33,15 @@ export async function planInstructionBlocks({ rel, file, sections, previousIds =
  * `fileOf(rel)` is where a key lives; `rootOf(rel)` is the directory a removal must stay inside; `keep(rel)` protects
  * store files the other runtime still uses.
  */
-export async function planManagedFiles({ rendered, prevHashes = {}, fileOf, rootOf, keep = () => false, force = false }) {
+export async function planManagedFiles({ rendered, prevHashes = {}, fileOf, rootOf, keep = () => false, force = false,
+  read = readOrNull }) {
   const writes = [];
   const removes = [];
   const skipped = [];
   const managedFiles = {};
   for (const [rel, data] of rendered) {
     const file = fileOf(rel);
-    const existing = await readOrNull(file);
+    const existing = await read(file);
     if (existing !== null && !existing.equals(data) && !force && prevHashes[rel] !== sha256(existing)) {
       skipped.push(rel);
       continue;
@@ -55,7 +56,7 @@ export async function planManagedFiles({ rendered, prevHashes = {}, fileOf, root
       skipped.push(rel);
       continue;
     }
-    const buf = await readOrNull(file);
+    const buf = await read(file);
     if (buf === null) continue;
     if (sha256(buf) === hash) removes.push({ rel, path: file });
     else skipped.push(rel);
@@ -90,10 +91,26 @@ export function planOwnedHooks(doc, wantedHooks) {
   return { doc: merged, legacy };
 }
 
-/** Only the writes whose bytes or mode differ from the disk. */
-export async function realWrites(writes) {
+/** An in-memory view of the files and installation state the Claude phase would leave behind. */
+export function projectInstall(plan) {
+  if (!plan) return undefined;
+  const files = new Map(plan.removes.map(({ path: file }) => [file, null]));
+  for (const write of plan.writes) files.set(write.path, write);
+  return { state: plan.makeState(null), files };
+}
+
+export const readProjected = (files, file) => files?.has(file) ? files.get(file)?.data ?? null : readOrNull(file);
+
+/** Only writes whose bytes or mode differ from the filesystem at the start of this phase. */
+export async function realWrites(writes, files) {
   const out = [];
-  for (const w of writes) if (await needsWrite(w.path, w.data, w.mode)) out.push(w);
+  for (const w of writes) {
+    const projected = files?.get(w.path);
+    const changed = files?.has(w.path)
+      ? !projected?.data.equals(w.data) || (w.mode !== undefined && projected.mode !== w.mode)
+      : await needsWrite(w.path, w.data, w.mode);
+    if (changed) out.push(w);
+  }
   return out;
 }
 

@@ -17,7 +17,8 @@ import {
   toJson, isObject
 } from './files.js';
 import {
-  applyPlan, planInstructionBlocks, planManagedFiles, planOwnedHooks, planSkillLinks, realWrites, skillPathChanges, touchesDisk,
+  applyPlan, planInstructionBlocks, planManagedFiles, planOwnedHooks, planSkillLinks,
+  readProjected, realWrites, skillPathChanges, touchesDisk,
 } from './steps.js';
 import {
   applyLinks, isOurSkillDir, isSkillKey, namesOf, planManagedLinks, readJsonFile, removeLinks, removePersonalLinks, renderSkillSet,
@@ -189,11 +190,11 @@ function codexState({ t, prev, o, md, managed, links, mcpAdded, mirror, created 
   });
 }
 
-async function plan(opts) {
+async function plan(opts, projection) {
   const t = resolveCodexTargets(opts);
   const manifest = await loadManifest();
   const prev = await readCodexState(t.stateDir);
-  const claudeState = await readClaudeState(t.stateDir);
+  const claudeState = projection?.state ?? await readClaudeState(t.stateDir);
   const o = await resolveCodexOptions(opts, manifest, prev, claudeState);
   const legacy = []; // amauta entries from an older checkout or adapter that this run replaces
   const created = prev?.created_files ?? [];
@@ -201,7 +202,6 @@ async function plan(opts) {
     if (!existed && !created.includes(file) && prev === null) created.push(file);
   };
 
-  // AGENTS.md: the same marked blocks CLAUDE.md gets.
   const mdFile = path.join(t.codexHome, 'AGENTS.md');
   const md = await planInstructionBlocks({ rel: 'AGENTS.md', file: mdFile, sections: await renderSections(manifest, o.persona), previousIds: prev?.agents_md_sections ?? [] });
   note(mdFile, md.existed);
@@ -213,12 +213,12 @@ async function plan(opts) {
     fileOf: (rel) => storePathOf(t.stateDir, rel),
     rootOf: (rel) => (isSkillKey(rel) ? t.stateDir : t.codexSkillsDir),
     keep: (rel) => claudeState?.managed_files?.[rel] !== undefined,
+    read: (file) => readProjected(projection?.files, file),
   });
   const skipped = managed.skipped;
   const links = await planSkillLinks({ skillsDir: t.codexSkillsDir, stateDir: t.stateDir, rendered, prevLinks: prev?.skill_links ?? {},
     prevHashes: prev?.managed_files ?? {}, skipped, force: opts.force === true });
 
-  // hooks.json
   const hooksFile = path.join(t.codexHome, 'hooks.json');
   const hooksIn = await readJsonObject(hooksFile, 'hooks.json');
   const wantedHooks = desiredCodexHooks({ ...o, stateDir: t.stateDir }); // the switches resolveCodexOptions chose
@@ -233,7 +233,7 @@ async function plan(opts) {
   const tomlFile = path.join(t.codexHome, 'config.toml');
   const tomlBuf = await readOrNull(tomlFile);
   const tomlBefore = tomlBuf ? tomlBuf.toString('utf8') : '';
-  const claudeBuf = await readOrNull(resolveClaudeSource(opts).claudeJson);
+  const claudeBuf = await readProjected(projection?.files, resolveClaudeSource(opts).claudeJson);
   const wanted = desiredCodexServers({ stateDir: t.stateDir, ...o });
   const own = planOwnServers({ toml: tomlBefore, wanted, prev, claudeNames: claudeServerNames(claudeBuf), legacy, skipped });
   const { toml, mirror } = await planMirror({ opts, t, toml: own.toml, oneWay: own.oneWay, claudeBuf, writes });
@@ -241,7 +241,7 @@ async function plan(opts) {
   note(tomlFile, tomlBuf !== null);
 
   return {
-    t, prev, writes: await realWrites(writes), removes: managed.removes, skipped, legacy,
+    t, prev, writes: await realWrites(writes, projection?.files), removes: managed.removes, skipped, legacy,
     makeState: codexState({ t, prev, o, md, managed, links, mcpAdded: own.mcpAdded, mirror, created }),
     linkPlan: links.linkPlan, managedNames: new Set(links.names), mirror, impeccable: o.impeccable, manifest,
   };
@@ -253,8 +253,8 @@ async function personalSkills(opts, t, managedNames, dryRun = false) {
   return syncPersonalSkills({ stateDir: t.stateDir, managed: managedNames, dryRun, sides });
 }
 
-export async function installCodex(opts = {}) {
-  const p = await plan(opts);
+export async function installCodex(opts = {}, projection) {
+  const p = await plan(opts, opts.dryRun ? projection : undefined);
   const { t, prev, writes, removes, skipped, legacy, mirror, linkPlan, managedNames, impeccable, manifest } = p;
   const { files, removed } = skillPathChanges(writes, removes, linkPlan);
   const touches = touchesDisk(p), engine = manifest.impeccable?.engine.version;

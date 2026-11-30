@@ -34,7 +34,7 @@ async function postJson(path, body) {
 
 function planBlock(res) {
   const p = res.plan || {}, files = p.files || [], removed = p.removed || [], skipped = p.skipped || [];
-  const list = (title, items) => items.length ? h("details", null, h("summary", null, `${title} (${fmt(items.length)})`),
+  const list = (title, items) => items.length ? h("details", null, protectFocus(h("summary", null, `${title} (${fmt(items.length)})`)),
     h("ul", { class: "plain-list" }, items.map((f) => h("li", null, h("code", null, f))))) : null;
   return h("div", { class: "plan" },
     res.changes.length ? h("ul", { class: "plain-list" }, res.changes.map((c) => h("li", null, `${settingLabel(c.key)}: ${valueLabel(c.from)} → ${valueLabel(c.to)}`)))

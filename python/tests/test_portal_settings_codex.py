@@ -106,6 +106,34 @@ class SandboxPinTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node"), "node is required for the real-installer round trip")
 class RealInstallerCodexRoundTrip(unittest.TestCase):
+    def test_dual_install_preview_matches_module_enable_and_disable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            home, state, codex = root / "claude", root / "state", root / "codex"
+            codex.mkdir()
+            cmd = ["node", str(REPO / "bin" / "amauta.js"), "install", "--json", "--runtime", "both",
+                   "--claude-home", str(home), "--claude-json", str(root / "claude.json"), "--state-dir", str(state),
+                   "--codex-home", str(codex), "--codex-skills-dir", str(codex / "skills")]
+
+            def install(*flags):
+                return json.loads(subprocess.check_output([*cmd, *flags], text=True))
+
+            install()
+            for prefix in ("with", "without"):
+                flags = [f"--{prefix}-{name}" for name in ("sdd", "archify", "rea", "context7")]
+                if prefix == "without":
+                    edited = state / "skills" / "archify" / "SKILL.md"
+                    edited.write_bytes(edited.read_bytes() + b"\nLocal edit\n")
+                preview = install(*flags, "--dry-run")
+                result = install(*flags)
+                self.assertIn("config.toml", preview["codex"]["files"])
+                if prefix == "without":
+                    self.assertTrue(any(p.startswith("skills/") and p.endswith(".md") for p in preview["codex"]["removed"]))
+                    self.assertTrue(edited.read_bytes().endswith(b"Local edit\n"))
+                for key in ("files", "removed"):
+                    self.assertCountEqual(preview[key], result[key], (prefix, "claude", key))
+                    self.assertCountEqual(preview["codex"][key], result["codex"][key], (prefix, "codex", key))
+
     def test_persona_round_trip_keeps_installed_custom_skills_target_without_launch_override(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
