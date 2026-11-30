@@ -157,9 +157,12 @@ const firstLink = (el) => (String(el.tagName).toLowerCase() === "a" ? el
 function setNav(open, back) {
   $("shell").setAttribute("data-nav", open ? "open" : "closed");
   $("nav-toggle").setAttribute("aria-expanded", String(open));
-  for (const id of BEHIND_MENU) if (open) $(id).setAttribute("inert", ""); else $(id).removeAttribute("inert");
   const first = open && firstLink($("nav"));
-  if (first && first.focus) first.focus();
+  if (first) first.focus(); // move off the opener before making it inert
+  for (const id of BEHIND_MENU) if (open) $(id).setAttribute("inert", ""); else $(id).removeAttribute("inert");
+  if (first) setTimeout(() => {
+    if (navOpen() && first.isConnected && document.activeElement === document.body) first.focus();
+  }, 0);
   if (back && $("nav-toggle").focus) $("nav-toggle").focus();
 }
 // Widening the window past the phone layout closes the menu, so nothing stays inert behind a sidebar that no longer overlays.

@@ -191,14 +191,13 @@ test('l: saved project paths are a two-column table (path, action)', async () =>
 });
 
 // ---- m: home status sentence -----------------------------------------------------------------------------------------
-test('m: Home opens with one status sentence linked to the harness overview', async () => {
+test('m: Today keeps harness status in the supporting rail, linked to Harness', async () => {
   const hs = { installed: true, version: '0.3.0', rdd_mode: 'on', telemetry: false, managed_files: 1, persona: 'x', components: [], hooks: [], mcp_servers: [] };
   const comps = { total: 1, groups: [{ kind: 'plugin', label: 'Plugins', items: [{ kind: 'plugin', id: 'p', title: 'p', source: 's', disabled: true }] }] };
   const { env } = await boot('#/', { '/api/wiki/home': { activity: [], spending: { available: false }, impact: null, health: { installed: true, version: '0.3.0' } },
     '/api/pipelines': { projects: [] }, '/api/harness': hs, '/api/harness/components': comps, '/api/skills': { groups: [] } });
-  const h1 = tree(view(env)).find((e) => e.tagName === 'h1');
-  const head = tree(view(env)).find((e) => cls(e) === 'page-head'); // T8 final polish: the status sentence leads the page head
-  const status = head.children[head.children.indexOf(h1) + 1];
+  const rail = tree(view(env)).find((e) => e.tagName === 'aside');
+  const status = rail.children[0];
   assert.match(status.textContent, /amauta 0\.3\.0 is installed; 1 component\./); // 0.8.1: the Needs attention panel lists the disabled plugin
   assert.ok(tree(status).some((e) => e.tagName === 'a' && e.getAttribute('href') === '#/harness'));
 });

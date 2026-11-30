@@ -43,7 +43,7 @@ const HOME = { activity: ['2026-11-08', '2026-11-07', '2026-11-06', '2026-11-05'
 test('1: Home has its head first, then the focus, then the feed before the rail in the DOM (0.8.1 tab order); wide screens place the rail on the right', async () => {
   const { env } = await boot('#/', { '/api/wiki/home': HOME });
   const top = view(env).children.filter((e) => !/crumbs/.test(cls(e)));
-  assert.equal(cls(top[0]), 'page-head');
+  assert.equal(cls(top[0]), 'page-head today-head');
   assert.equal(top[0].children[0].tagName, 'h1');
   const page = top.find((e) => /\bhome\b/.test(cls(e)));
   assert.ok(page, 'a .page.home grid');
@@ -188,11 +188,14 @@ test('9: on phones the Display popover stays anchored under its button (no botto
 test('8: opening the phone menu moves focus to the first nav link and makes the rest inert until it closes', async () => {
   const { env } = await boot('#/settings', { '/api/settings': { installed: false } });
   const toggle = byId(env, 'nav-toggle');
-  toggle.click();
   const first = tree(byId(env, 'nav')).find((e) => e.tagName === 'a');
+  first.focus = () => { first.focused = true; first.openerWasInert = toggle.getAttribute('inert') === ''; };
+  toggle.click();
   assert.equal(first.focused, true);
+  assert.equal(first.openerWasInert, false, 'move focus before making the previous control inert');
   for (const id of ['view', 'search-open', 'topbar-end', 'filters']) assert.equal(byId(env, id).getAttribute('inert'), '', id);
   assert.equal(toggle.getAttribute('inert'), '', 'the drawer covers the opener while open');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.sidebar \{ transition-property: none; \}/s);
   assert.match(html, /<div class="topbar-end" id="topbar-end">/);
   for (const fn of env.docListeners.keydown) fn({ key: 'Escape', target: {}, preventDefault() {} });
   for (const id of ['view', 'search-open', 'topbar-end', 'filters', 'nav-toggle']) assert.equal(byId(env, id).getAttribute('inert'), undefined, id);

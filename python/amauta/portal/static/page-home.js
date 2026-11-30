@@ -123,7 +123,7 @@ function attentionPanel(f, pipes, comps) {
   const blocked = blockedAlerts(f), items = [...harnessAlerts(comps), ...pipelineAlerts(pipes), ...blocked.rows];
   const clear = h("p", { class: "focus-clear" }, h("span", { "aria-hidden": "true" }, "✓ "), t("focus.clear"));
   const list = (rows) => h("ul", { class: "focus-list" }, rows);
-  const first = 2, rest = items.slice(first);
+  const first = 1, rest = items.slice(first);
   const more = blocked.more > 0 ? h("p", { class: "muted" }, tn("focus.blockedMore", blocked.more, { n: fmt(blocked.more) })) : null;
   const extra = rest.length ? h("details", { class: "focus-extra" }, h("summary", null,
     tn("focus.moreAlerts", rest.length, { n: fmt(rest.length) })), list(rest), more) : more;

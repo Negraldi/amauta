@@ -33,6 +33,7 @@ test('Needs attention names each failed run, missed schedule and blocked task, w
   const p = panel(env, 'attention');
   assert.match(p.textContent, /Needs attention/);
   assert.match(p.textContent, /Weekly report \(repo\): the last run failed/);
+  assert.equal(p.children.find((e) => e.tagName === 'ul').children.length, 1, 'lead with one exception and disclose the rest');
   assert.match(p.textContent, /Nightly \(repo\): a scheduled run did not happen/);
   assert.match(p.textContent, /Blocked: N1 Waiting on access/);
   assert.match(p.textContent, /2 more blocked tasks/);
