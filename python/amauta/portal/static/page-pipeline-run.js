@@ -91,7 +91,9 @@ function pipeConsole(stepNames) {
   const out = h("pre", { class: "console", role: "log", "aria-label": t("pipe.console"), "aria-live": "off" });
   const lines = [];
   const { tools, diagnostic, reset, filter, follow } = consoleTools(out, lines, stepNames);
-  const box = h("div", { class: "pipe-console", hidden: true }, tools, out);
+  const caption = h("p", { class: "muted", hidden: true });
+  const box = h("div", { class: "pipe-console", hidden: true }, caption, tools, out);
+  const replayLabel = (label) => { caption.hidden = !label; caption.textContent = label ? t("pipe.replaying", { run: label }) : ""; };
   const add = (e) => {
     const level = (LINE_LEVEL.find(([, re]) => re.test(e.text)) || ["info"])[0];
     const span = h("span", { "data-step": String(e.step), "data-level": level });
@@ -103,7 +105,7 @@ function pipeConsole(stepNames) {
     if (follow.checked) out.scrollTop = out.scrollHeight;
   };
   const failedStep = (step) => diagnostic("step", lines.findLast((line) => line.getAttribute("data-step") === String(step)));
-  return { box, add, failedStep, reset: (live) => {
+  return { box, add, failedStep, replayLabel, reset: (live) => {
     reset();
     out.setAttribute("aria-live", live ? "polite" : "off");
     box.hidden = false;

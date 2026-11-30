@@ -144,14 +144,17 @@ function historyStrip(p, open, parts) {
     const label = describe(r);
     const attrs = { type: "button", class: "hist-mark", "data-status": r.status, "aria-label": label, title: label };
     const status = t(`pipe.s.${r.status}`), at = R.fmtDateTime(r.started);
-    const button = h("button", attrs, h("span", { "aria-hidden": "true" }, STEP_MARK[r.status] || "?"), ` ${status} · ${at}`);
+    const marker = h("span", { "aria-hidden": "true" }, STEP_MARK[r.status] || "?");
+    const button = h("button", attrs, h("span", null, marker, ` ${status}`), h("span", { class: "hist-date" }, at));
     button.addEventListener("click", () => open(r.run));
     button.addEventListener("focus", () => keepFocusClear(button));
-    return { run: r.run, button };
+    return { run: r.run, button, label };
   });
   parts.selectHistory = (run) => {
     parts.historyRun = run;
-    for (const m of marks) m.button.setAttribute("aria-pressed", String(m.run === run));
+    const selected = run && marks.find((m) => m.run === run);
+    for (const m of marks) m.button.setAttribute("aria-pressed", String(m === selected));
+    parts.con.replayLabel(selected?.label);
   };
   parts.selectHistory(parts.historyRun);
   return h("div", { class: "pipe-history" }, h("span", { class: "muted" }, `${t("pipe.history")}: `),
@@ -162,7 +165,8 @@ function lastDetails(p) {
   const r = p.history && p.history[0];
   if (!r) return [];
   const bad = r.steps.find((s) => s.status === "failed" || s.status === "timeout");
-  const failure = bad && r.failure ? h("p", { class: "warn" }, `▲ ${t("pipe.failedAt", { step: bad.name, text: r.failure })}`) : null;
+  const failure = bad && r.failure ? h("p", { class: "warn" }, `▲ ${t("pipe.latestRun")} · `,
+    t("pipe.failedAt", { step: bad.name, text: r.failure })) : null;
   const size = (b) => (b >= 1048576 ? `${R.fmtDecimal(b / 1048576, 1)} MB` : b >= 1024 ? `${R.fmtDecimal(b / 1024, 1)} KB` : `${fmt(b)} B`);
   const outputs = r.outputs && r.outputs.length ? h("p", { class: "muted" }, `${t("pipe.outputs")} `,
     r.outputs.flatMap((o, i) => [i ? ", " : "", h("code", null, o.path), ` (${size(o.bytes)}, ${R.fmtDateTime(o.modified)})`])) : null;

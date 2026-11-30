@@ -628,6 +628,8 @@
  "pipe.notify": "Desktop notices",
  "pipe.history": "Recent runs",
  "pipe.histLabel": "{status}, {at}, {seconds} s, {trigger}",
+ "pipe.latestRun": "Latest run",
+ "pipe.replaying": "Viewing recorded run: {run}",
  "pipe.failedAt": "Failed at {step}: {text}",
  "pipe.outputs": "Outputs:",
  "pipe.sched.daily": "Every day at {at}",
