@@ -85,8 +85,11 @@ function showPlanPanel(out, titleKey, plan, valid, buttons, confirmBox, scope) {
 function failNote(out, res, retry) {
   const adv = R.settingsAdvice(res.status);
   const reason = res.data?.error ? ts(res.data.error) : t("common.requestFailed", { status: res.status });
-  const note = h("div", { ...settingsLanding, class: "notice warn settings-landing", role: "alert" }, h("p", null, `▲ ${reason}`),
-    res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null, h("p", null, t(adv.key)),
+  const advice = t(adv.key), label = `${reason}. ${advice}`;
+  // The focused notice announces the recovery once; do not also publish it as a live-region update.
+  const note = h("div", { ...settingsLanding, class: "notice warn settings-landing", role: "group", "aria-label": label },
+    h("p", null, `▲ ${reason}`), res.data?.detail ? h("p", { class: "muted" }, h("code", null, res.data.detail)) : null,
+    h("p", null, advice),
     adv.again ? h("button", { type: "button", onclick: retry }, t("set.previewAgain")) : null);
   showSettingsOutput(out, note, note);
 }
@@ -108,7 +111,7 @@ function confirmSetting(box, trigger, text, yes, commit, plan) {
 }
 
 
-const planOutput = () => h("div", { class: "settings-out", "aria-live": "polite" });
+const planOutput = () => h("div", { class: "settings-out" });
 const writtenNote = (d) => h("p", null, "✓ " + t("set.written", { files: fmt(d.files.length), removed: fmt(d.removed.length) }));
 const backupNote = (d) => d.backup ? h("p", null, t("set.backup", { id: d.backup })) : h("p", { class: "muted" }, t("set.noBackup"));
 
@@ -119,7 +122,7 @@ function previewVersion(out) {
     start() { active = true; return ++version; },
     current(id) { return active && id === version; },
     clear(announce = false) {
-      if (announce && active) out.replaceChildren(h("p", { class: "muted" }, t("set.previewDiscarded")));
+      if (announce && active) out.replaceChildren(h("p", { class: "muted", role: "status" }, t("set.previewDiscarded")));
       active = false;
     },
   };

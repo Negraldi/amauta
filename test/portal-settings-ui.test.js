@@ -243,7 +243,10 @@ test('a stale preview (409) says what happened, what to do, and offers a fresh p
   const v = view(env);
   assert.match(v.textContent, /settings changed since the preview/);
   assert.match(v.textContent, /Preview again to see the current plan/);
-  assert.ok(tree(v).some((e) => e.attrs.role === 'alert' && e.className.includes('settings-landing') && e.focused));
+  const notice = tree(v).find((e) => e.className.includes('settings-landing') && e.focused);
+  assert.equal(notice.attrs.role, 'group');
+  assert.match(notice.attrs['aria-label'], /settings changed since the preview.*Preview again/);
+  assert.ok(tree(v).filter((e) => e.className === 'settings-out').every((e) => !e.attrs['aria-live']));
   assert.ok(button(env, 'Preview again'));
   assert.ok(button(env, 'Preview changes').listeners.focus?.length, 'reverse Tab needs shell clearance');
 });

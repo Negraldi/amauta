@@ -115,6 +115,7 @@
  "method not allowed": "método no permitido",
  "refresh failed: {name}": "la actualización falló: {name}",
  "the preview expired or was already used, preview again": "la vista previa caducó o ya se usó; previsualice de nuevo",
+ "the installer plan changed since the preview, preview again": "el plan del instalador cambió después de la vista previa",
  "settings changed since the preview, preview again": "la configuración cambió desde la vista previa; previsualice de nuevo",
  "settings changed while the preview was running, preview again": "la configuración cambió mientras se generaba la vista previa; previsualice de nuevo",
  "too many previews are running, wait a moment and preview again": "hay demasiadas vistas previas en curso; espere un momento y previsualice de nuevo",

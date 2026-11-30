@@ -136,6 +136,7 @@ test('ts translates the English text the server sends, exact or by template, and
   assert.equal(I.ts('Built into Claude Code'), 'Built into Claude Code', 'English: untouched');
   I.setLang('es');
   assert.equal(I.ts('Built into Claude Code'), 'Incluida en Claude Code');
+  assert.equal(I.ts('the installer plan changed since the preview, preview again'), 'el plan del instalador cambió después de la vista previa');
   assert.equal(I.ts('Plugin superpowers'), 'Plugin superpowers');
   assert.equal(I.ts('3 of 5 tasks done'), '3 de 5 tareas hechas');
   assert.equal(I.ts('12 calls'), '12 llamadas');

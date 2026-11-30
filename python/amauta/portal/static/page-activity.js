@@ -127,7 +127,10 @@ function rangeEmpty() {
   const scope = [project, runtime && RUNTIME_KEYS[runtime] && t(RUNTIME_KEYS[runtime])].filter(Boolean);
   const key = project && runtime ? "range.clearBoth" : project ? "range.clearProject" : "range.clearRuntime";
   if (scope.length) wider.unshift(h("button", { type: "button", onclick: () => {
-    $("project").value = ""; $("runtime").value = ""; syncFilterFold(); rerender();
+    $("project").value = ""; $("runtime").value = "";
+    syncFilterFold();
+    const target = $("filters-fold").open ? $(project ? "project" : "runtime") : $("filters-summary");
+    target.focus(); keepFocusClear(target); render();
   } }, t(key)));
   const scoped = days >= 3650 ? "range.nothingScopedEver" : "range.nothingScoped";
   const reason = scope.length ? t(scoped, { n: fmt(days), scope: scope.join(" · ") })

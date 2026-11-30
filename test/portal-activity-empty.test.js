@@ -39,6 +39,19 @@ test('an empty selection names its active scope and can clear it without widenin
   assert.equal(doc.getElementById('project').value, '');
   assert.equal(doc.getElementById('runtime').value, '');
   assert.equal(doc.getElementById('days').value, '30');
+  assert.equal(doc.getElementById('project').focused, true);
+});
+
+test('clearing Usage scope with folded filters focuses the visible filter summary', async () => {
+  const env = await boot('#/usage', { '/api/overview': OVERVIEW, '/api/costs': COSTS });
+  const doc = env.document;
+  doc.getElementById('runtime').value = 'codex';
+  doc.getElementById('runtime').listeners.change[0](); await tick();
+  doc.getElementById('filters-fold').open = false;
+  tree(view(env)).find((e) => e.tagName === 'button' && e.textContent === 'Clear runtime').click();
+  await tick();
+  assert.equal(doc.getElementById('filters-summary').focused, true);
+  assert.equal(doc.getElementById('days').value, '30');
 });
 
 test('Tools and skills with an empty range offers the same way forward', async () => {
