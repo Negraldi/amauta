@@ -63,10 +63,9 @@ architecture, layout and interaction patterns across the full portal. A new them
    each change. Use Impeccable `harden` for edge cases and `adapt` for smaller views; use `polish` only at the finish.
 4. **Independent review.** A reviewer runs Impeccable `critique` and scores the ten Nielsen heuristics; a separate
    reviewer runs browser accessibility, responsive, performance and Impeccable `audit`/detector checks without seeing
-   the first score. Record route, fixture, device, failure, severity and evidence. Capture once across the batch; fix
-   priority issues together; recheck the same scenarios after each batch. At most two scoped correction rounds across
-   the final review. Stop sooner if a round finds no actionable improvement. Aim for full marks, not repeat reviews:
-   if either target is missed, report each remaining gap, its evidence and whether it blocks release.
+   the first score. Record route, fixture, device, failure, severity and evidence. Fix priority issues together and
+   recheck the same scenarios after each batch. Keep the rubric fixed through cycle 10. If a cycle finds no actionable
+   improvement, record the limit of the evidence rather than re-running an unchanged review.
 
 | Dimension | Proposed exit gate |
 | --- | --- |
@@ -76,6 +75,17 @@ architecture, layout and interaction patterns across the full portal. A new them
 | Accessibility | WCAG 2.2 AA is the goal; no open critical/serious automated findings or known WCAG blockers on tested flows. Verify keyboard order, focus recovery, text zoom/reflow, labels, contrast, screen-reader announcements and reduced motion manually. |
 | Performance and reliability | No more than 10% regression on the median usable-render time of the reference fixture, same browser and machine across at least five runs; report dense fixture results separately. No silent caps, no accidental writes, no blockers or high-severity UI defects. |
 | Release | Old links and settings still work; no weaker host/origin/token checks or extra permissions. Relevant portal tests, full `npm test`, Linux/macOS CI and the portable Windows job pass. |
+
+## Rubric checkpoint after cycle 10
+
+Close cycle 10 against the original rubric and publish its score, changes from cycle 9, and coverage gaps before
+changing the criteria. Use the evidence from cycles 1–10 to retain, revise, add, retire, or merge criteria; explain
+which findings and workflows justify each change. Keep safety, compatibility and release gates separate from ratings.
+
+From cycle 11, give the revised rubric a version and baseline it on the cycle 10 candidate. Carry forward unchanged
+measures; for changed measures, show the old and new results side by side where evidence permits. Unmeasured states
+stay unverified. Do not equate a higher score from changed criteria with a product improvement. Continue independent
+review and corrections under the revised rubric and report movements, regressions and open blockers after each cycle.
 
 ## Observed review results
 
