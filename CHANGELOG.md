@@ -2,13 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.1]
 
 ### Added
 
 - Portal Today: **Needs attention** (failed or abandoned pipeline runs, missed schedules, blocked ODD tasks, a runtime
   missing its instruction blocks, disabled components) and **Resume work** (projects with their next open ODD task and
-  newest session) share the first viewport on every width.
+  newest session) lead the page on desktop and phone layouts.
 
 ### Changed
 
@@ -25,6 +25,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The portal no longer answers "not found" for an extra (such as pipelines) while another request is still loading it.
 - An install without the pipelines extra is no longer reported as a pipelines failure on Today.
+- Settings keeps the Codex skills directory from the registered install, discloses managed paths and optional engine deletion,
+  and checks the plan again before confirmed Apply or Undo. Repair keeps its context and is discarded when the draft changes.
+- Search recovery announces failures without repainting a closed dialog. Skip to content preserves the portal route.
+  Clearing Activity scope or widening its date range returns keyboard focus to the relevant filter.
+- Codex status and sync use recorded telemetry, privacy and checking preferences instead of fresh install defaults.
+
+### Upgrade notes
+
+- Read [UPGRADING.md](UPGRADING.md), especially if Claude Code and Codex have different preferences or when installing only Codex.
+- Guide diagrams load on request. Undo restores prior preferences, not snapshots or arbitrary files removed from an engine directory.
 
 ## [0.8.0] - 2026-11-30
 

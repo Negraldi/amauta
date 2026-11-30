@@ -18,9 +18,37 @@ amauta install && amauta status
 
 From then on `amauta upgrade` is the new one. Rollback: `git -C <amauta checkout> checkout main && amauta install`.
 
+## From 0.8.0 to 0.8.1
+
+**Check each runtime's choices first.** If Claude Code and Codex use different personas or telemetry, privacy, or checks settings,
+do **not** use the 0.8.0 `amauta upgrade`: it can apply Claude Code's choices to Codex. Use the separate installs below instead.
+For a Codex-only install, use just the Codex command below; the 0.8.0 upgrader reads its replay flags from Claude Code's state.
+
+For a single Claude Code install or dual installs with the same choices in both, first preview `amauta upgrade --to v0.8.1 --dry-run`,
+then run `amauta upgrade --to v0.8.1`. Verify each installed runtime separately with `amauta status --runtime claude --json` or
+`amauta status --runtime codex --json`. Check the reported items; the exit code of combined status or upgrade is not enough.
+
+**Different choices: install each runtime separately.**
+
+1. Stop both runtimes and the portal. Back up the runtime homes, Claude config and amauta state; record the current clean checkout branch
+   and commit. Keep copies of `state.json` and `codex-state.json` to recover each runtime's original options.
+2. If you use custom install locations, keep the same `AMAUTA_CLAUDE_HOME`, `AMAUTA_CLAUDE_JSON`, `AMAUTA_STATE_DIR`,
+   `AMAUTA_CODEX_HOME` and `AMAUTA_CODEX_SKILLS_DIR` for both installs and later launches. In the install checkout, run
+   `git fetch origin tag v0.8.1`, then `git switch -c amauta-v0.8.1 v0.8.1` (choose an unused branch name).
+3. In that checkout run `node bin/amauta.js install --runtime claude --persona <saved-claude-persona>` and
+   `node bin/amauta.js install --runtime codex --persona <saved-codex-persona>`. For **each** command, include `--no-telemetry`,
+   `--no-privacy` and `--no-checks` only where that runtime's saved record says `false`. Run each command with `--dry-run` first,
+   inspect the scope, then repeat without it. Leave existing state in place so installed modules and Python choices carry forward.
+4. Check each installed runtime's status and hook commands before restarting. No portal data migration is required.
+
+- Rollback: stop both runtimes and return the checkout to the recorded branch or commit. With the same paths, preview and rerun the
+  two separate installs using the **original** choices. Check the actual hook commands before restarting: 0.8.0 Codex status can report
+  drift for correctly disabled hooks, and its manual sync or SessionStart after a source change can re-enable them. Keep sessions stopped
+  if those choices must not change while rolled back. The installer does not restore arbitrary files from the optional engine directory.
+
 ## From 0.7.0 to 0.8.0
 
-Once `v0.8.0` is published, preview with `amauta upgrade --to v0.8.0 --dry-run`, then upgrade and run `amauta status`.
+Preview with `amauta upgrade --to v0.8.0 --dry-run`, then upgrade and run `amauta status`.
 
 - The installed instruction blocks choose a workflow per request. Existing ODD tasks, notes and manifests need no migration.
 - If a launcher command uses `--port 0`, omit the flag instead. Direct `amauta portal --port 0` still works.
