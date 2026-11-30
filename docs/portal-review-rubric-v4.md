@@ -51,6 +51,11 @@ Use for cycles 41–50, not to rescore earlier cycles. The bridge is frozen `b3f
 - Both pins reproduced **106/107** Codex checks: status compared against fresh hook defaults, though installed hooks matched stored opt-outs. Actual unflagged manual and SessionStart sync then re-enabled telemetry/privacy/check hooks. A scratch-only fix passed and preserved genuine drift repair. Separately, the v0.8.0 upgrader applies Claude hook flags to both runtimes; differing per-runtime opt-outs were lost in a disposable upgrade. No status exit-code change or release promotion.
 - Full suite: 1,368 Node passed; 1,109 Python run, two skipped.
 
+## Cycle 46 outcome (`d0239b5`)
+
+- Real dual-runtime Settings and MCP sync: exact installed Codex opt-outs survived **0/3 → 3/3**; MCP mirroring held **3/3**. Off-state status **75/76 → 75/75**. Real removed hook was detected and repaired with the foreign hook preserved; all **8/8** candidate switch combinations worked. Explicit re-enable, Undo and fresh standalone defaults held. SessionStart dispatch was synthetic, not a native session.
+- Verified split-runtime install and rollback in both asymmetric orientations using a local scratch origin; old combined upgrade still replays Claude's flags/persona. Inspect individual runtime status and hooks, not a combined exit code. Full suite: 1,369 Node passed; 1,109 Python run, two skipped. No final hosted platform evidence.
+
 ## Validating the final candidate
 
 - Maintain the existing process startup threshold; a browser-navigation median over +10% flags an investigation, not a retroactive gate failure. Use at least five alternating cold pairs, record host load and variation, and compare each fixture separately. Preserve independent Guide transfer, latency and long-task rows; do not set a new opt-in pass threshold without repeatable constrained-CPU evidence.
