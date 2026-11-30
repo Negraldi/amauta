@@ -28,5 +28,34 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(extensions.Registry(Path(d), "fake_extras_pkg2").names(), [])
         self.assertEqual(extensions.Registry(Path("/nonexistent-amauta-extras"), "x").collect("a"), [])
 
+    def test_a_lookup_during_the_first_load_waits_for_it_instead_of_seeing_no_points(self):
+        # The portal serves requests on threads: a second request during the first import once answered "not found".
+        import threading
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "slow").mkdir()
+            (Path(d) / "slow" / "__init__.py").write_text('POINTS = {"demo.ping": lambda: "pong"}')
+            reg = extensions.Registry(Path(d), "fake_extras_pkg3")
+            started, release = threading.Event(), threading.Event()
+            real = extensions.Registry._import
+
+            def slow(name, init):
+                started.set()
+                release.wait(5)
+                return real(name, init)
+
+            seen = []
+            with mock.patch.object(extensions.Registry, "_import", staticmethod(slow)):
+                first = threading.Thread(target=lambda: seen.append(reg.has("demo.ping")))
+                first.start()
+                self.assertTrue(started.wait(5))
+                second = threading.Thread(target=lambda: seen.append(reg.call("demo.ping", default="missing")))
+                second.start()
+                second.join(0.2)
+                release.set()
+                first.join(5)
+                second.join(5)
+            self.assertEqual(sorted(map(str, seen)), ["True", "pong"])
+
     def test_the_installed_registry_reads_python_amauta_extras(self):
         self.assertTrue(str(extensions.REGISTRY.root).endswith("extras"))

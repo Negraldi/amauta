@@ -10,17 +10,27 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import threading
 from pathlib import Path
 
 
 class Registry:
     def __init__(self, root: Path, package: str):
         self.root, self.package, self._points = Path(root), package, None
+        self._lock = threading.Lock()
 
     def _load(self):
+        # The portal answers on several threads: the points are built under a lock and published only when complete,
+        # so a request during the first import waits for it instead of seeing no extras ("not found").
         if self._points is not None:
             return self._points
-        self._points = {}
+        with self._lock:
+            if self._points is None:
+                self._points = self._scan()
+        return self._points
+
+    def _scan(self):
+        points = {}
         try:
             entries = sorted(p for p in self.root.iterdir() if (p / "__init__.py").is_file())
         except OSError:
@@ -31,8 +41,8 @@ class Registry:
                 module = sys.modules.get(name) or self._import(name, entry / "__init__.py")
             except Exception:  # noqa: BLE001 - a broken extra must not break the portal
                 continue
-            self._points[entry.name] = dict(getattr(module, "POINTS", {}))
-        return self._points
+            points[entry.name] = dict(getattr(module, "POINTS", {}))
+        return points
 
     @staticmethod
     def _import(name, init):
