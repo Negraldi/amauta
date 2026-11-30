@@ -9,7 +9,6 @@ portal never reads the real ~/.codex. No Codex home directory: nothing is added 
 """
 from __future__ import annotations
 
-import json
 import re
 import tomllib
 from pathlib import Path
@@ -27,18 +26,8 @@ _RUNTIME_FLAG = re.compile(r"\s--runtime codex(?=\s|$)")
 
 
 def targets(portal):
-    """(codex home, codex skills dir) or None. The skills dir an install recorded wins when it was for this home."""
-    found = codex_targets(portal.cfg)
-    if found is None:
-        return None
-    home, skills = found
-    try:
-        state = json.loads((portal.cfg.state_dir / "codex-state.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        state = None
-    if isinstance(state, dict) and state.get("codex_home") == str(home) and isinstance(state.get("codex_skills_dir"), str):
-        skills = Path(state["codex_skills_dir"])
-    return home, skills
+    """Read the same Codex installation target as Settings."""
+    return codex_targets(portal.cfg)
 
 
 def toml_servers(home: Path) -> dict:

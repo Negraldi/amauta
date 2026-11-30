@@ -121,8 +121,10 @@ class Settings:
         except (OSError, ValueError):
             return None
 
-    def state_hash(self) -> str:
-        return _hash_file(self.state_path)
+    def state_hash(self, targets=None) -> str:
+        argv = self._targets() if targets is None else targets
+        data = [_hash_file(self.state_path), _hash_file(self.cfg.state_dir / "codex-state.json"), argv]
+        return hashlib.sha256(json.dumps(data).encode()).hexdigest()
 
     def current(self) -> dict:
         state = self._state()
@@ -147,8 +149,9 @@ class Settings:
         }
 
     # ---- installer ------------------------------------------------------------------------
-    def _argv(self, desired: dict, *, dry_run: bool) -> list:
-        argv = [*self._installer_prefix(), "install", "--json", *self._targets(), "--persona", desired["persona"], "--review-mode", desired["review_mode"]]
+    def _argv(self, desired: dict, *, dry_run: bool, targets=None) -> list:
+        targets = self._targets() if targets is None else targets
+        argv = [*self._installer_prefix(), "install", "--json", *targets, "--persona", desired["persona"], "--review-mode", desired["review_mode"]]
         if dry_run:
             argv.append("--dry-run")
         argv += [f"--no-{k}" for k in ("telemetry", "privacy", "checks") if desired[k] == "off"]
@@ -213,8 +216,9 @@ class Settings:
         if not self._preview_slots.acquire(blocking=False):
             raise SettingsError(429, "too many previews are running, wait a moment and preview again")
         try:
-            before = self.state_hash()
-            plan = self._run(self._argv(desired, dry_run=True), PREVIEW_TIMEOUT)
+            targets = self._targets()
+            before = self.state_hash(targets)
+            plan = self._run(self._argv(desired, dry_run=True, targets=targets), PREVIEW_TIMEOUT)
             if self.state_hash() != before:
                 raise SettingsError(409, "settings changed while the preview was running, preview again")
             return plan, before
@@ -249,14 +253,15 @@ class Settings:
         if not self._apply_lock.acquire(blocking=False):
             raise SettingsError(409, "another change is being applied and this preview was used up, preview again in a moment")
         try:
-            if self.state_hash() != preview_hash:
+            targets = self._targets()
+            if self.state_hash(targets) != preview_hash:
                 raise SettingsError(409, "settings changed since the preview, preview again")
             if expect is not None:
                 expect()
             before = self.current()
             known = self._backup_ids()
             try:
-                result = self._run(self._argv(desired, dry_run=False), APPLY_TIMEOUT)
+                result = self._run(self._argv(desired, dry_run=False, targets=targets), APPLY_TIMEOUT)
             except SettingsError as err:
                 created = sorted(self._backup_ids() - known)
                 if created:

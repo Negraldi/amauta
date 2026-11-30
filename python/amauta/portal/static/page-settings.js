@@ -99,7 +99,7 @@ function confirmSetting(box, trigger, text, yes, commit) {
     box.replaceChildren(); setDisabled(trigger, false); trigger.focus();
   });
   box.replaceChildren(panel);
-  back.focus();
+  protectFocus(back).focus();
 }
 
 

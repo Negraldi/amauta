@@ -3,15 +3,28 @@ and skills dir whenever a Codex home directory exists, so one preview, apply or 
 
 The Codex paths follow resolveCodexTargets (src/install/paths.js): a custom Claude home (anything but ~/.claude) keeps
 every Codex path inside it unless a Codex home was given explicitly (Config.codex_home or AMAUTA_CODEX_HOME), so a
-sandboxed portal never names the real ~/.codex or ~/.agents. Read-only: it only checks that the Codex home is a directory.
+sandboxed portal defaults stay inside the sandbox. Settings keeps a matching installation's recorded skills directory:
+changing that directory is an installer operation, not a side effect of applying portal preferences.
 Also how the installer's JSON (Claude keys at the top, the Codex result under `codex`) is read back.
 """
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
 from .. import paths
+
+
+def _installed_skills(cfg, codex_home: Path) -> Path | None:
+    try:
+        state = json.loads((cfg.state_dir / "codex-state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(state, dict) or state.get("codex_home") != os.path.abspath(codex_home):
+        return None
+    skills = state.get("codex_skills_dir")
+    return Path(skills) if isinstance(skills, str) and Path(skills).is_absolute() else None
 
 
 def codex_targets(cfg, env=None, home: Path | None = None):
@@ -28,11 +41,8 @@ def codex_targets(cfg, env=None, home: Path | None = None):
     ambient = env.get("CODEX_HOME")
     sandboxed = custom_claude or (codex_home != home / ".codex" and not (ambient and codex_home == Path(ambient)))
     configured = env.get("AMAUTA_CODEX_SKILLS_DIR")
-    if configured:
-        skills = Path(configured)
-    else:
-        skills = codex_home / ".agents" / "skills" if sandboxed else home / ".agents" / "skills"
-    return codex_home, skills
+    default = codex_home / ".agents" / "skills" if sandboxed else home / ".agents" / "skills"
+    return codex_home, _installed_skills(cfg, codex_home) or (Path(configured) if configured else default)
 
 
 def target_args(cfg, claude_json=None, env=None, home: Path | None = None) -> list:

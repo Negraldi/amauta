@@ -68,6 +68,22 @@ class CodexTargetsTest(SettingsBase):
         self.assertEqual((argv[argv.index("--persona") + 1], argv[argv.index("--codex-home") + 1]), ("gentleman", str(codex)))
 
 
+    def test_changed_codex_skills_target_invalidates_a_pending_preview(self):
+        codex = self.home / ".codex"
+        codex.mkdir()
+        self.write_state()
+        record = self.state_dir / "codex-state.json"
+        record.write_text(json.dumps({"codex_home": str(codex), "codex_skills_dir": str(codex / "first")}))
+        with mock.patch.dict(os.environ, {"AMAUTA_CODEX_SKILLS_DIR": str(codex / "override")}):
+            data = self.preview({"persona": "neutral"})
+            argv = self.argv_of(True)
+            self.assertEqual(argv[argv.index("--codex-skills-dir") + 1], str(codex / "first"))
+            record.write_text(json.dumps({"codex_home": str(codex), "codex_skills_dir": str(codex / "second")}))
+            status, _, _ = self.post("/api/settings/apply", {"apply_token": data["apply_token"], "confirm": True})
+        self.assertEqual(status, 409)
+        self.assertTrue(all("--dry-run" in c["argv"] for c in self.calls()))
+
+
 class SandboxPinTest(unittest.TestCase):
     """A custom Claude home with no explicit Codex home: no argv entry may point outside the sandbox."""
 
@@ -90,16 +106,21 @@ class SandboxPinTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node"), "node is required for the real-installer round trip")
 class RealInstallerCodexRoundTrip(unittest.TestCase):
-    def test_persona_change_reaches_agents_md_and_undo_restores_it(self):
+    def test_persona_round_trip_keeps_installed_custom_skills_target_without_launch_override(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             home, state, cj = root / "home" / ".claude", root / "state", root / "home" / "claude.json"
             codex = home / ".codex"
             codex.mkdir(parents=True)
-            sandbox = {"AMAUTA_CLAUDE_HOME": str(home), "AMAUTA_CLAUDE_JSON": str(cj), "AMAUTA_STATE_DIR": str(state)}
-            subprocess.run(["node", str(REPO / "bin" / "amauta.js"), "install"], env={**os.environ, **sandbox}, check=True, capture_output=True)
+            sandbox = {**os.environ, "AMAUTA_CLAUDE_HOME": str(home), "AMAUTA_CLAUDE_JSON": str(cj), "AMAUTA_STATE_DIR": str(state),
+                       "AMAUTA_CODEX_HOME": str(codex)}
+            sandbox.pop("AMAUTA_CODEX_SKILLS_DIR", None)
+            skills, fallback = codex / "skills", codex / ".agents" / "skills"
+            cmd = ["node", str(REPO / "bin" / "amauta.js"), "install", "--codex-skills-dir", str(skills)]
+            subprocess.run(cmd, env=sandbox, check=True, capture_output=True)
             agents_before = (codex / "AGENTS.md").read_bytes()
-            with mock.patch.dict(os.environ, sandbox):
+            skills_before = sorted(x.name for x in skills.iterdir())
+            with mock.patch.dict(os.environ, sandbox, clear=True):
                 srv = server.make_server(Config(state_dir=state, claude_home=home), port=0)
                 threading.Thread(target=srv.serve_forever, daemon=True).start()
                 try:
@@ -112,12 +133,16 @@ class RealInstallerCodexRoundTrip(unittest.TestCase):
                     st, res, _ = http_call(port, "POST", "/api/settings/apply", hdr, json.dumps({"apply_token": prev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, res)
                     self.assertNotEqual(agents_before, (codex / "AGENTS.md").read_bytes())
+                    self.assertFalse(fallback.exists(), "Apply must not create a second skill target")
                     self.assertTrue((state / "backups" / res["codex"]["backup"]).is_dir())
                     st, uprev, _ = http_call(port, "POST", "/api/settings/undo/preview", hdr, "{}")
                     self.assertEqual(st, 200, uprev)
                     st, undone, _ = http_call(port, "POST", "/api/settings/undo", hdr, json.dumps({"apply_token": uprev["apply_token"], "confirm": True}))
                     self.assertEqual(st, 200, undone)
                     self.assertEqual(agents_before, (codex / "AGENTS.md").read_bytes())
+                    self.assertEqual(sorted(x.name for x in skills.iterdir()), skills_before)
+                    self.assertFalse(fallback.exists(), "Undo must not leave unpreviewed skills")
+                    self.assertEqual(json.loads((state / "codex-state.json").read_text())["codex_skills_dir"], str(skills))
                 finally:
                     srv.shutdown()
                     srv.server_close()
