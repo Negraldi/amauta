@@ -87,6 +87,12 @@ Keep the 390×844 and 1440×900 EN/light fixed views and native Chrome 200% at 3
 - **Release hold:** zero to two complete stale announcements in **26/26** Firefox/Orca pairs, with none exactly once. The focused group expanded the notice text and the dedicated alert repeated it. Localized retry/focus held **26/26**. Progress and discard partially recovered; **17/24** natural progress messages queued after the outcome. Full and local-only search failure controls held **6/6 each**.
 - Full suite: 1,362 Node passed; 1,109 Python run, two skipped. No fresh global ratings, other AT, very short viewport or final hosted CI results.
 
+## Cycle 39 outcome (`3725a21` vs `ca60a39`)
+
+- At native zoom, reverse-first navigation now keeps the Project field label visible in **4/4** previously clipped cells. Widening lands on the visible filter **60/60**, with no scope changes. Keyboard recovery passed **6/6** and engine confirmation readability held. The native recovery notice border was clipped in two candidate cases; heading, message and retry stayed visible.
+- Firefox/Orca: exactly one localized stale reason and remedy **0/26 → 26/26** (two per baseline case); two repetitions focused the heading without speaking its separate title. Held progress queued once while pending **19/48 → 48/48**; no obsolete queued progress in the candidate natural sample. Search controls held. Keyboard discard acted correctly and kept focus but speech held **0/12** on the matched sample.
+- Full suite: 1,363 Node passed; 1,109 Python run, two skipped. No new whole-portal ratings or platform CI promotion.
+
 ## Release gates (not ratings)
 
 - Hold on impossible critical journeys, unintended writes/links (including confirmed changes outside the declared plan), stale target switches, known serious accessibility barriers, regressions in existing hashes/preferences, weakened loopback/Host/Origin/token controls, or failing required suites. Distinguish expected backup/audit metadata from unexplained residual writes; no real-runtime verification writes.
