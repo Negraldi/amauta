@@ -88,7 +88,7 @@ async function palette(search) {
   await tick();
   const input = env.document.getElementById('palette-input'), results = env.document.getElementById('palette-results');
   const type = (value) => { input.value = value; for (const fn of input.listeners.input ?? []) fn({ target: input }); };
-  return { c, input, results, type };
+  return { c, input, results, error: env.document.getElementById('palette-error'), type };
 }
 const HIT = { groups: [{ kind: 'memory', items: [{ kind: 'memory', id: '1', title: 'Widgets' }] }] };
 
@@ -111,12 +111,17 @@ test('F3: clearing the input returns to the empty state at once, and a late answ
 });
 
 test('F3: clearing the input removes a failure note', async () => {
-  const { results, type } = await palette(async () => { throw new Error('boom'); });
+  const { results, error, type } = await palette(async () => { throw new Error('boom'); });
   type('widg');
   await tick(250);
-  assert.match(results.textContent, /Search failed/);
-  type('');
+  assert.match(error.textContent, /Search failed/);
   assert.doesNotMatch(results.textContent, /failed/);
+  type('Guide');
+  await tick(250);
+  assert.match(error.textContent, /Only pages are listed/);
+  assert.match(results.textContent, /Guide/);
+  type('');
+  assert.equal(error.textContent, '');
   assert.match(results.textContent, /Type to search/);
 });
 

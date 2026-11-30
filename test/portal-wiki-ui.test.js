@@ -273,7 +273,7 @@ test('clicking a result navigates; stale responses and empty or failing searches
   assert.match(e2.document.getElementById('palette-results').textContent, /No results for/);
   const { env: e3 } = await boot('#/settings', { '/api/wiki/search': undefined });
   await type(e3, 'boom');
-  assert.match(e3.document.getElementById('palette-results').textContent, /Search failed/);
+  assert.match(e3.document.getElementById('palette-error').textContent, /Search failed/);
   assert.equal(press(e3.document.getElementById('palette-input'), 'Enter'), false);
 });
 

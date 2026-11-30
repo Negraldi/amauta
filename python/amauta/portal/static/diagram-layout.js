@@ -219,8 +219,9 @@ function textFirstDiagram(src, caption) {
     } else {
       toggle.textContent = t("diagram.showList");
       entry.target = h("div", { role: "img", "aria-label": caption }, t("common.rendering"));
-      entry.scroller = h("div", { class: "guide-diagram-viewport", tabindex: 0, role: "region", "aria-label": caption }, entry.target);
-      body.replaceChildren(entry.scroller);
+      const scroller = h("div", { class: "guide-diagram-viewport", tabindex: 0, role: "region", "aria-label": caption }, entry.target);
+      scroller.addEventListener("focus", () => keepFocusClear(scroller));
+      entry.scroller = scroller; body.replaceChildren(scroller);
       if (toggle.getBoundingClientRect?.().bottom + 120 > globalThis.innerHeight) toggle.scrollIntoView({ block: "center" });
       diagrams = diagrams.filter((d) => d !== entry && !gone(d)).concat(entry);
       drawGuideDiagram(src, entry.scroller, entry.target, true);

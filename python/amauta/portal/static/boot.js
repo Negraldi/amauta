@@ -64,14 +64,14 @@ function groupCount(g) {
   if (!g.capped || (g.total != null && g.total <= g.count)) return fmt(g.count);
   return g.total != null ? t("palette.firstOf", { n: fmt(g.count), total: fmt(g.total) }) : `${fmt(g.count)}+`;
 }
-function paintResults(found, q) {
+function paintResults(found, q, announce = true) {
   const groups = R.rankResults(nodeRows(found)); // graph nodes last and capped (critique C6)
   const box = $("palette-results");
   palette.items = R.flattenResults(groups);
   palette.nodes = [];
   const n = palette.items.length;
   const said = n ? tn("palette.count", n, { n: fmt(n) }) : t("palette.noResults", { q });
-  $("palette-status").textContent = said; // the listbox itself is not a live region: its status is
+  if (announce) $("palette-status").textContent = said; // the listbox itself is not a live region: its status is
   if (!palette.items.length) { box.replaceChildren(h("p", { class: "muted" }, said)); return; }
   let flat = 0;
   const head = (g) => h("div", { class: "pal-head" }, `${groupLabel(g.kind)} (${groupCount(g)})`);
@@ -87,8 +87,9 @@ function paintResults(found, q) {
   selectResult(0);
 }
 const paletteNote = (cls, text) => {
-  palette.items = []; palette.nodes = [];
-  $("palette-results").replaceChildren(h("p", { class: cls }, text));
+  palette.items = []; palette.nodes = []; palette.index = -1;
+  $("palette-input").removeAttribute("aria-activedescendant");
+  $("palette-results").replaceChildren(...(text ? [h("p", { class: cls }, text)] : []));
 };
 // A pending search says so (T13): "Searching." with aria-busy from the keystroke until its answer, or a newer one, lands.
 const searchBusy = (on) => (on ? $("palette-results").setAttribute("aria-busy", "true")
@@ -104,9 +105,9 @@ async function runSearch() {
     if (seq !== palette.seq) return;
     searchBusy(false);
     const local = pageResults(q); // what needs no server stays; the note says the rest is missing
-    if (!local.length) { paletteNote("warn", t("palette.failed", { reason: plainReason(err) })); return; }
-    paintResults(local, q);
-    $("palette-results").append(h("p", { class: "warn", role: "alert" }, `▲ ${t("palette.failedLocal")}`));
+    if (!local.length) paletteNote("muted", ""); else paintResults(local, q, false);
+    // A standing alert outside the listbox is updated in place, not inserted with its announcement.
+    $("palette-error").textContent = local.length ? t("palette.failedLocal") : t("palette.failed", { reason: plainReason(err) });
   }
 }
 
@@ -115,13 +116,17 @@ let searchTimer = null;
 function resetSearch() {
   if (searchTimer) clearTimeout(searchTimer);
   palette.seq++;
-  searchBusy(false);
+  clearSearchAnnouncement(); searchBusy(false);
   paletteNote("muted", t("palette.hint"));
+}
+function clearSearchAnnouncement() {
+  $("palette-error").textContent = "";
+  $("palette-status").textContent = "";
 }
 $("palette-input").addEventListener("input", () => {
   if (!$("palette-input").value.trim()) return resetSearch();
   if (searchTimer) clearTimeout(searchTimer);
-  searchBusy(true); paletteNote("muted", t("palette.searching"));
+  palette.seq++; clearSearchAnnouncement(); searchBusy(true); paletteNote("muted", t("palette.searching"));
   searchTimer = setTimeout(runSearch, 120);
 });
 $("palette-input").addEventListener("keydown", (e) => {
