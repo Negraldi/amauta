@@ -43,6 +43,8 @@ test('Usage leads with one plain sentence about what was spent in the filtered r
   assert.ok(costNodes.indexOf(evidence) < costNodes.findIndex((e) => e.tagName === 'h2' && e.textContent === 'Model split'));
   assert.match(evidence.textContent, /1 of 1 models priced/);
   assert.equal(evidence.attrs.open, undefined);
+  const summary = tree(evidence).find((e) => e.tagName === 'summary');
+  assert.ok(summary.listeners.focus?.length, 'the native zoom focus ring must clear sticky chrome');
 });
 
 // T8 final polish (3): the filter bar is the one statement of the filters; the page head no longer repeats it in words.

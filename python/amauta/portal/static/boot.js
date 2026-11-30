@@ -244,6 +244,10 @@ function keepFocusClear(target) {
   const delta = rect.top < top ? rect.top - top : below > 0 ? below : 0;
   if (delta) window.scrollBy?.(0, delta);
 }
+function protectFocus(control) {
+  control.addEventListener("focus", () => keepFocusClear(control));
+  return control;
+}
 const focusRouteKey = (r) => JSON.stringify([r.kind, r.id, r.source || r.query?.source, r.query?.task, r.query?.pipe]);
 function focusRoute(route, title) {
   if (jumpToTask(route)) return;

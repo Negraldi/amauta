@@ -99,13 +99,17 @@ function costPanel(c) {
   if (c.error) return panel(t("cost.title"), h("p", { class: "warn" }, ts(c.error)));
   if (!c.enabled) return null;
   const priced = c.models.filter((m) => m.cost != null).length;
-  const summary = t("cost.coverage", { priced: fmt(priced), total: fmt(c.models.length) });
-  const details = h("details", { class: "cost-evidence", open: costEvidenceOpen }, h("summary", null, t("cost.breakdown"), " · ", summary),
+  const coverage = t("cost.coverage", { priced: fmt(priced), total: fmt(c.models.length) });
+  const summary = protectFocus(h("summary", null, t("cost.breakdown"), " · ", coverage));
+  const details = h("details", { class: "cost-evidence", open: costEvidenceOpen }, summary,
     h("p", { class: "muted" }, ts(c.label)), h("p", null, t("cost.total"), " ", h("strong", null, R.fmtDecimal(c.total || 0, 2))),
     c.invalid_prices?.length ? h("p", { class: "warn" }, t("cost.invalid", { models: c.invalid_prices.join(", ") })) : null,
     table("cost", [{ key: "model", label: t("col.model"), render: modelName }, { key: "cost", label: t("cost.estimated"), num: true,
       render: (v) => (v == null ? t("cost.noPrice") : R.fmtDecimal(v, 2)) }], c.models));
-  details.addEventListener("toggle", () => { costEvidenceOpen = details.open; });
+  details.addEventListener("toggle", () => {
+    costEvidenceOpen = details.open;
+    if (document.activeElement === summary) keepFocusClear(summary);
+  });
   return details;
 }
 

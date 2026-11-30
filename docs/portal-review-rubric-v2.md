@@ -132,3 +132,10 @@ Use an archived commit, explicit synthetic homes, loopback ports and a fresh bro
 - **Guide:** complete visible pan outline 2/8 → 8/8 in the workflow sample; independent Chrome native spot 0/2 → 2/2. Firefox geometry also improved. These are different scopes.
 - **Hold:** both pinned refs missed all real Firefox/Orca search failure announcements (0/4 each). A browser-only explicit `aria-live="assertive"` override queued the full error exactly once on each branch (2/2), with focus retained. This is a verified intervention, not a pass on the pinned build; the source change and matched retest are next.
 - **Checks:** scoped Python 60/60 on both. Local suite found one stale assertion expecting the inline listbox alert; it is updated in the next cycle. Required platform CI and final performance verification remain open.
+
+## Cycle 27 outcome (`79f6049`)
+
+- **Six matched core journeys:** 5 Pass / 1 Partial → **6 Pass**. Confirmed Settings completion focus 0/6 → 6/6, with only expected disposable writes and 15/15 guard probes on each pin. The stricter native 200% follow-up remains partial: after Undo, the next Preview repair control is hittable but loses its bottom outline edge.
+- **Cost evidence:** visible in the first fold 0/3 → 2/3, same 1.30 with 1/104 models priced in the workflow fixture. The disclosure could be opened and closed with the keyboard at all three sizes, but at 320 × 500 native 200% it initially straddled the fold and then clipped its lower focus edge. A separate native technical fixture verified the collapsed state, priced/unpriced distinction, sorting and preserved focus.
+- **Real AT hold cleared on the tested path:** Firefox/Orca search failures 0/4 → 4/4 full messages exactly once, with local results available when applicable. Clear/reopen and newer queries did not expose stale messages in the sampled viewport; both refs still accepted a late response into the hidden dialog, to be fixed separately. No general accessibility rating from this retest.
+- **Checks:** full local suite 1,357 Node and 1,107 Python run, two skipped. No fresh Nielsen or technical/performance rating. Final platform CI remains open.

@@ -230,6 +230,7 @@ test('Preview repair posts repair:true with no value changes', async () => {
   const { env, posts } = await boot();
   button(env, 'Preview repair').click(); await tick();
   assert.deepEqual(posts[0].body, { repair: true });
+  assert.ok(button(env, 'Preview repair').listeners.focus?.length, 'post-Undo Tab needs room for the repair ring');
 });
 
 test('a stale preview (409) says what happened, what to do, and offers a fresh preview; the error is announced', async () => {

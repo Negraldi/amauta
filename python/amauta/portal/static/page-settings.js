@@ -168,7 +168,7 @@ async function preferencesTab() {
     marks.clear(); controls.clear();
     previewBtn = h("button", { type: "button", disabled: true }, t("set.preview"));
     previewBtn.addEventListener("click", () => runPreview(false));
-    repairBtn = h("button", { type: "button" }, t("set.previewRepair"));
+    repairBtn = protectFocus(h("button", { type: "button" }, t("set.previewRepair")));
     repairBtn.addEventListener("click", () => runPreview(true));
     formBox.replaceChildren(...[
       info.installed ? null : h("p", { class: "notice" }, t("set.notInstalled")),
