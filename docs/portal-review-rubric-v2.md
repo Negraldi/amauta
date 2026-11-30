@@ -146,3 +146,9 @@ Use an archived commit, explicit synthetic homes, loopback ports and a fresh bro
 - **Cost discovery remains Partial:** first-fold coverage stayed 2/3 despite the 8 CSS px rise. At native 320 × 500, the bottom still reached y=507.6 EN/light and y=531.6 ES/dark. The estimate 1.30 and priced coverage 1/104 stayed unchanged.
 - **Search:** Firefox/Orca spoke all four failures. Closing from the input with Escape or from the backdrop stopped late updates, but both archives still accepted a held response into the hidden dialog after native Escape from the dialog body (2/2). No late speech was observed on reopen; repair the native lifecycle to close the explicit no-mutation gate.
 - **Checks:** full local suite passed (1,358 Node; 1,107 Python run, two skipped), plus selected local guards and portable tests. No full accessibility or required platform CI claim.
+
+## Cycle 29 outcome (`f76bbc7`)
+
+- **Six matched journeys:** core 6/6 on both; strict 5 Pass / 1 Partial → **6 Pass**. First-fold cost 4/6 → 6/6 in English and Spanish (native 200% and normal widths), exact scoped 1.30 and 1/104 priced unchanged. Full painted Tab/open/close held 18/18. The separate technical native two-locale probe likewise passed 0/2 → 2/2 without overflow.
+- **Search:** native Escape from the dialogue body prevented hidden mutation 0/4 → 4/4 in Chrome and 0/2 → 2/2 in the paired Firefox probe. Clean reopen and actual queued Orca error speech exactly once while open (4/4 on each pin) stayed intact. Localized speech, other AT, and WebKit were not covered.
+- **Checks:** full local suite passed (1,359 Node; 1,107 Python run, two skipped); scoped guard suite 125/125 Python on each. No fresh Nielsen, visual or performance rating. Freeze the UI for the broader cycle 30 close, then review the criteria using both the wins and the unresolved coverage.
