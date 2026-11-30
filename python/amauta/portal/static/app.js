@@ -188,15 +188,20 @@ function table(id, columns, rows, onRow) {
     const c = typeof x === "number" && typeof y === "number" ? x - y : String(x ?? "").localeCompare(String(y ?? ""));
     return c * s.dir;
   });
-  const head = h("tr", null, columns.map((c) => h("th", {
-    class: cellClass(c), "data-key": c.key, tabindex: 0, "aria-sort": s.key === c.key ? (s.dir > 0 ? "ascending" : "descending") : "none",
+  const head = h("tr", { role: "row" }, columns.map((c) => h("th", {
+    class: cellClass(c), role: "columnheader", "data-key": c.key, tabindex: 0,
+    "aria-sort": s.key === c.key ? (s.dir > 0 ? "ascending" : "descending") : "none",
     onclick: () => { state.sort[id] = { key: c.key, dir: s.key === c.key ? -s.dir : -1 }; render(); },
     onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } },
   }, c.label, s.key === c.key ? (s.dir > 0 ? " ▲" : " ▼") : "")));
-  const body = sorted.map((r) => h("tr", null, columns.map((c) => h("td", { class: cellClass(c) },
+  // Each cell names its column: a phone shows the table as labelled rows (style.css, table.stack under 35rem).
+  const label = (c) => (typeof c.label === "string" ? c.label : "");
+  const cell = (c) => ({ class: cellClass(c), role: "cell", "data-label": label(c) });
+  const body = sorted.map((r) => h("tr", { role: "row" }, columns.map((c) => h("td", cell(c),
     c.href ? h("a", { href: c.href(r) }, r[c.key]) : c.link && onRow ? h("button", { class: "row-link", type: "button", [c.attr || "data-row"]: "1", onclick: () => onRow(r) }, r[c.key]) : c.render ? c.render(r[c.key], r) : c.num ? fmt(r[c.key]) : R.fmtIso(r[c.key]) ?? "-"))));
   if (!rows.length) return empty(t("table.empty")); // a bare header row reads as a broken table (plan N12g)
-  return h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": t("table.label") }, h("table", { class: `tbl-${id}` }, h("thead", null, head), h("tbody", null, body)));
+  return scrollBox(h("table", { class: `tbl-${id} stack`, role: "table" }, h("thead", { role: "rowgroup" }, head),
+    h("tbody", { role: "rowgroup" }, body)));
 }
 
 // A session's model: the one with the most messages, "+N" when others answered too (the session page lists them all).

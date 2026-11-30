@@ -346,6 +346,19 @@ details > summary { cursor: pointer; margin: var(--s2) 0; }
   #view { padding: var(--s4) var(--s4) var(--s6); }
   .focus { grid-template-columns: minmax(0, 1fr); gap: var(--s5); margin-bottom: var(--s5); } /* Today's focus stacks */
 }
+/* Phones: a data table becomes labelled rows (app.js table() labels each cell), so no column hides behind a sideways scroll.
+   The header row stays as wrapping sort controls. Roles in the markup keep the table semantics. */
+@media (width < 35rem) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; }
+  table.stack thead tr { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); border-bottom: 1px solid var(--line); }
+  table.stack thead th { position: static; border: 0; padding: var(--s1) 0; background: none; font-size: 0.8125rem;
+    color: var(--ink-muted); }
+  table.stack tbody tr { padding: var(--s2) 0; border-bottom: 1px solid var(--line); }
+  table.stack td { display: grid; grid-template-columns: minmax(6rem, 38%) minmax(0, 1fr); gap: var(--s2); border: 0;
+    padding: var(--s1) 0; text-align: left; white-space: normal; }
+  table.stack td::before { content: attr(data-label) / ""; color: var(--ink-muted); font: 0.8125rem/1.6 var(--sans); }
+  table.stack td.n { font-family: var(--mono); }
+}
 @media (max-width: 560px) {
   .topbar { flex-wrap: nowrap; gap: var(--s2); } .topbar-end { flex-wrap: nowrap; } /* one row on a phone */
   .search-trigger { min-width: 0; flex: 0 0 auto; justify-content: center; min-inline-size: var(--hit); }
